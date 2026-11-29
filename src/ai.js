@@ -5,9 +5,12 @@ import { retrieveContext, formatReferenceBlock } from './rag/retrieve.js'
 const CLOUD_DECODE_MODEL = 'gemini-3.5-flash-lite'
 const CLOUD_DRAFT_MODEL = 'gemini-3.8-flash'
 
+const DOC_TYPES =
+  '"medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "snap_notice" | "wage_garnishment" | "parole_probation" | "child_support" | "unknown"'
+
 const decodeSchema = Schema.object({
   properties: {
-    docType: Schema.string(), // "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "unknown"
+    docType: Schema.string(), // see DOC_TYPES above
     summary: Schema.string(),
     redFlags: Schema.array({ items: Schema.string() }),
     deadline: Schema.string(), // empty string if none found
@@ -16,7 +19,7 @@ const decodeSchema = Schema.object({
 
 const DECODE_JSON_INSTRUCTIONS =
   'Respond with ONLY a single valid JSON object, no markdown fences, no extra text, matching this shape: ' +
-  '{"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "unknown", "summary": string, "redFlags": string[], "deadline": string}. ' +
+  `{"docType": ${DOC_TYPES}, "summary": string, "redFlags": string[], "deadline": string}. ` +
   'Do not use double-quote characters inside string values (e.g. when quoting a notice or form name) — rephrase without quotes instead, since an unescaped quote breaks JSON parsing.'
 
 // Step 1: instant, private, on-device-first decode. Falls back to the cloud
@@ -54,7 +57,7 @@ async function doWarmUp() {
     await withTimeout(
       Promise.all([
         decodeModel.initializeDeviceModel(),
-        imageDecodeModel.initializeDeviceModel(),
+        transcribeModel.initializeDeviceModel(),
         draftModel.initializeDeviceModel(),
         translateModel.initializeDeviceModel(),
       ]),
@@ -85,38 +88,38 @@ function parseDecodedJson(text) {
   }
 }
 
-const DECODE_TASK = `You are decoding a confusing official document for someone who isn't an expert in medical billing, immigration paperwork, debt collection, eviction notices, or IRS notices.
+const DECODE_TASK = `You are decoding a confusing official document for someone who isn't an expert in medical billing, immigration paperwork, debt collection, eviction notices, IRS notices, benefits notices, wage garnishment, parole/probation conditions, or child support enforcement.
 
-Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).
+Identify the document type (${DOC_TYPES.replace(/"/g, '')}), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).
 
 For red flags, list at most the 3 most concerning issues you actually find IN THIS SPECIFIC DOCUMENT — for example an overcharge, a duplicate charge, missing information, a risky deadline, questionable collector or landlord conduct, an escalating collection threat, or an incorrect proposed change. Those are example categories only: each red flag you output must describe the specific detail you found (e.g. "The $340 facility fee on line 4 is billed twice"), never the bare category name itself (never output something generic like "Risky deadlines" with no specifics). If you find fewer than 3 real issues, return fewer — do not pad the list.`
 
-// Only the image-decode path needs this: it's OCR-ing the document itself, so
-// it has to hand back the text it read. The plain-text decode path already
-// has rawText from the user's input and must not be asked to re-transcribe it.
-const TRANSCRIBE_RAWTEXT_INSTRUCTION = ' Also transcribe the full original document text you can read, verbatim, as "rawText" in the JSON.'
-
-const decodeSchemaWithRawText = Schema.object({
-  properties: {
-    docType: Schema.string(),
-    summary: Schema.string(),
-    redFlags: Schema.array({ items: Schema.string() }),
-    deadline: Schema.string(),
-    rawText: Schema.string(),
-  },
+// Transcribe-only schema/model for the OCR correction loop (feature #1): a
+// scanned image is transcribed in isolation, with no decode happening yet,
+// so the user can review/edit the raw text before it's ever decoded.
+const transcribeSchema = Schema.object({
+  properties: { rawText: Schema.string() },
 })
 
-const imageDecodeModel = getGenerativeModel(ai, {
+const transcribeModel = getGenerativeModel(ai, {
   mode: InferenceMode.PREFER_ON_DEVICE,
   inCloudParams: {
     model: CLOUD_DECODE_MODEL,
     generationConfig: {
       responseMimeType: 'application/json',
-      schema: decodeSchemaWithRawText,
+      schema: transcribeSchema,
       maxOutputTokens: 4096,
     },
   },
 })
+
+export async function transcribeImage(imageFile) {
+  const imagePart = await fileToGenerativePart(imageFile)
+  const prompt = `Transcribe the full text of this document image, verbatim, exactly as it reads. Respond with ONLY a single valid JSON object, no markdown fences, no extra text, matching this shape: {"rawText": string}. Do not use double-quote characters inside the string value — rephrase without quotes instead, since an unescaped quote breaks JSON parsing.`
+  const result = await transcribeModel.generateContent([prompt, imagePart])
+  const parsed = parseDecodedJson(result.response.text())
+  return parsed.rawText || ''
+}
 
 function buildTelemetry(response, fallbackModel, mode, startedAt) {
   const source = response?.inferenceSource || InferenceSource.IN_CLOUD
@@ -163,9 +166,9 @@ export const DECODE_MODES = {
   },
 }
 
-export async function decodeDocument(rawText, mode = 'auto') {
+export async function decodeDocument(rawText, mode = 'auto', state = null) {
   const startedAt = performance.now()
-  const ragMatches = retrieveContext(rawText, 3, DECODE_MODES[mode]?.docTypeHint)
+  const ragMatches = retrieveContext(rawText, 3, DECODE_MODES[mode]?.docTypeHint, state)
   const referenceBlock = formatReferenceBlock(ragMatches)
   const framing = DECODE_MODES[mode]?.framing || ''
   const prompt = `${referenceBlock}${DECODE_TASK}${framing}
@@ -196,28 +199,6 @@ async function fileToGenerativePart(file) {
   return { inlineData: { data: base64, mimeType: file.type } }
 }
 
-export async function decodeDocumentImage(imageFile, mode = 'auto') {
-  const startedAt = performance.now()
-  const imagePart = await fileToGenerativePart(imageFile)
-  const framing = DECODE_MODES[mode]?.framing || ''
-  const prompt = `${DECODE_TASK}${framing}${TRANSCRIBE_RAWTEXT_INSTRUCTION}
-
-Respond with ONLY a single valid JSON object, no markdown fences, no extra text, matching this shape:
-{"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "unknown", "summary": string, "redFlags": string[], "deadline": string, "rawText": string}
-Do not use double-quote characters inside string values — rephrase without quotes instead, since an unescaped quote breaks JSON parsing.`
-
-  const result = await imageDecodeModel.generateContent([prompt, imagePart])
-  const parsed = parseDecodedJson(result.response.text())
-  const rawText = parsed.rawText || parsed.summary
-  const ragMatches = retrieveContext(rawText, 3, parsed.docType !== 'unknown' ? parsed.docType : null)
-  return {
-    ...parsed,
-    rawText,
-    ragMatches,
-    telemetry: buildTelemetry(result.response, CLOUD_DECODE_MODEL, 'PREFER_ON_DEVICE', startedAt),
-  }
-}
-
 // Step 2: user-initiated, cloud-only — drafting a formal letter needs deeper
 // reasoning than the on-device model reliably provides.
 const draftModel = getGenerativeModel(ai, {
@@ -241,6 +222,14 @@ const DRAFT_INSTRUCTIONS = {
     'Draft a formal, polite response letter to the landlord addressing the notice, acknowledging any deadline and stating the recipient intends to resolve the matter or seek local tenant assistance.',
   irs_notice:
     'Draft a formal written response to the IRS addressing the specific notice number (e.g. CP14, CP2000, CP504, CP91) referenced in the document. If it is a balance-due or proposed-changes notice, either dispute the inaccuracies found in the red flags with supporting reasoning, or acknowledge the balance and request an installment payment plan; ask for written clarification of anything unclear and reference any deadline found.',
+  snap_notice:
+    'Draft a formal written request for a fair hearing (or a plain request for clarification if no denial/reduction is at issue) addressing the specific reason given in the notice, and ask that benefits continue unchanged pending the hearing if the request is made before the effective date.',
+  wage_garnishment:
+    'Draft a formal written response disputing any inaccuracy found in the red flags, asserting any applicable exemption (e.g. the federal 25%-of-disposable-earnings cap, or exempt benefit income), and requesting documentation verifying the underlying debt.',
+  parole_probation:
+    'Draft a formal, respectful written response acknowledging the notice, addressing any alleged violation found in the red flags factually, and requesting a hearing or clarification of the specific condition in question, referencing any deadline found.',
+  child_support:
+    'Draft a formal written response addressing the notice — if it concerns an income withholding order, note any factual dispute found in the red flags (e.g. wrong amount or wrong person); if it concerns an existing order, ask about the process to request a review and adjustment given a change in circumstances.',
 }
 
 export async function draftResponse(rawText, decoded) {
@@ -329,14 +318,26 @@ const askModel = getGenerativeModel(ai, {
   },
 })
 
-export async function askQuestion(rawText, decoded, question) {
+// `history` is the prior turns of this conversation, [{question, answer}, ...],
+// oldest first. Each turn rebuilds the full prompt (no persistent session
+// object — neither ask path here has ever used one), capped to the last 6
+// turns so a long thread doesn't grow the prompt unboundedly.
+const ASK_HISTORY_LIMIT = 6
+
+export async function askQuestion(rawText, decoded, question, history = [], state = null) {
   const startedAt = performance.now()
   const ragMatches = retrieveContext(
     `${question} ${decoded.summary}`,
     3,
     decoded.docType !== 'unknown' ? decoded.docType : null,
+    state,
   )
   const referenceBlock = formatReferenceBlock(ragMatches)
+
+  const recentHistory = history.slice(-ASK_HISTORY_LIMIT)
+  const historyBlock = recentHistory.length
+    ? `Conversation so far:\n${recentHistory.map((t) => `Q: ${t.question}\nA: ${t.answer}`).join('\n')}\n\n`
+    : ''
 
   const prompt = `${referenceBlock}Original document:
 """
@@ -347,7 +348,7 @@ Decoded summary: ${decoded.summary}
 Red flags: ${decoded.redFlags.join('; ') || 'none'}
 Deadline: ${decoded.deadline || 'none found'}
 
-The recipient has a specific question about this document: "${question}"
+${historyBlock}The recipient has a specific question about this document: "${question}"
 
 Answer it directly, in plain words, using only what is in the document and the reference facts above. If the document doesn't contain enough information to answer, say so plainly rather than guessing. Keep it under 150 words.`
 

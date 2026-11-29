@@ -76,3 +76,61 @@ the proposed amount.
 
 This notice is not an audit. If you have questions, call the number above
 or visit IRS.gov/cp2000.`
+
+export const SAMPLE_SNAP_NOTICE = `STATE DEPARTMENT OF HUMAN SERVICES
+SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)
+NOTICE OF ADVERSE ACTION
+
+Case #: SN-552013                                 Notice date: 11/10/2026
+Household: Taylor M.
+
+Your SNAP benefits will be reduced from $340/month to $190/month effective
+12/01/2026 because your household's gross income exceeds the limit for your
+household size.
+
+You have the right to request a fair hearing. If you request a hearing
+before 12/01/2026, your benefits will continue unchanged until a decision is
+made. Call 1-800-555-0142 or visit your local office to request a hearing.`
+
+export const SAMPLE_WAGE_GARNISHMENT = `SUPERIOR COURT GARNISHMENT DIVISION
+WRIT OF GARNISHMENT — EARNINGS
+
+Case #: GC-2026-00417                             Date: 11/12/2026
+Judgment Creditor: Meridian Capital Recovery LLC
+Judgment Debtor: [Current Employee]
+
+Your employer has been ordered to withhold 25% of your disposable earnings
+each pay period, beginning with the next pay date, to satisfy a judgment of
+$4,820.00. This withholding will continue until the judgment is paid in full
+or the garnishment is released by the court.
+
+You may claim an exemption if any portion of this income is from Social
+Security, SSI, or other exempt benefits. Objections must be filed within 10
+days of this notice.`
+
+export const SAMPLE_PAROLE_PROBATION = `STATE DEPARTMENT OF CORRECTIONS
+DIVISION OF PAROLE — NOTICE OF ALLEGED VIOLATION
+
+Case #: P-77213                                   Date: 11/08/2026
+Supervisee: [Current Parolee]
+
+You are alleged to have violated Condition 4 of your parole (failure to
+report to your supervising officer on 10/29/2026). A preliminary hearing to
+determine whether there is probable cause for this violation will be held on
+11/22/2026. You have the right to be present, present evidence, and respond
+to the allegation at that hearing.`
+
+export const SAMPLE_CHILD_SUPPORT = `STATE CHILD SUPPORT ENFORCEMENT AGENCY
+NOTICE OF INCOME WITHHOLDING
+
+Case #: CS-990214                                 Date: 11/05/2026
+Obligor: [Current Parent]
+
+Your employer will begin withholding $410.00 per pay period from your wages
+to satisfy your current child support obligation plus arrears, effective
+12/01/2026. If you believe this amount is incorrect, or that you are not the
+individual named in this order, you may contest this withholding by
+contacting the issuing agency within 15 days of this notice.
+
+Note: past-due support over $2,500 may result in denial or revocation of
+your U.S. passport.`

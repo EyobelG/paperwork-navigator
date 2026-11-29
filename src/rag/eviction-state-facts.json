@@ -1,0 +1,30 @@
+[
+  {
+    "id": "state-ev-ca-001",
+    "text": "In California, a landlord must generally give a tenant a 3-day notice to pay rent or quit before filing an eviction lawsuit for nonpayment of rent.",
+    "source": "California Code of Civil Procedure § 1161",
+    "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=1161.&lawCode=CCP",
+    "state": "CA"
+  },
+  {
+    "id": "state-ev-tx-001",
+    "text": "In Texas, unless the lease says otherwise, a landlord must give at least a 3-day written notice to vacate before filing an eviction suit.",
+    "source": "Texas Property Code § 24.005",
+    "url": "https://statutes.capitol.texas.gov/Docs/PR/htm/PR.24.htm",
+    "state": "TX"
+  },
+  {
+    "id": "state-ev-ny-001",
+    "text": "In New York, a landlord must generally give a tenant a 14-day written demand for rent before starting a nonpayment eviction case.",
+    "source": "New York Real Property Actions and Proceedings Law § 711",
+    "url": "https://www.nysenate.gov/legislation/laws/RPP/711",
+    "state": "NY"
+  },
+  {
+    "id": "state-ev-fl-001",
+    "text": "In Florida, a landlord must generally give a tenant a 3-business-day notice (excluding weekends and legal holidays) to pay rent or vacate before filing eviction for nonpayment.",
+    "source": "Florida Statutes § 83.56",
+    "url": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0083/Sections/0083.56.html",
+    "state": "FL"
+  }
+]

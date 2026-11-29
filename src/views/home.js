@@ -1,8 +1,18 @@
 import aboutIllustration from '../assets/about-illustration.jpg'
-import { DECODE_MODES, askQuestion, decodeDocument, decodeDocumentImage, draftResponse, explainDeeper, translateText, warmUpOnDeviceModel } from '../ai.js'
+import { DECODE_MODES, askQuestion, decodeDocument, transcribeImage, draftResponse, explainDeeper, translateText, warmUpOnDeviceModel } from '../ai.js'
 import { saveEntry, watchHistory } from '../history.js'
 import { isCloudDraftEnabled } from '../remoteConfig.js'
-import { SAMPLE_BILL, SAMPLE_NOTICE, SAMPLE_DEBT_COLLECTION, SAMPLE_EVICTION, SAMPLE_IRS_NOTICE } from '../samples.js'
+import {
+  SAMPLE_BILL,
+  SAMPLE_NOTICE,
+  SAMPLE_DEBT_COLLECTION,
+  SAMPLE_EVICTION,
+  SAMPLE_IRS_NOTICE,
+  SAMPLE_SNAP_NOTICE,
+  SAMPLE_WAGE_GARNISHMENT,
+  SAMPLE_PAROLE_PROBATION,
+  SAMPLE_CHILD_SUPPORT,
+} from '../samples.js'
 import { SPEAKER_ICON, VOICE_LANGUAGES, wireListenButton } from '../voice.js'
 import { state } from '../state.js'
 import { downloadDeadlineIcs, parseDeadlineDate, buildGoogleCalendarUrl, buildOutlookCalendarUrl } from '../utils/calendar.js'
@@ -10,6 +20,14 @@ import { watchOfflineStatus } from '../utils/offline.js'
 import { extractTextFromPdf } from '../utils/pdf.js'
 import { scrubPii } from '../utils/pii.js'
 import { encodeShareLink } from '../utils/shareLink.js'
+import { maybeShowDeadlineReminder, requestNotificationPermission } from '../utils/notify.js'
+
+const US_STATES = [
+  'AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA','HI','ID','IL','IN','IA',
+  'KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ',
+  'NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT',
+  'VA','WA','WV','WI','WY',
+]
 
 let historyUnsubscribe = null
 let offlineUnsubscribe = null
@@ -46,6 +64,10 @@ export function renderHome(container) {
               <button class="chip" data-sample="debt">Debt collection</button>
               <button class="chip" data-sample="eviction">Eviction notice</button>
               <button class="chip" data-sample="irs">IRS notice</button>
+              <button class="chip" data-sample="snap">SNAP/benefits notice</button>
+              <button class="chip" data-sample="garnishment">Wage garnishment</button>
+              <button class="chip" data-sample="parole">Parole/probation</button>
+              <button class="chip" data-sample="childsupport">Child support</button>
             </section>
 
             <textarea id="docInput" placeholder="Paste the text of your medical bill, EOB, or immigration notice here..."></textarea>
@@ -62,6 +84,14 @@ export function renderHome(container) {
               </div>
             </section>
 
+            <section id="stateSelectRow" class="state-select-row hidden">
+              <label for="stateSelect">This is a tenant rights document — which state? (optional, for state-specific notice-period facts)</label>
+              <select id="stateSelect">
+                <option value="">Not sure / prefer not to say</option>
+                ${US_STATES.map((s) => `<option value="${s}">${s}</option>`).join('')}
+              </select>
+            </section>
+
             <div class="actions">
               <button id="decodeBtn" class="primary">Decode instantly (on-device)</button>
               <label class="upload" for="photoInput">Scan a document (camera, photo, or PDF)
@@ -69,6 +99,12 @@ export function renderHome(container) {
               </label>
             </div>
             <p id="photoName" class="muted hidden"></p>
+
+            <div id="reviewTextSection" class="review-text-section hidden">
+              <p class="muted">Review the text we read from your document before decoding it — fix anything that looks wrong:</p>
+              <textarea id="reviewTextArea" class="review-textarea"></textarea>
+              <button id="confirmDecodeBtn" class="primary" type="button">Looks good, decode</button>
+            </div>
 
             <div id="offlineBanner" class="offline-banner hidden">
               Offline mode: On-device decoding &amp; RAG remain available when Gemini Nano is enabled; cloud drafting requires internet.
@@ -139,13 +175,10 @@ export function renderHome(container) {
                 <pre id="draftOutput"></pre>
               </div>
 
+              <div id="askThread" class="ask-thread"></div>
               <div class="ask-row">
                 <input id="askInput" type="text" placeholder="Ask a question about this document (cloud)…" />
                 <button id="askBtn" class="secondary" type="button">Ask</button>
-              </div>
-              <div id="askAnswer" class="ask-answer hidden">
-                <span id="askTelemetry" class="telemetry-pill is-cloud hidden"></span>
-                <p id="askAnswerText"></p>
               </div>
             </section>
 
@@ -191,6 +224,9 @@ function wireHome() {
   let currentDecoded = null
   let currentRawText = ''
   let currentMode = 'auto'
+  let selectedState = ''
+  let askHistory = []
+  let pendingReviewMode = null
 
   function setStatus(msg) {
     statusEl.textContent = msg
@@ -205,6 +241,11 @@ function wireHome() {
       chip.classList.toggle('is-active', active)
       chip.setAttribute('aria-pressed', String(active))
     })
+    el('stateSelectRow').classList.toggle('hidden', currentMode !== 'tenant')
+  })
+
+  el('stateSelect').addEventListener('change', () => {
+    selectedState = el('stateSelect').value || ''
   })
 
   const SAMPLES_BY_KEY = {
@@ -213,6 +254,10 @@ function wireHome() {
     debt: SAMPLE_DEBT_COLLECTION,
     eviction: SAMPLE_EVICTION,
     irs: SAMPLE_IRS_NOTICE,
+    snap: SAMPLE_SNAP_NOTICE,
+    garnishment: SAMPLE_WAGE_GARNISHMENT,
+    parole: SAMPLE_PAROLE_PROBATION,
+    childsupport: SAMPLE_CHILD_SUPPORT,
   }
   document.querySelectorAll('.chip').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -245,6 +290,8 @@ function wireHome() {
           : 'Decoded via cloud fallback (Gemini Nano not enabled on this browser).',
       )
 
+      askHistory = []
+
       if (state.uid) {
         const { docType, summary, redFlags, deadline, rawText } = decoded
         await saveEntry(state.uid, {
@@ -268,8 +315,29 @@ function wireHome() {
   el('decodeBtn').addEventListener('click', () => {
     const text = el('docInput').value.trim()
     if (!text) return setStatus('Paste a document or upload a photo first.')
+    requestNotificationPermission()
     currentRawText = text
-    runDecode(() => decodeDocument(text, currentMode), 'Decoding… (instant on-device, or up to ~15s on cloud fallback)')
+    runDecode(() => decodeDocument(text, currentMode, selectedState || null), 'Decoding… (instant on-device, or up to ~15s on cloud fallback)')
+  })
+
+  // OCR correction loop (feature #1): transcription/extraction is shown to
+  // the user for review/edit BEFORE it's ever decoded, instead of decoding
+  // automatically the instant text is read off the page/image.
+  function showReviewStep(text) {
+    el('reviewTextArea').value = text
+    el('reviewTextSection').classList.remove('hidden')
+  }
+
+  el('confirmDecodeBtn').addEventListener('click', () => {
+    const text = el('reviewTextArea').value.trim()
+    if (!text) return setStatus('Review text is empty.')
+    el('reviewTextSection').classList.add('hidden')
+    el('docInput').value = text
+    currentRawText = text
+    runDecode(
+      () => decodeDocument(text, pendingReviewMode || currentMode, selectedState || null),
+      'Decoding… (instant on-device, or up to ~15s on cloud fallback)',
+    )
   })
 
   el('photoInput').addEventListener('change', async () => {
@@ -278,15 +346,15 @@ function wireHome() {
     const nameEl = el('photoName')
     nameEl.textContent = `Selected: ${file.name}`
     nameEl.classList.remove('hidden')
+    pendingReviewMode = currentMode
 
     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
     if (isPdf) {
       setStatus('Extracting text from PDF locally in your browser…')
       try {
         const text = await extractTextFromPdf(file)
-        el('docInput').value = text
-        currentRawText = text
-        await runDecode(() => decodeDocument(text, currentMode), 'Decoding extracted PDF text… (on-device first)')
+        showReviewStep(text)
+        setStatus('Review the extracted text below, then confirm to decode.')
       } catch (err) {
         console.error(err)
         setStatus(err.message || 'Could not read PDF.')
@@ -294,7 +362,16 @@ function wireHome() {
       return
     }
 
-    runDecode(() => decodeDocumentImage(file, currentMode), 'Reading photo and decoding… (up to ~15s on cloud fallback)')
+    setStatus('Reading photo… (up to ~15s on cloud fallback)')
+    try {
+      await warmUpOnDeviceModel()
+      const text = await transcribeImage(file)
+      showReviewStep(text)
+      setStatus('Review the transcribed text below, then confirm to decode.')
+    } catch (err) {
+      console.error(err)
+      setStatus(err.message || 'Could not read photo.')
+    }
   })
 
   el('explainBtn').addEventListener('click', async () => {
@@ -418,14 +495,10 @@ function wireHome() {
 
     try {
       await warmUpOnDeviceModel()
-      const askResult = await askQuestion(scrubbedText, currentDecoded, question)
-      el('askAnswerText').textContent = askResult.text
-      const askTelemetryEl = el('askTelemetry')
-      if (askResult.telemetry) {
-        askTelemetryEl.textContent = `${askResult.telemetry.model} · ${askResult.telemetry.latencyMs}ms`
-        askTelemetryEl.classList.remove('hidden')
-      }
-      el('askAnswer').classList.remove('hidden')
+      const askResult = await askQuestion(scrubbedText, currentDecoded, question, askHistory, selectedState || null)
+      askHistory.push({ question, answer: askResult.text })
+      renderAskThread(askResult.telemetry)
+      el('askInput').value = ''
       setStatus('Answered.')
     } catch (err) {
       console.error(err)
@@ -434,6 +507,19 @@ function wireHome() {
       el('askBtn').disabled = false
     }
   })
+
+  function renderAskThread(latestTelemetry) {
+    el('askThread').innerHTML = askHistory
+      .map(
+        (turn, i) => `
+      <div class="ask-turn">
+        <p class="ask-turn-q"><strong>Q:</strong> ${escapeHtml(turn.question)}</p>
+        <p class="ask-turn-a"><strong>A:</strong> ${escapeHtml(turn.answer)}</p>
+        ${i === askHistory.length - 1 && latestTelemetry ? `<span class="telemetry-pill is-cloud">${escapeHtml(latestTelemetry.model)} · ${latestTelemetry.latencyMs}ms</span>` : ''}
+      </div>`,
+      )
+      .join('')
+  }
 
   function renderResult(decoded) {
     el('result').classList.remove('hidden')
@@ -507,9 +593,12 @@ function wireHome() {
     el('draftTelemetry').classList.add('hidden')
     el('explainFolder').classList.add('hidden')
     el('explainTelemetry').classList.add('hidden')
-    el('askAnswer').classList.add('hidden')
-    el('askTelemetry').classList.add('hidden')
+    el('askThread').innerHTML = ''
     el('askInput').value = ''
+
+    if (decoded.deadline) {
+      maybeShowDeadlineReminder({ summary: decoded.summary, deadline: decoded.deadline, deadlineDate: parseDeadlineDate(decoded.deadline) })
+    }
   }
 
   el('icsBtn').addEventListener('click', () => {
@@ -629,6 +718,7 @@ function wireHome() {
 
   function renderHistoryWidget(entries) {
     latestHistory = entries
+    entries.forEach((e) => maybeShowDeadlineReminder(e))
     el('historyList').innerHTML =
       entries
         .map(
@@ -656,6 +746,10 @@ export function describeDocType(docType) {
     debt_collection: 'Debt collection letter',
     eviction_notice: 'Eviction notice',
     irs_notice: 'IRS notice',
+    snap_notice: 'SNAP/benefits notice',
+    wage_garnishment: 'Wage garnishment notice',
+    parole_probation: 'Parole/probation notice',
+    child_support: 'Child support notice',
   }
   return labels[docType] || 'Unrecognized document'
 }

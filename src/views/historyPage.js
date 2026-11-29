@@ -1,4 +1,4 @@
-import { fetchAllHistory, deleteEntry, deleteAllHistory } from '../history.js'
+import { fetchAllHistory, deleteEntry, deleteAllHistory, updateEntry } from '../history.js'
 import { navigate } from '../router.js'
 import { state } from '../state.js'
 import { describeDocType } from './home.js'
@@ -54,6 +54,10 @@ async function wireHistoryPage() {
           <span class="history-pill">${escapeHtml(describeDocType(e.docType))}</span>
           <p class="history-full-summary">${escapeHtml(e.summary)}</p>
           ${e.deadline ? `<p class="history-full-deadline">Deadline: ${escapeHtml(e.deadline)}</p>` : ''}
+        </div>
+        <div class="history-full-outcome">
+          <button type="button" class="outcome-btn ${e.outcome === 'worked' ? 'active' : ''}" data-action="outcome-worked">This worked</button>
+          <button type="button" class="outcome-btn ${e.outcome === 'did_not_work' ? 'active' : ''}" data-action="outcome-failed">Didn't work</button>
         </div>
         <div class="history-full-actions">
           <button type="button" class="secondary" data-action="load">Load</button>
@@ -111,6 +115,19 @@ async function wireHistoryPage() {
       } catch (err) {
         console.error(err)
         setStatus(`Could not delete: ${err.message}`)
+      }
+      return
+    }
+    if (action === 'outcome-worked' || action === 'outcome-failed') {
+      const outcome = action === 'outcome-worked' ? 'worked' : 'did_not_work'
+      const nextOutcome = entry.outcome === outcome ? null : outcome
+      try {
+        await updateEntry(state.uid, id, { outcome: nextOutcome })
+        entry.outcome = nextOutcome
+        render(allEntries)
+      } catch (err) {
+        console.error(err)
+        setStatus(`Could not update: ${err.message}`)
       }
     }
   })

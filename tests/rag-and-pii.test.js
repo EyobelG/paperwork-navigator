@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { scrubPii } from '../src/utils/pii.js'
+import { retrieveContext } from '../src/rag/retrieve.js'
 
 const require = createRequire(import.meta.url)
 
@@ -10,10 +11,15 @@ const corpora = [
   ['immigration_notice', '../src/rag/uscis.json'],
   ['debt_collection', '../src/rag/debt-collection.json'],
   ['eviction_notice', '../src/rag/eviction.json'],
+  ['eviction_notice (state facts)', '../src/rag/eviction-state-facts.json'],
   ['irs_notice', '../src/rag/irs-notices.json'],
+  ['snap_notice', '../src/rag/snap-notice.json'],
+  ['wage_garnishment', '../src/rag/wage-garnishment.json'],
+  ['parole_probation', '../src/rag/parole-probation.json'],
+  ['child_support', '../src/rag/child-support.json'],
 ]
 
-test('all 5 RAG corpora are non-empty and have id, text, and source', () => {
+test('all RAG corpora are non-empty and have id, text, and source', () => {
   for (const [docType, path] of corpora) {
     const entries = require(path)
     assert.ok(Array.isArray(entries) && entries.length > 0, `${docType} corpus should be non-empty`)
@@ -31,4 +37,18 @@ test('scrubPii redacts SSNs, emails, phones, and account numbers', () => {
   assert.ok(out.count >= 3)
   assert.ok(!out.scrubbedText.includes('123-45-6789'))
   assert.ok(!out.scrubbedText.includes('alex@example.com'))
+})
+
+test('retrieveContext falls back to federal-only eviction facts when no state is given', () => {
+  const results = retrieveContext('notice to pay rent or quit', 10, 'eviction_notice')
+  assert.ok(results.length > 0)
+  assert.ok(results.every((r) => r.docType === 'eviction_notice'))
+})
+
+test('retrieveContext scopes eviction facts to the selected state without excluding federal facts', () => {
+  const results = retrieveContext('notice to pay rent or quit before eviction', 10, 'eviction_notice', 'CA')
+  assert.ok(results.length > 0)
+  assert.ok(results.every((r) => !r.state || r.state === 'CA'))
+  const caOnly = results.some((r) => r.state === 'CA')
+  assert.ok(caOnly, 'expected at least one CA-specific fact to be retrievable')
 })

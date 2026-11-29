@@ -7,10 +7,12 @@ import {
   onSnapshot,
   getDocs,
   deleteDoc,
+  updateDoc,
   doc,
   serverTimestamp,
 } from 'firebase/firestore'
 import { db } from './firebase.js'
+import { parseDeadlineDate } from './utils/calendar.js'
 
 export function saveEntry(uid, { docType, summary, redFlags, deadline, rawText, draft }) {
   return addDoc(collection(db, 'users', uid, 'documents'), {
@@ -18,10 +20,16 @@ export function saveEntry(uid, { docType, summary, redFlags, deadline, rawText, 
     summary,
     redFlags,
     deadline,
+    deadlineDate: parseDeadlineDate(deadline),
     rawText: rawText || '',
     draft: draft || null,
+    outcome: null,
     createdAt: serverTimestamp(),
   })
+}
+
+export function updateEntry(uid, docId, patch) {
+  return updateDoc(doc(db, 'users', uid, 'documents', docId), patch)
 }
 
 export function watchHistory(uid, onChange, maxEntries = 10) {

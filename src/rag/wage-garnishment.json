@@ -1,0 +1,26 @@
+[
+  {
+    "id": "dol-garn-001",
+    "text": "Federal law (Title III of the Consumer Credit Protection Act) caps most ordinary wage garnishments at the lesser of 25% of disposable earnings or the amount by which disposable earnings exceed 30 times the federal minimum wage.",
+    "source": "U.S. Dept. of Labor, Title III of the Consumer Credit Protection Act",
+    "url": "https://www.dol.gov/agencies/whd/fact-sheets/30-cppa"
+  },
+  {
+    "id": "dol-garn-002",
+    "text": "Title III of the CCPA protects an employee from being fired because their wages are garnished for any one debt, regardless of how many levies or proceedings are brought to collect it.",
+    "source": "U.S. Dept. of Labor, Title III of the Consumer Credit Protection Act",
+    "url": "https://www.dol.gov/agencies/whd/fact-sheets/30-cppa"
+  },
+  {
+    "id": "cfpb-garn-001",
+    "text": "Most Social Security and SSI benefits are generally exempt from garnishment by ordinary creditors, though they can still be garnished for federal taxes, federal student loans in some cases, and child support or alimony.",
+    "source": "CFPB, \"Can my Social Security benefits be garnished?\"",
+    "url": "https://www.consumerfinance.gov/ask-cfpb/can-my-social-security-retirement-disability-or-ssi-benefits-be-garnished-or-levied-en-1157/"
+  },
+  {
+    "id": "fdcpa-garn-001",
+    "text": "The Fair Debt Collection Practices Act gives a consumer the right to send a written debt validation request within 30 days of first receiving collection contact, requiring the collector to verify the debt before continuing collection.",
+    "source": "CFPB, Fair Debt Collection Practices Act",
+    "url": "https://www.consumerfinance.gov/consumer-tools/debt-collection/"
+  }
+]

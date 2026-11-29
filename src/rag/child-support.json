@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ocse-cs-001",
+    "text": "Federal law allows the State Department to deny or revoke a passport for anyone certified as owing more than $2,500 in past-due child support.",
+    "source": "HHS Office of Child Support Enforcement, Passport Denial Program",
+    "url": "https://www.acf.hhs.gov/css/policy-guidance/passport-denial"
+  },
+  {
+    "id": "ocse-cs-002",
+    "text": "A parent can request a review and adjustment of a child support order, typically every three years or sooner if there has been a substantial change in circumstances such as job loss or a significant income change.",
+    "source": "HHS Office of Child Support Enforcement, Modifying a Child Support Order",
+    "url": "https://www.acf.hhs.gov/css/parents/modify-order"
+  },
+  {
+    "id": "ocse-cs-003",
+    "text": "Child support agencies can enforce past-due support through income withholding, intercepting tax refunds, reporting the debt to credit bureaus, and suspending driver's or professional licenses.",
+    "source": "HHS Office of Child Support Enforcement, Enforcement",
+    "url": "https://www.acf.hhs.gov/css/parents/enforcement"
+  },
+  {
+    "id": "ocse-cs-004",
+    "text": "A noncustodial parent who receives a notice of an income withholding order has the right to contest it, generally by raising a mistake of fact such as the wrong amount or the wrong person, through the issuing child support agency or court.",
+    "source": "HHS Office of Child Support Enforcement, Income Withholding",
+    "url": "https://www.acf.hhs.gov/css/employers/income-withholding"
+  }
+]

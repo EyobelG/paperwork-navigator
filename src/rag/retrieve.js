@@ -1,18 +1,26 @@
 // Fast, 100% on-device sparse retrieval using an inverted posting index,
 // Okapi BM25 scoring with exact code-token boosting, and bounded LRU memoization.
 // Zero network calls, zero external dependencies.
-import hcpcs from './hcpcs.json'
-import uscis from './uscis.json'
-import debtCollection from './debt-collection.json'
-import eviction from './eviction.json'
-import irsNotices from './irs-notices.json'
+import hcpcs from './hcpcs.json' with { type: 'json' }
+import uscis from './uscis.json' with { type: 'json' }
+import debtCollection from './debt-collection.json' with { type: 'json' }
+import eviction from './eviction.json' with { type: 'json' }
+import evictionStateFacts from './eviction-state-facts.json' with { type: 'json' }
+import irsNotices from './irs-notices.json' with { type: 'json' }
+import snapNotice from './snap-notice.json' with { type: 'json' }
+import wageGarnishment from './wage-garnishment.json' with { type: 'json' }
+import paroleProbation from './parole-probation.json' with { type: 'json' }
+import childSupport from './child-support.json' with { type: 'json' }
 
 // Tag each entry with the docType it belongs to, so retrieval can be scoped
 // to the right corpus once a docType is known — otherwise BM25's exact-code
 // boost can let an unrelated corpus (e.g. IRS notice codes) outscore the
 // actually-relevant one for a document that doesn't use many code-like tokens.
+// `state` is an optional second filter dimension (USPS code) for entries that
+// only apply to one state, e.g. eviction notice-period statutes; entries with
+// no `state` field are treated as federal/general and match any state.
 function tag(entries, docType) {
-  return entries.map((e) => ({ ...e, docType }))
+  return entries.map((e) => ({ state: null, ...e, docType }))
 }
 
 const CORPUS = [
@@ -20,7 +28,12 @@ const CORPUS = [
   ...tag(uscis, 'immigration_notice'),
   ...tag(debtCollection, 'debt_collection'),
   ...tag(eviction, 'eviction_notice'),
+  ...tag(evictionStateFacts, 'eviction_notice'),
   ...tag(irsNotices, 'irs_notice'),
+  ...tag(snapNotice, 'snap_notice'),
+  ...tag(wageGarnishment, 'wage_garnishment'),
+  ...tag(paroleProbation, 'parole_probation'),
+  ...tag(childSupport, 'child_support'),
 ]
 
 const STOPWORDS = new Set([
@@ -100,14 +113,14 @@ const queryCache = new Map()
  * Retrieve the topK most relevant reference facts from the curated
  * knowledge base using inverted-index BM25 + exact code boosting + LRU cache.
  */
-export function retrieveContext(queryText, topK = 3, docTypeFilter = null) {
+export function retrieveContext(queryText, topK = 3, docTypeFilter = null, stateFilter = null) {
   if (!queryText || topK <= 0) return []
   const queryTokens = tokenize(queryText)
   if (queryTokens.length === 0) return []
 
   // Deduplicate query terms while preserving order for cache key stability.
   const uniqueTerms = [...new Set(queryTokens)]
-  const cacheKey = `${topK}:${docTypeFilter || 'all'}:${uniqueTerms.join(' ')}`
+  const cacheKey = `${topK}:${docTypeFilter || 'all'}:${stateFilter || 'all'}:${uniqueTerms.join(' ')}`
   const cached = queryCache.get(cacheKey)
   if (cached) {
     queryCache.delete(cacheKey)
@@ -122,6 +135,9 @@ export function retrieveContext(queryText, topK = 3, docTypeFilter = null) {
     for (let j = 0; j < postings.length; j++) {
       const { docIndex, weight } = postings[j]
       if (docTypeFilter && CORPUS[docIndex].docType !== docTypeFilter) continue
+      // A state-scoped fact only applies if it matches the selected state;
+      // facts with no state (federal/general) always stay eligible.
+      if (stateFilter && CORPUS[docIndex].state && CORPUS[docIndex].state !== stateFilter) continue
       if (scoreBuffer[docIndex] === 0) touched.push(docIndex)
       scoreBuffer[docIndex] += weight
     }
