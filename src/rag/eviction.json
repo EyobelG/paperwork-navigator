@@ -1,0 +1,134 @@
+[
+  {
+    "id": "cfpb-ev-001",
+    "text": "The CFPB explains that eviction processes and the notice a landlord must give before filing in court are set by state and local law, so the specific number of days of notice required, and the exact steps, vary depending on where the renter lives and the terms of the lease.",
+    "source": "CFPB, \"What is the eviction process?\"",
+    "url": "https://www.consumerfinance.gov/ask-cfpb/what-is-the-eviction-process-en-2214/"
+  },
+  {
+    "id": "cfpb-ev-002",
+    "text": "In general, a landlord must go through the court system to legally evict a tenant; a landlord generally cannot forcibly remove a tenant, change the locks, shut off utilities, or remove the tenant's belongings without a court order, even if rent has not been paid.",
+    "source": "CFPB, \"What is the eviction process?\"",
+    "url": "https://www.consumerfinance.gov/ask-cfpb/what-is-the-eviction-process-en-2214/"
+  },
+  {
+    "id": "cfpb-ev-003",
+    "text": "The eviction process typically starts with the landlord providing the tenant a written notice, which may give the tenant a chance to pay overdue rent or fix a lease violation, or may simply inform the tenant that the landlord intends to end the tenancy.",
+    "source": "CFPB, \"What is the eviction process?\"",
+    "url": "https://www.consumerfinance.gov/ask-cfpb/what-is-the-eviction-process-en-2214/"
+  },
+  {
+    "id": "cfpb-ev-004",
+    "text": "If a tenant does not move out or resolve the issue after the notice period, the landlord must file an eviction case in court; the tenant then generally has the right to respond and to appear at a court hearing before any eviction is ordered.",
+    "source": "CFPB, \"What is the eviction process?\"",
+    "url": "https://www.consumerfinance.gov/ask-cfpb/what-is-the-eviction-process-en-2214/"
+  },
+  {
+    "id": "cfpb-ev-005",
+    "text": "Only after a court issues an eviction judgment, and the applicable waiting period has passed, can a sheriff, marshal, or other court officer physically remove the tenant; the landlord is generally not permitted to carry out the eviction themselves.",
+    "source": "CFPB, \"What is the eviction process?\"",
+    "url": "https://www.consumerfinance.gov/ask-cfpb/what-is-the-eviction-process-en-2214/"
+  },
+  {
+    "id": "cfpb-ev-006",
+    "text": "The CFPB recommends that a renter facing eviction respond to the court notice or summons rather than ignore it, because failing to respond can result in a default judgment against the tenant even if the tenant has a valid defense.",
+    "source": "CFPB, \"Protections for renters facing eviction\"",
+    "url": "https://www.consumerfinance.gov/coronavirus/mortgage-and-housing-assistance/renter-protections/"
+  },
+  {
+    "id": "cfpb-ev-007",
+    "text": "The CFPB encourages renters who receive an eviction notice to seek help promptly, including contacting a local legal aid organization or housing counselor, since many jurisdictions have short deadlines for responding in court.",
+    "source": "CFPB, \"Protections for renters facing eviction\"",
+    "url": "https://www.consumerfinance.gov/coronavirus/mortgage-and-housing-assistance/renter-protections/"
+  },
+  {
+    "id": "cfpb-ev-008",
+    "text": "The CFPB notes that an eviction filing or judgment can appear on a tenant's rental history or background check and make it harder to rent in the future, which is one reason to respond to a notice and explore options before a case reaches judgment.",
+    "source": "CFPB, \"Protections for renters facing eviction\"",
+    "url": "https://www.consumerfinance.gov/coronavirus/mortgage-and-housing-assistance/renter-protections/"
+  },
+  {
+    "id": "hud-ev-001",
+    "text": "HUD explains that renters can look up free or low-cost legal assistance and HUD-approved housing counseling agencies to get help understanding an eviction notice and their options.",
+    "source": "HUD, \"Avoiding Foreclosure\" and renter resources / HUD-approved housing counseling",
+    "url": "https://www.hud.gov/program_offices/housing/sfh/hcc/fc"
+  },
+  {
+    "id": "hud-ev-002",
+    "text": "For public housing and most Housing Choice Voucher (Section 8) tenancies, federal regulations require the public housing agency or landlord to give the tenant written notice of a proposed lease termination that states the specific reasons for the termination.",
+    "source": "24 CFR 966.4(l) (public housing lease requirements, notice of termination)",
+    "url": "https://www.ecfr.gov/current/title-24/subtitle-B/chapter-IX/part-966/subpart-A/section-966.4"
+  },
+  {
+    "id": "hud-ev-003",
+    "text": "In public housing, a tenant whose lease termination is proposed generally has the right to review the agency's documents and to a grievance procedure or informal hearing before termination, except in certain cases involving a threat to health or safety of other residents or staff.",
+    "source": "24 CFR 966.4(l), 24 CFR 966 Subpart B (public housing grievance procedure)",
+    "url": "https://www.ecfr.gov/current/title-24/subtitle-B/chapter-IX/part-966"
+  },
+  {
+    "id": "hud-ev-004",
+    "text": "HUD guidance explains that an owner of a Section 8 or other HUD-assisted property generally must have 'good cause' to terminate a tenancy, and must state that good cause in the termination notice, which is a protection beyond what may be required for an unassisted private tenancy under some state laws.",
+    "source": "24 CFR 982.310 (Housing Choice Voucher program, lease termination by owner)",
+    "url": "https://www.ecfr.gov/current/title-24/subtitle-B/chapter-IX/part-982/subpart-K/section-982.310"
+  },
+  {
+    "id": "fair-housing-001",
+    "text": "The federal Fair Housing Act makes it illegal for a landlord to evict, or refuse to renew a lease, because of a tenant's race, color, national origin, religion, sex, familial status, or disability.",
+    "source": "42 U.S.C. 3601 et seq. (Fair Housing Act); HUD Fair Housing guidance",
+    "url": "https://www.hud.gov/program_offices/fair_housing_equal_opp/fair_housing_act_overview"
+  },
+  {
+    "id": "fair-housing-002",
+    "text": "A tenant who believes an eviction or other housing action was motivated by discrimination based on a protected characteristic can file a complaint with HUD's Office of Fair Housing and Equal Opportunity.",
+    "source": "HUD, \"File a Complaint\" (Fair Housing Act)",
+    "url": "https://www.hud.gov/program_offices/fair_housing_equal_opp/online-complaint"
+  },
+  {
+    "id": "cares-act-001",
+    "text": "During the COVID-19 pandemic, Section 4024 of the federal CARES Act temporarily required landlords of certain federally backed or federally assisted rental properties to give tenants at least 30 days' written notice to vacate before requiring them to leave for nonpayment of rent; that temporary federal notice requirement has since expired.",
+    "source": "CARES Act Section 4024 (Pub. L. 116-136); historical federal eviction notice provision, now expired",
+    "url": "https://www.congress.gov/bill/116th-congress/house-bill/748/text"
+  },
+  {
+    "id": "cfpb-ev-009",
+    "text": "The CFPB notes that renters who fall behind on rent should contact their landlord as early as possible, since some landlords are willing to set up a payment plan rather than proceed straight to filing for eviction.",
+    "source": "CFPB, \"Protections for renters facing eviction\"",
+    "url": "https://www.consumerfinance.gov/coronavirus/mortgage-and-housing-assistance/renter-protections/"
+  },
+  {
+    "id": "cfpb-ev-010",
+    "text": "The CFPB points renters to local rental assistance programs, which in many areas can help pay overdue rent or utility bills to help a tenant avoid eviction; availability and application processes vary by location and over time.",
+    "source": "CFPB, \"Protections for renters facing eviction\"",
+    "url": "https://www.consumerfinance.gov/coronavirus/mortgage-and-housing-assistance/renter-protections/"
+  },
+  {
+    "id": "hud-ev-005",
+    "text": "HUD's Eviction Prevention and Stabilization resources direct renters to local Continuum of Care and emergency assistance programs that may be able to help with legal representation, mediation, or emergency funds before an eviction case concludes.",
+    "source": "HUD Exchange, eviction prevention resources",
+    "url": "https://www.hudexchange.info/homelessness-assistance/evictions/"
+  },
+  {
+    "id": "cfpb-ev-011",
+    "text": "The CFPB advises that a notice to vacate or eviction notice is not itself an eviction order; a tenant is not required to leave simply because they received a notice, and generally may remain until a court issues a judgment and the legal process concludes.",
+    "source": "CFPB, \"What is the eviction process?\"",
+    "url": "https://www.consumerfinance.gov/ask-cfpb/what-is-the-eviction-process-en-2214/"
+  },
+  {
+    "id": "cfpb-ev-012",
+    "text": "The CFPB notes that mortgage servicers and landlords of properties with federally backed mortgages were subject to specific foreclosure- and eviction-related protections during the COVID-19 emergency period; renters should check whether their building was covered and whether any related protections are still in effect, since many such emergency protections have since ended.",
+    "source": "CFPB, \"Protections for renters facing eviction\"",
+    "url": "https://www.consumerfinance.gov/coronavirus/mortgage-and-housing-assistance/renter-protections/"
+  },
+  {
+    "id": "hud-ev-006",
+    "text": "HUD maintains that public housing agencies and owners of HUD-assisted housing must follow specific federal procedural requirements for lease terminations and evictions that are in addition to, not a replacement for, any additional protections under state or local landlord-tenant law.",
+    "source": "24 CFR 966.4 and 24 CFR 982.310 (HUD program requirements)",
+    "url": "https://www.ecfr.gov/current/title-24/subtitle-B/chapter-IX/part-966"
+  },
+  {
+    "id": "cfpb-ev-013",
+    "text": "The CFPB recommends that a tenant facing eviction keep copies of the lease, all notices received, rent payment records, and any communication with the landlord, since these documents are often needed to respond in court or to apply for rental assistance.",
+    "source": "CFPB, \"Protections for renters facing eviction\"",
+    "url": "https://www.consumerfinance.gov/coronavirus/mortgage-and-housing-assistance/renter-protections/"
+  }
+]

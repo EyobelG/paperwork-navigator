@@ -1,0 +1,218 @@
+[
+  {
+    "id": "fdcpa-001",
+    "text": "The Fair Debt Collection Practices Act (FDCPA), 15 U.S.C. 1692 et seq., generally applies to third-party debt collectors collecting consumer debts on behalf of someone else, not to the original creditor collecting its own debt in its own name (with some exceptions).",
+    "source": "15 U.S.C. 1692a (FDCPA definitions)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692a"
+  },
+  {
+    "id": "fdcpa-002",
+    "text": "Within 5 days of the initial communication with a consumer about a debt, a debt collector must send a written validation notice, unless that information was already in the initial communication.",
+    "source": "15 U.S.C. 1692g(a) (FDCPA validation of debts)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692g"
+  },
+  {
+    "id": "fdcpa-003",
+    "text": "The validation notice must state the amount of the debt, the name of the creditor to whom the debt is owed, and a statement that the debt will be assumed valid unless the consumer disputes it within 30 days of receiving the notice.",
+    "source": "15 U.S.C. 1692g(a)(1)-(3) (FDCPA validation of debts)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692g"
+  },
+  {
+    "id": "fdcpa-004",
+    "text": "The validation notice must also state that if the consumer disputes the debt in writing within the 30-day period, the collector will obtain verification of the debt and mail it to the consumer, and that upon the consumer's written request within that period the collector will provide the name and address of the original creditor, if different from the current creditor.",
+    "source": "15 U.S.C. 1692g(a)(4)-(5) (FDCPA validation of debts)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692g"
+  },
+  {
+    "id": "fdcpa-005",
+    "text": "If a consumer notifies a debt collector in writing within the 30-day period that the debt, or any portion of it, is disputed, the collector must cease collection of the disputed amount until it obtains verification of the debt and mails a copy to the consumer.",
+    "source": "15 U.S.C. 1692g(b) (FDCPA validation of debts)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692g"
+  },
+  {
+    "id": "fdcpa-006",
+    "text": "A debt collector may not harass, oppress, or abuse any person in connection with the collection of a debt.",
+    "source": "15 U.S.C. 1692d (FDCPA harassment or abuse)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692d"
+  },
+  {
+    "id": "fdcpa-007",
+    "text": "Prohibited harassing conduct under the FDCPA includes the use or threat of violence, the use of obscene or profane language, and causing a telephone to ring or engaging a person in telephone conversation repeatedly with intent to annoy, abuse, or harass.",
+    "source": "15 U.S.C. 1692d(1),(2),(5) (FDCPA harassment or abuse)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692d"
+  },
+  {
+    "id": "fdcpa-008",
+    "text": "A debt collector may not publish a list of consumers who allegedly refuse to pay debts (except to a consumer reporting agency), and may not advertise a debt for sale to coerce payment.",
+    "source": "15 U.S.C. 1692d(3),(4) (FDCPA harassment or abuse)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692d"
+  },
+  {
+    "id": "fdcpa-009",
+    "text": "A debt collector may not use any false, deceptive, or misleading representation or means in connection with the collection of any debt.",
+    "source": "15 U.S.C. 1692e (FDCPA false or misleading representations)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692e"
+  },
+  {
+    "id": "fdcpa-010",
+    "text": "Prohibited false or misleading representations include falsely representing the character, amount, or legal status of a debt, and falsely implying that the collector is an attorney or that the communication is from an attorney.",
+    "source": "15 U.S.C. 1692e(2),(3) (FDCPA false or misleading representations)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692e"
+  },
+  {
+    "id": "fdcpa-011",
+    "text": "A debt collector may not threaten to take any action that cannot legally be taken or that is not intended to be taken, and may not falsely represent or imply that nonpayment of a debt will result in arrest or imprisonment unless such action is lawful and actually intended.",
+    "source": "15 U.S.C. 1692e(4),(5) (FDCPA false or misleading representations)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692e"
+  },
+  {
+    "id": "fdcpa-012",
+    "text": "A debt collector may not use any false representation or deceptive means to collect or attempt to collect a debt, and may not use a name other than the true name of the business, company, or organization.",
+    "source": "15 U.S.C. 1692e(10),(14) (FDCPA false or misleading representations)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692e"
+  },
+  {
+    "id": "fdcpa-013",
+    "text": "A debt collector may not use unfair or unconscionable means to collect or attempt to collect any debt, including collecting any amount (including interest, fees, or charges) unless it is expressly authorized by the agreement creating the debt or permitted by law.",
+    "source": "15 U.S.C. 1692f, 1692f(1) (FDCPA unfair practices)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692f"
+  },
+  {
+    "id": "fdcpa-014",
+    "text": "Communicating with a consumer about a debt at an unusual time or place known to be inconvenient to the consumer is prohibited; absent other information, a time between 8 a.m. and 9 p.m. local time at the consumer's location is presumed convenient.",
+    "source": "15 U.S.C. 1692c(a)(1) (FDCPA communications in connection with debt collection)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692c"
+  },
+  {
+    "id": "fdcpa-015",
+    "text": "If a consumer notifies a debt collector in writing that the consumer refuses to pay a debt or wants the collector to stop further communication, the collector generally must cease further communication, except to advise the consumer that collection efforts are being terminated, to notify the consumer that the collector may invoke specified remedies, or to notify the consumer that the collector intends to invoke a specified remedy.",
+    "source": "15 U.S.C. 1692c(c) (FDCPA communications in connection with debt collection)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692c"
+  },
+  {
+    "id": "fdcpa-016",
+    "text": "A debt collector generally may not communicate with a consumer in connection with the collection of a debt at the consumer's place of employment if the collector knows or has reason to know that the consumer's employer prohibits such communication.",
+    "source": "15 U.S.C. 1692c(a)(3) (FDCPA communications in connection with debt collection)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692c"
+  },
+  {
+    "id": "fdcpa-017",
+    "text": "If a consumer has an attorney representing them with respect to a debt and the collector knows this (or can readily ascertain it), the collector generally must communicate only with the attorney, not the consumer directly, unless the attorney fails to respond within a reasonable time or consents to direct communication.",
+    "source": "15 U.S.C. 1692c(a)(2) (FDCPA communications in connection with debt collection)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692c"
+  },
+  {
+    "id": "fdcpa-018",
+    "text": "When collecting multiple debts from the same consumer, a debt collector must apply any payment the consumer makes as directed by the consumer, and may not apply a payment to a debt that the consumer has disputed.",
+    "source": "15 U.S.C. 1692h (FDCPA multiple debts)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692h"
+  },
+  {
+    "id": "fdcpa-019",
+    "text": "A debt collector that brings a legal action against a consumer to collect a debt generally must bring it either where the consumer signed the contract sued upon or where the consumer resides at the commencement of the action.",
+    "source": "15 U.S.C. 1692i (FDCPA legal actions by debt collectors)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692i"
+  },
+  {
+    "id": "fdcpa-020",
+    "text": "A consumer who believes a debt collector has violated the FDCPA may bring a civil action in an appropriate court, and may recover actual damages, additional statutory damages up to $1,000, and reasonable attorney's fees and costs if successful.",
+    "source": "15 U.S.C. 1692k (FDCPA civil liability)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692k"
+  },
+  {
+    "id": "cfpb-001",
+    "text": "The Consumer Financial Protection Bureau (CFPB) advises that getting a letter or call from a debt collector does not necessarily mean you owe the debt; you have the right to request that the collector verify the debt before you pay anything.",
+    "source": "CFPB, \"How do I dispute a debt collector's claim that I owe a debt?\"",
+    "url": "https://www.consumerfinance.gov/ask-cfpb/how-do-i-dispute-a-debt-collectors-claim-that-i-owe-a-debt-en-336/"
+  },
+  {
+    "id": "cfpb-002",
+    "text": "The CFPB recommends sending a debt validation request in writing, and keeping a copy of the letter, because a written dispute sent within 30 days of the collector's first contact triggers the collector's legal obligation to stop collection until it provides verification.",
+    "source": "CFPB, \"How do I dispute a debt collector's claim that I owe a debt?\"",
+    "url": "https://www.consumerfinance.gov/ask-cfpb/how-do-i-dispute-a-debt-collectors-claim-that-i-owe-a-debt-en-336/"
+  },
+  {
+    "id": "cfpb-003",
+    "text": "The CFPB notes that even after the 30-day validation window has passed, a consumer can still dispute a debt, but doing so may not pause collection activity the way a timely written dispute does.",
+    "source": "CFPB, \"How do I dispute a debt collector's claim that I owe a debt?\"",
+    "url": "https://www.consumerfinance.gov/ask-cfpb/how-do-i-dispute-a-debt-collectors-claim-that-i-owe-a-debt-en-336/"
+  },
+  {
+    "id": "cfpb-004",
+    "text": "The CFPB's Regulation F, which took effect November 30, 2021, clarifies FDCPA requirements for modern communication methods, including limited-content voicemail messages and electronic communications such as email and text message.",
+    "source": "CFPB, Debt Collection Rule (Regulation F)",
+    "url": "https://www.consumerfinance.gov/compliance/compliance-resources/debt-collection-resources/debt-collection-rule/"
+  },
+  {
+    "id": "cfpb-005",
+    "text": "Under Regulation F, a debt collector is presumed to violate the FDCPA's prohibition on repeated or continuous telephone calls intended to harass if it calls a consumer about a particular debt more than seven times within a seven-day period, or within seven days after having a telephone conversation about that debt.",
+    "source": "12 CFR 1006.14(b)(2)(i) (Regulation F telephone call frequency)",
+    "url": "https://www.consumerfinance.gov/rules-policy/regulations/1006/14/"
+  },
+  {
+    "id": "cfpb-006",
+    "text": "The CFPB warns that a debt collector is prohibited from threatening arrest or legal action that it does not actually intend to take, and from falsely claiming to be a government agency, law firm, or law enforcement officer.",
+    "source": "CFPB, \"Debt collection\" consumer guidance",
+    "url": "https://www.consumerfinance.gov/consumer-tools/debt-collection/"
+  },
+  {
+    "id": "cfpb-007",
+    "text": "The CFPB advises consumers to keep records of all communications with a debt collector, including dates, names, and what was said, in case a dispute later arises about whether the collector followed the law.",
+    "source": "CFPB, \"Debt collection\" consumer guidance",
+    "url": "https://www.consumerfinance.gov/consumer-tools/debt-collection/"
+  },
+  {
+    "id": "cfpb-008",
+    "text": "The CFPB notes that a consumer can submit a complaint about a debt collector directly to the CFPB, which will forward it to the company for a response.",
+    "source": "CFPB, \"Submit a complaint\"",
+    "url": "https://www.consumerfinance.gov/complaint/"
+  },
+  {
+    "id": "cfpb-009",
+    "text": "The CFPB explains that debt can become 'time-barred' once the statute of limitations for suing over it has expired, which varies by state and type of debt, but a collector may still be allowed to ask for payment on a time-barred debt even though it generally cannot sue to collect it.",
+    "source": "CFPB, \"What is a time-barred debt?\"",
+    "url": "https://www.consumerfinance.gov/ask-cfpb/what-is-a-time-barred-debt-en-1469/"
+  },
+  {
+    "id": "cfpb-010",
+    "text": "The CFPB cautions that making a payment, or in some cases even acknowledging a time-barred debt, can restart or extend the statute of limitations clock in some states, so consumers should be careful before paying anything on an old debt without first understanding the consequences.",
+    "source": "CFPB, \"What is a time-barred debt?\"",
+    "url": "https://www.consumerfinance.gov/ask-cfpb/what-is-a-time-barred-debt-en-1469/"
+  },
+  {
+    "id": "fdcpa-021",
+    "text": "A debt collector may not deposit or threaten to deposit a postdated check prior to the date on the check.",
+    "source": "15 U.S.C. 1692f(4) (FDCPA unfair practices)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692f"
+  },
+  {
+    "id": "fdcpa-022",
+    "text": "A debt collector may not cause charges to be made to any person for communications by concealing the true purpose of the communication, such as collect telephone calls or telegram fees.",
+    "source": "15 U.S.C. 1692f(5) (FDCPA unfair practices)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692f"
+  },
+  {
+    "id": "fdcpa-023",
+    "text": "The FDCPA prohibits a debt collector from using any false representation that documents sent to the consumer are not legal process forms or do not require action by the consumer, when in fact they do.",
+    "source": "15 U.S.C. 1692e(13),(15) (FDCPA false or misleading representations)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692e"
+  },
+  {
+    "id": "fdcpa-024",
+    "text": "A debt collector may not furnish deceptive forms that falsely appear to be authorized, issued, or approved by a government agency or court, or that create a false belief that a person other than the creditor is participating in the collection.",
+    "source": "15 U.S.C. 1692j (FDCPA furnishing certain deceptive forms)",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692j"
+  },
+  {
+    "id": "cfpb-011",
+    "text": "The CFPB states that a debt collector must stop contacting a consumer if the consumer sends a written request to stop, though the collector (or the original creditor) can still pursue other legally available means to collect the debt, such as a lawsuit.",
+    "source": "CFPB, \"Debt collection\" consumer guidance",
+    "url": "https://www.consumerfinance.gov/consumer-tools/debt-collection/"
+  },
+  {
+    "id": "cfpb-012",
+    "text": "The CFPB advises that a consumer does not have to pay a debt just because a collector says so; the consumer should verify the debt is theirs, is for the correct amount, and has not already been paid or discharged (for example, in bankruptcy) before paying.",
+    "source": "CFPB, \"Debt collection\" consumer guidance",
+    "url": "https://www.consumerfinance.gov/consumer-tools/debt-collection/"
+  }
+]

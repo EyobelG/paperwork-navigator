@@ -7,7 +7,7 @@ const CLOUD_DRAFT_MODEL = 'gemini-3.8-flash'
 
 const decodeSchema = Schema.object({
   properties: {
-    docType: Schema.string(), // "medical_bill" | "immigration_notice" | "unknown"
+    docType: Schema.string(), // "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "unknown"
     summary: Schema.string(),
     redFlags: Schema.array({ items: Schema.string() }),
     deadline: Schema.string(), // empty string if none found
@@ -16,7 +16,7 @@ const decodeSchema = Schema.object({
 
 const DECODE_JSON_INSTRUCTIONS =
   'Respond with ONLY a single JSON object, no markdown fences, no extra text, matching this shape: ' +
-  '{"docType": "medical_bill" | "immigration_notice" | "unknown", "summary": string, "redFlags": string[], "deadline": string}'
+  '{"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "unknown", "summary": string, "redFlags": string[], "deadline": string}'
 
 // Step 1: instant, private, on-device-first decode. Falls back to the cloud
 // model automatically if Gemini Nano isn't available on this device/browser.
@@ -76,9 +76,9 @@ function parseDecodedJson(text) {
   }
 }
 
-const DECODE_TASK = `You are decoding a confusing official document for someone who isn't an expert in medical billing or immigration paperwork.
+const DECODE_TASK = `You are decoding a confusing official document for someone who isn't an expert in medical billing, immigration paperwork, debt collection, or eviction notices.
 
-Identify the document type (medical_bill, immigration_notice, or unknown), write a short plain-English summary of what it says, list any concerning red flags (overcharges, duplicate charges, missing information, risky deadlines), and extract any deadline date mentioned (empty string if none). Also transcribe the full original document text you can read, verbatim, as "rawText" in the JSON.`
+Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, or unknown), write a short plain-English summary of what it says, list any concerning red flags (overcharges, duplicate charges, missing information, risky deadlines, questionable collector or landlord conduct), and extract any deadline date mentioned (empty string if none). Also transcribe the full original document text you can read, verbatim, as "rawText" in the JSON.`
 
 const decodeSchemaWithRawText = Schema.object({
   properties: {
@@ -131,7 +131,7 @@ export async function decodeDocumentImage(imageFile) {
   const prompt = `${DECODE_TASK}
 
 Respond with ONLY a single JSON object, no markdown fences, no extra text, matching this shape:
-{"docType": "medical_bill" | "immigration_notice" | "unknown", "summary": string, "redFlags": string[], "deadline": string, "rawText": string}`
+{"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "unknown", "summary": string, "redFlags": string[], "deadline": string, "rawText": string}`
 
   const result = await imageDecodeModel.generateContent([prompt, imagePart])
   const parsed = parseDecodedJson(result.response.text())
