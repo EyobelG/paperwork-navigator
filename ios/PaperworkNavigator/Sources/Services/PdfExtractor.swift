@@ -1,3 +1,4 @@
+import CoreImage
 import Foundation
 import ImageIO
 import PDFKit
@@ -68,6 +69,15 @@ enum PdfExtractor {
         let averageConfidence: Float
         let observationCount: Int
         let sensitiveBoxes: [CGRect]
+    }
+
+    struct ScanQualityReport: Sendable {
+        let hasDetectedBorders: Bool
+        let bordersClipped: Bool
+        let ocrConfidence: Float
+        let observationCount: Int
+        let needsRetake: Bool
+        let guidanceMessage: String?
     }
 
     /// Runs on-device Apple Vision OCR on an image, preserving camera orientation
@@ -179,6 +189,79 @@ enum PdfExtractor {
                 ctx.fill(rect)
             }
         }
+    }
+
+    /// Scan Quality & Border Agent: detects document corners via Vision,
+    /// checks for clipped edges, applies perspective correction when clean
+    /// borders are found, and scores OCR readability.
+    static func analyzeAndRectifyScan(_ image: UIImage) async -> (image: UIImage, ocr: OcrResult?, report: ScanQualityReport) {
+        var workingImage = image
+        var hasBorders = false
+        var clipped = false
+
+        if let cgImage = image.cgImage {
+            let orientation = cgImageOrientation(for: image.imageOrientation)
+            let rectRequest = VNDetectRectanglesRequest()
+            rectRequest.maximumObservations = 1
+            rectRequest.minimumAspectRatio = 0.4
+            rectRequest.minimumConfidence = 0.6
+
+            let handler = VNImageRequestHandler(cgImage: cgImage, orientation: orientation, options: [:])
+            if (try? handler.perform([rectRequest])) != nil,
+               let rect = rectRequest.results?.first {
+                hasBorders = true
+                let pts = [rect.topLeft, rect.topRight, rect.bottomLeft, rect.bottomRight]
+                clipped = pts.contains { $0.x < 0.015 || $0.x > 0.985 || $0.y < 0.015 || $0.y > 0.985 }
+
+                if !clipped, let rectified = perspectiveCorrect(image: image, observation: rect) {
+                    workingImage = rectified
+                }
+            }
+        }
+
+        let ocr = try? await recognizeTextWithConfidence(in: workingImage)
+        let confidence = ocr?.averageConfidence ?? 0
+        let count = ocr?.observationCount ?? 0
+
+        var guidance: String?
+        var needsRetake = false
+        if ocr == nil || count == 0 {
+            needsRetake = true
+            guidance = "No readable text found. Try brighter lighting or hold the camera steady."
+        } else if clipped {
+            needsRetake = true
+            guidance = "Document borders look cut off at the edge. Step back slightly so all 4 corners fit."
+        } else if confidence < 0.65 {
+            needsRetake = true
+            let pct = Int(confidence * 100)
+            guidance = "Text looks blurry (\(pct)% confidence). Retake in brighter light or use Cloud Multimodal."
+        }
+
+        let report = ScanQualityReport(
+            hasDetectedBorders: hasBorders,
+            bordersClipped: clipped,
+            ocrConfidence: confidence,
+            observationCount: count,
+            needsRetake: needsRetake,
+            guidanceMessage: guidance
+        )
+        return (workingImage, ocr, report)
+    }
+
+    private static func perspectiveCorrect(image: UIImage, observation: VNRectangleObservation) -> UIImage? {
+        guard let ciImage = CIImage(image: image) else { return nil }
+        let w = ciImage.extent.width
+        let h = ciImage.extent.height
+        let filter = CIFilter(name: "CIPerspectiveCorrection")
+        filter?.setValue(ciImage, forKey: kCIInputImageKey)
+        filter?.setValue(CIVector(x: observation.topLeft.x * w, y: observation.topLeft.y * h), forKey: "inputTopLeft")
+        filter?.setValue(CIVector(x: observation.topRight.x * w, y: observation.topRight.y * h), forKey: "inputTopRight")
+        filter?.setValue(CIVector(x: observation.bottomLeft.x * w, y: observation.bottomLeft.y * h), forKey: "inputBottomLeft")
+        filter?.setValue(CIVector(x: observation.bottomRight.x * w, y: observation.bottomRight.y * h), forKey: "inputBottomRight")
+        guard let output = filter?.outputImage else { return nil }
+        let context = CIContext()
+        guard let cgOut = context.createCGImage(output, from: output.extent) else { return nil }
+        return UIImage(cgImage: cgOut)
     }
 
     private static func cgImageOrientation(for uiOrientation: UIImage.Orientation) -> CGImagePropertyOrientation {

@@ -34,7 +34,12 @@ final class RagRetriever: @unchecked Sendable {
             ("uscis", .immigrationNotice),
             ("debt-collection", .debtCollection),
             ("eviction", .evictionNotice),
+            ("eviction-state-facts", .evictionNotice),
             ("irs-notices", .irsNotice),
+            ("snap-notice", .snapNotice),
+            ("wage-garnishment", .wageGarnishment),
+            ("parole-probation", .paroleProbation),
+            ("child-support", .childSupport),
         ]
         var loaded: [RagFact] = []
         var loadedDocTypes: [DocType] = []
@@ -93,14 +98,14 @@ final class RagRetriever: @unchecked Sendable {
         }
     }
 
-    func retrieve(query: String, topK: Int = 3, docTypeFilter: DocType? = nil) -> [RagFact] {
+    func retrieve(query: String, topK: Int = 3, docTypeFilter: DocType? = nil, stateFilter: String? = nil) -> [RagFact] {
         guard topK > 0, !corpus.isEmpty else { return [] }
         let tokens = Self.tokenize(query)
         guard !tokens.isEmpty else { return [] }
 
         var seen = Set<String>()
         let uniqueTerms = tokens.filter { seen.insert($0).inserted }
-        let cacheKey = "\(topK):\(docTypeFilter?.rawValue ?? "all"):\(uniqueTerms.joined(separator: " "))"
+        let cacheKey = "\(topK):\(docTypeFilter?.rawValue ?? "all"):\(stateFilter ?? "all"):\(uniqueTerms.joined(separator: " "))"
 
         lock.lock()
         if let cached = cache[cacheKey] {
@@ -114,6 +119,9 @@ final class RagRetriever: @unchecked Sendable {
             guard let postings = weightedPostings[term] else { continue }
             for posting in postings {
                 if let docTypeFilter, corpusDocTypes[posting.docIndex] != docTypeFilter { continue }
+                // A state-scoped fact only applies if it matches the selected
+                // state; facts with no state (federal/general) stay eligible.
+                if let stateFilter, let factState = corpus[posting.docIndex].state, factState != stateFilter { continue }
                 scores[posting.docIndex, default: 0] += posting.weight
             }
         }

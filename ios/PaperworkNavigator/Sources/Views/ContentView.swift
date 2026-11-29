@@ -40,6 +40,7 @@ struct ContentView: View {
 private struct DecodeView: View {
     @EnvironmentObject private var aiService: HybridAIService
     @StateObject private var speech = SpeechService()
+    @StateObject private var voiceConv = VoiceConversationService()
 
     @Binding var documentText: String
     @State private var isDecoding = false
@@ -55,9 +56,14 @@ private struct DecodeView: View {
     @State private var askInput = ""
     @State private var askAnswer: String?
     @State private var askTelemetry: InferenceTelemetry?
+    @State private var conversation: [(role: String, text: String)] = []
+    @State private var scanWarningImage: UIImage?
+    @State private var scanWarningReport: PdfExtractor.ScanQualityReport?
+    @State private var scanWarningOcrText: String?
     @State private var scrubPii = true
     @State private var statusText = ""
     @State private var selectedMode: DecodeMode = .auto
+    @State private var selectedState: String = ""
     @State private var selectedLanguage: VoiceLanguage = VoiceLanguage.all[0]
     @State private var translatedSummary: String?
     @State private var isTranslating = false
@@ -65,6 +71,18 @@ private struct DecodeView: View {
     @State private var showPdfImporter = false
     @State private var showCameraScanner = false
     @State private var selectedPhoto: PhotosPickerItem?
+
+    // OCR correction loop (feature #1): transcribed/extracted text is shown
+    // for review/edit here before it's ever decoded, instead of decoding
+    // the instant text is read off a photo or PDF.
+    @State private var isReviewingText = false
+
+    private static let usStates = [
+        "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA",
+        "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
+        "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT",
+        "VA", "WA", "WV", "WI", "WY",
+    ]
 
     var body: some View {
         NavigationStack {
@@ -82,6 +100,12 @@ private struct DecodeView: View {
 
                     sampleChips
                     modeChips
+                    if selectedMode == .tenant {
+                        statePicker
+                    }
+                    if isReviewingText {
+                        reviewBanner
+                    }
                     inputSection
                     actionButtons
 
@@ -89,6 +113,53 @@ private struct DecodeView: View {
                         Text(statusText.isEmpty ? aiService.statusMessage : statusText)
                             .font(AppFont.caption)
                             .foregroundStyle(DesignTokens.muted)
+                    }
+
+                    if let report = scanWarningReport, let warningImage = scanWarningImage {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Label("Scan Quality Check", systemImage: "viewfinder.trianglebadge.exclamationmark")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(DesignTokens.accentBright)
+                            Text(report.guidanceMessage ?? "Image may be hard to read.")
+                                .font(AppFont.caption)
+                                .foregroundStyle(DesignTokens.textSecondary)
+                            HStack(spacing: 8) {
+                                if VNDocumentCameraViewController.isSupported {
+                                    Button("Retake (Camera)") {
+                                        scanWarningReport = nil
+                                        scanWarningImage = nil
+                                        showCameraScanner = true
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .controlSize(.small)
+                                    .tint(DesignTokens.accent)
+                                }
+                                Button("Use Cloud Multimodal") {
+                                    let img = warningImage
+                                    scanWarningReport = nil
+                                    scanWarningImage = nil
+                                    runCloudMultimodalDecode(img)
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.small)
+                                if let text = scanWarningOcrText, !text.isEmpty {
+                                    Button("Use Text") {
+                                        scanWarningReport = nil
+                                        scanWarningImage = nil
+                                        documentText = text
+                                        isReviewingText = true
+                                        statusText = "Review the transcribed text below, then confirm to decode."
+                                    }
+                                    .buttonStyle(.bordered)
+                                    .controlSize(.small)
+                                }
+                            }
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(DesignTokens.accentSoft)
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(DesignTokens.accentBorder, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
 
                     if isDecoding && (!aiService.streamingSummary.isEmpty || !aiService.streamingRedFlags.isEmpty) {
@@ -192,6 +263,43 @@ private struct DecodeView: View {
                 }
             }
         }
+    }
+
+    private var statePicker: some View {
+        HStack {
+            Text("Which state? (optional, for state-specific notice-period facts)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Spacer()
+            Picker("State", selection: $selectedState) {
+                Text("Not sure").tag("")
+                ForEach(Self.usStates, id: \.self) { s in
+                    Text(s).tag(s)
+                }
+            }
+            .pickerStyle(.menu)
+            .tint(DesignTokens.accent)
+        }
+    }
+
+    private var reviewBanner: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Review the text we read from your document before decoding it. Fix anything that looks off, then confirm.")
+                .font(AppFont.caption)
+                .foregroundStyle(DesignTokens.textSecondary)
+            Button("Looks good, decode") {
+                isReviewingText = false
+                runDecode()
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(DesignTokens.accent)
+            .disabled(documentText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DesignTokens.accentSoft)
+        .overlay(RoundedRectangle(cornerRadius: DesignTokens.radiusM).stroke(DesignTokens.accentBorder, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.radiusM))
     }
 
     private var inputSection: some View {
@@ -389,6 +497,23 @@ private struct DecodeView: View {
                                     .controlSize(.small)
                                     .tint(DesignTokens.accent)
                             }
+
+                            Button("Remind me") {
+                                Task {
+                                    do {
+                                        try await CalendarHelper.scheduleDeadlineNotification(
+                                            title: "\(result.docType.displayName) deadline",
+                                            date: parsedDate
+                                        )
+                                        statusText = "Scheduled a reminder notification 3 days before the deadline."
+                                    } catch {
+                                        statusText = error.localizedDescription
+                                    }
+                                }
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .tint(DesignTokens.accent)
                         }
                     }
                 }
@@ -567,13 +692,32 @@ private struct DecodeView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Ask a question")
-                    .font(.subheadline.weight(.semibold))
+                HStack {
+                    Text("Ask a question (type or voice)")
+                        .font(.subheadline.weight(.semibold))
+                    Spacer()
+                    if voiceConv.isListening {
+                        Text("Listening…")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(DesignTokens.onDevice)
+                    }
+                }
                 HStack(spacing: 8) {
                     TextField("Ask about a fee, deadline, or next step…", text: $askInput)
                         .textFieldStyle(.roundedBorder)
                     Button {
-                        runAsk(result)
+                        speech.stop()
+                        voiceConv.toggleListening(localeIdentifier: selectedLanguage.langCode) { spoken in
+                            askInput = spoken
+                            runAsk(result, speakReply: true)
+                        }
+                    } label: {
+                        Image(systemName: voiceConv.isListening ? "waveform.circle.fill" : "mic.fill")
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(voiceConv.isListening ? DesignTokens.onDevice : DesignTokens.accent)
+                    Button {
+                        runAsk(result, speakReply: false)
                     } label: {
                         if isAsking {
                             ProgressView().controlSize(.small)
@@ -585,22 +729,40 @@ private struct DecodeView: View {
                     .tint(DesignTokens.accent)
                     .disabled(isAsking || askInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
+                .onChange(of: voiceConv.liveTranscript) { _, newText in
+                    if voiceConv.isListening && !newText.isEmpty {
+                        askInput = newText
+                    }
+                }
 
-                if let askAnswer {
-                    VStack(alignment: .leading, spacing: 6) {
+                if !voiceConv.errorMessage.isEmpty {
+                    Text(voiceConv.errorMessage)
+                        .font(.caption)
+                        .foregroundStyle(DesignTokens.danger)
+                }
+
+                if !conversation.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
                         if let askTelemetry {
                             telemetryPill(
                                 text: "\(askTelemetry.modelName) · \(askTelemetry.latencyMs)ms",
                                 isLocal: false
                             )
                         }
-                        Text(askAnswer)
-                            .font(.callout)
-                            .textSelection(.enabled)
-                            .padding(12)
+                        ForEach(Array(conversation.enumerated()), id: \.offset) { _, turn in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(turn.role)
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(turn.role == "You" ? DesignTokens.accentBright : DesignTokens.onDevice)
+                                Text(turn.text)
+                                    .font(.callout)
+                                    .textSelection(.enabled)
+                            }
+                            .padding(10)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(Color(.tertiarySystemBackground))
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                        }
                     }
                 }
             }
@@ -643,11 +805,13 @@ private struct DecodeView: View {
         let trimmed = documentText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         isDecoding = true
+        isReviewingText = false
         draftText = nil
         draftRedactedCount = 0
         explainText = nil
         askAnswer = nil
         askInput = ""
+        conversation = []
         translatedSummary = nil
         selectedLanguage = VoiceLanguage.all[0]
         statusText = "Running on-device BM25 RAG + hybrid decode…"
@@ -655,7 +819,7 @@ private struct DecodeView: View {
         Task {
             defer { isDecoding = false }
             do {
-                let res = try await aiService.decodeDocument(rawText: trimmed, mode: selectedMode)
+                let res = try await aiService.decodeDocument(rawText: trimmed, mode: selectedMode, state: selectedState.isEmpty ? nil : selectedState)
                 decoded = res
                 statusText = res.telemetry.isLocal
                     ? "Decoded on-device via Apple Foundation Models."
@@ -705,18 +869,32 @@ private struct DecodeView: View {
         }
     }
 
-    private func runAsk(_ result: DecodedResult) {
+    private func runAsk(_ result: DecodedResult, speakReply: Bool = false) {
         let q = askInput.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return }
+        let prior = conversation
+        conversation.append((role: "You", text: q))
+        askInput = ""
         isAsking = true
         statusText = scrubPii ? "Scrubbing PII locally before answering…" : "Answering from document…"
 
         Task {
             defer { isAsking = false }
             do {
-                let output = try await aiService.askQuestion(rawText: result.rawText, decoded: result, question: q, scrubPii: scrubPii)
+                let output = try await aiService.askQuestion(
+                    rawText: result.rawText,
+                    decoded: result,
+                    question: q,
+                    conversationHistory: prior,
+                    state: selectedState.isEmpty ? nil : selectedState,
+                    scrubPii: scrubPii
+                )
                 askAnswer = output.text
                 askTelemetry = output.telemetry
+                conversation.append((role: "Navigator", text: output.text))
+                if speakReply {
+                    speech.speak(output.text, languageCode: selectedLanguage.langCode)
+                }
                 statusText = output.redactedCount > 0
                     ? "Answered. Masked \(output.redactedCount) identifier(s) locally before sending."
                     : "Answered via \(output.telemetry.modelName)."
@@ -733,7 +911,8 @@ private struct DecodeView: View {
             do {
                 let text = try await PdfExtractor.extractText(from: url)
                 documentText = text
-                runDecode()
+                isReviewingText = true
+                statusText = "Review the extracted text below, then confirm to decode."
             } catch {
                 statusText = error.localizedDescription
             }
@@ -741,23 +920,56 @@ private struct DecodeView: View {
     }
 
     private func handlePhotoSelection(_ item: PhotosPickerItem) {
-        statusText = "Running on-device Apple Vision OCR…"
+        statusText = "Checking scan borders & running Vision OCR…"
+        scanWarningReport = nil
+        scanWarningImage = nil
         isDecoding = true
         Task {
             defer { isDecoding = false }
             do {
                 guard let data = try await item.loadTransferable(type: Data.self),
                       let image = UIImage(data: data) else { return }
+                let analysis = await PdfExtractor.analyzeAndRectifyScan(image)
+                if analysis.report.needsRetake {
+                    scanWarningImage = analysis.image
+                    scanWarningReport = analysis.report
+                    scanWarningOcrText = analysis.ocr?.text
+                    statusText = analysis.report.guidanceMessage ?? "Low scan quality detected."
+                    return
+                }
+                if let ocrText = analysis.ocr?.text, !ocrText.isEmpty {
+                    // OCR correction loop (feature #1): show the Vision OCR
+                    // text for review/edit before ever calling decode, instead
+                    // of decoding the instant text is read off the photo.
+                    documentText = ocrText
+                    isReviewingText = true
+                    statusText = "Review the transcribed text below, then confirm to decode."
+                } else {
+                    // No OCR text to review -- fall back to the combined
+                    // cloud multimodal transcribe+decode call.
+                    let outcome = try await aiService.decodeImageWithConfidence(image: analysis.image, mode: selectedMode)
+                    documentText = outcome.extractedText
+                    decoded = outcome.result
+                    statusText = "Decoded via cloud multimodal fallback."
+                }
+            } catch {
+                statusText = "Could not read photo: \(error.localizedDescription)"
+            }
+        }
+    }
+
+    private func runCloudMultimodalDecode(_ image: UIImage) {
+        statusText = "Redacting PII regions & decoding via cloud multimodal…"
+        isDecoding = true
+        Task {
+            defer { isDecoding = false }
+            do {
                 let outcome = try await aiService.decodeImageWithConfidence(image: image, mode: selectedMode)
                 documentText = outcome.extractedText
                 decoded = outcome.result
-                statusText = outcome.usedMultimodalFallback
-                    ? "Low OCR confidence — decoded via cloud multimodal fallback."
-                    : (outcome.result.telemetry.isLocal
-                        ? "Decoded on-device via Vision OCR + Apple Foundation Models."
-                        : "Decoded via Vision OCR + Firebase AI Logic.")
+                statusText = "Decoded via cloud multimodal fallback."
             } catch {
-                statusText = "Could not read photo: \(error.localizedDescription)"
+                statusText = "Could not decode image: \(error.localizedDescription)"
             }
         }
     }
@@ -882,6 +1094,36 @@ private struct HistoryView: View {
                                     Task { await aiService.deleteHistoryEntry(entry) }
                                 } label: {
                                     Label("Delete", systemImage: "trash")
+                                }
+                            }
+
+                            HStack(spacing: 8) {
+                                Button(entry.outcome == "worked" ? "✓ Worked" : "This worked") {
+                                    Task { await aiService.updateEntryOutcome(entry, outcome: entry.outcome == "worked" ? nil : "worked") }
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.small)
+                                .tint(entry.outcome == "worked" ? .green : nil)
+
+                                Button(entry.outcome == "did_not_work" ? "✓ Didn't work" : "Didn't work") {
+                                    Task { await aiService.updateEntryOutcome(entry, outcome: entry.outcome == "did_not_work" ? nil : "did_not_work") }
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.small)
+                                .tint(entry.outcome == "did_not_work" ? .red : nil)
+
+                                if let deadlineDate = entry.deadlineDate, deadlineDate > Date() {
+                                    Button("Remind me") {
+                                        Task {
+                                            try? await CalendarHelper.scheduleDeadlineNotification(
+                                                title: "\(entry.docType.displayName) deadline",
+                                                date: deadlineDate
+                                            )
+                                        }
+                                    }
+                                    .buttonStyle(.bordered)
+                                    .controlSize(.small)
+                                    .tint(DesignTokens.accent)
                                 }
                             }
                         }

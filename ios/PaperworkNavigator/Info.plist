@@ -45,6 +45,10 @@
 	<string>1</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Scan paper bills and official notices with the camera for on-device OCR.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Ask follow-up questions about your decoded document using your voice.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Transcribe your spoken follow-up questions locally for conversational Q&amp;A.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Select photos of bills or notices to decode on your device.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>

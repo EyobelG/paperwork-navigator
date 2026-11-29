@@ -54,4 +54,22 @@ final class PaperworkNavigatorTests: XCTestCase {
         XCTAssertNotNil(url)
         XCTAssertFalse(url?.absoluteString.contains("SECRET_SSN") ?? true)
     }
+
+    func testFactVerifierFlagsUngroundedAmount() {
+        let ok = FactVerifier.verifyAmounts(in: ["Duplicate $340.00 facility fee"], against: "Facility Fee: $340.00")
+        XCTAssertTrue(ok.isClean)
+        let bad = FactVerifier.verifyAmounts(in: ["Overcharged $999.00"], against: "Facility Fee: $340.00")
+        XCTAssertFalse(bad.isClean)
+        XCTAssertEqual(bad.ungroundedAmounts, ["$999.00"])
+    }
+
+    func testScanQualityAgentFlagsBlankImageAsNeedsRetake() async {
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 200, height: 100))
+        let blank = renderer.image { ctx in
+            UIColor.white.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 200, height: 100))
+        }
+        let analysis = await PdfExtractor.analyzeAndRectifyScan(blank)
+        XCTAssertTrue(analysis.report.needsRetake)
+    }
 }

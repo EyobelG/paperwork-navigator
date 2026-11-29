@@ -18,10 +18,20 @@ final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
             return
         }
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: languageCode)
+        utterance.voice = bestVoice(for: languageCode)
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate
         isSpeaking = true
         synthesizer.speak(utterance)
+    }
+
+    private func bestVoice(for languageCode: String) -> AVSpeechSynthesisVoice? {
+        let prefix = languageCode.split(separator: "-").first.map(String.init)?.lowercased() ?? "en"
+        let candidates = AVSpeechSynthesisVoice.speechVoices().filter {
+            $0.language.lowercased().hasPrefix(prefix)
+        }
+        return candidates.first(where: { $0.quality == .premium })
+            ?? candidates.first(where: { $0.quality == .enhanced })
+            ?? AVSpeechSynthesisVoice(language: languageCode)
     }
 
     func stop() {

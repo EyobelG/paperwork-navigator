@@ -25,6 +25,10 @@ enum DocType: String, Codable, CaseIterable {
     case debtCollection = "debt_collection"
     case evictionNotice = "eviction_notice"
     case irsNotice = "irs_notice"
+    case snapNotice = "snap_notice"
+    case wageGarnishment = "wage_garnishment"
+    case paroleProbation = "parole_probation"
+    case childSupport = "child_support"
     case unknown = "unknown"
 
     var displayName: String {
@@ -34,6 +38,10 @@ enum DocType: String, Codable, CaseIterable {
         case .debtCollection: return "Debt collection letter"
         case .evictionNotice: return "Eviction notice"
         case .irsNotice: return "IRS notice"
+        case .snapNotice: return "SNAP/benefits notice"
+        case .wageGarnishment: return "Wage garnishment notice"
+        case .paroleProbation: return "Parole/probation notice"
+        case .childSupport: return "Child support notice"
         case .unknown: return "Unrecognized document"
         }
     }
@@ -90,6 +98,9 @@ struct RagFact: Codable, Identifiable, Hashable {
     let title: String?
     let text: String
     let source: String
+    // USPS 2-letter code; nil means the fact is federal/general and applies
+    // to every state (feature #4, state-specific eviction law expansion).
+    let state: String?
 }
 
 struct InferenceTelemetry: Hashable {
@@ -115,8 +126,10 @@ struct HistoryEntry: Identifiable, Hashable {
     let summary: String
     let redFlags: [String]
     let deadline: String
+    let deadlineDate: Date?
     let rawText: String
     let draft: String?
+    let outcome: String?
     let createdAt: Date?
 }
 
@@ -183,6 +196,46 @@ enum SampleDocuments {
             Proposed Amount Due: $3,412.00 (includes $480.00 substantial understatement penalty)
             Information reported by third parties (Form 1099-B) does not match your return.
             If you do not agree, send your signed Response Form and supporting documentation by December 10, 2026.
+            """
+        ),
+        Item(
+            id: "snap",
+            label: "SNAP/benefits notice",
+            text: """
+            STATE DEPARTMENT OF HUMAN SERVICES — NOTICE OF ADVERSE ACTION
+            Case #: SN-552013 | Notice Date: November 10, 2026
+            Your SNAP benefits will be reduced from $340/month to $190/month effective December 1, 2026 because your household's gross income exceeds the limit for your household size.
+            You have the right to request a fair hearing. If you request a hearing before December 1, 2026, your benefits will continue unchanged until a decision is made.
+            """
+        ),
+        Item(
+            id: "garnishment",
+            label: "Wage garnishment",
+            text: """
+            SUPERIOR COURT GARNISHMENT DIVISION — WRIT OF GARNISHMENT (EARNINGS)
+            Case #: GC-2026-00417 | Date: November 12, 2026
+            Your employer has been ordered to withhold 25% of your disposable earnings each pay period to satisfy a judgment of $4,820.00.
+            You may claim an exemption if any portion of this income is from Social Security, SSI, or other exempt benefits. Objections must be filed by November 22, 2026.
+            """
+        ),
+        Item(
+            id: "parole",
+            label: "Parole/probation",
+            text: """
+            STATE DEPARTMENT OF CORRECTIONS — DIVISION OF PAROLE — NOTICE OF ALLEGED VIOLATION
+            Case #: P-77213 | Date: November 8, 2026
+            You are alleged to have violated Condition 4 of your parole (failure to report to your supervising officer on October 29, 2026).
+            A preliminary hearing will be held on November 22, 2026. You have the right to be present, present evidence, and respond to the allegation.
+            """
+        ),
+        Item(
+            id: "childsupport",
+            label: "Child support",
+            text: """
+            STATE CHILD SUPPORT ENFORCEMENT AGENCY — NOTICE OF INCOME WITHHOLDING
+            Case #: CS-990214 | Date: November 5, 2026
+            Your employer will begin withholding $410.00 per pay period effective December 1, 2026. If you believe this amount is incorrect, or you are not the individual named, you may contest this within 15 days.
+            Note: past-due support over $2,500 may result in denial or revocation of your U.S. passport.
             """
         )
     ]

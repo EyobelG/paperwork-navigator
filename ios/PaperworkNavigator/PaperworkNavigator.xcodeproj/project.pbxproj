@@ -14,12 +14,15 @@
 		2BF36C4416B2CB5DAA98C6EA /* SpeechService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F809974E923535185CDD237D /* SpeechService.swift */; };
 		30481DFFCDA54FDC5E02CDEB /* PdfExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF66435F67526BAA0C13905B /* PdfExtractor.swift */; };
 		323699BFC1980F3CC1F7A55B /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 4C8661DE1B892F3266014F2B /* GoogleService-Info.plist */; };
+		36E3F9925FE610DDBF3B0E07 /* eviction-state-facts.json in Resources */ = {isa = PBXBuildFile; fileRef = 3741AB1278814AD374FB8B2C /* eviction-state-facts.json */; };
 		3FCDD2B4970BE7D95E3E1EFC /* HybridAIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543B32588E0445364875D0D4 /* HybridAIService.swift */; };
 		4EA5375D1DEB468300B4871B /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3157FE895A5D9C82BD981E4E /* DesignTokens.swift */; };
 		4F22DBDC0C820F3818377FD6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 441D1A20C7296CE26DC4BC4F /* Assets.xcassets */; };
 		4FD04072CB27C4DCE5F99684 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = EB037D041C929D3E5355C8FB /* FirebaseAppCheck */; };
 		52224153CDF580F028CCB273 /* PaperworkNavigatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21FA90D2B2674DF7C2B5BAF8 /* PaperworkNavigatorTests.swift */; };
+		547602144233AC6306ACE4E4 /* FactVerifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE35CE094D28668B2E50C3D9 /* FactVerifier.swift */; };
 		5B00A1B64081B5A3CABCC032 /* DocumentScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E750A867D8EF75CF0D4608B /* DocumentScannerView.swift */; };
+		5BC3FE7A3850C3D0891ED319 /* snap-notice.json in Resources */ = {isa = PBXBuildFile; fileRef = 4C26DD0E8799197D9B9DB5BB /* snap-notice.json */; };
 		633D1DA7B729FB3280B928F1 /* hcpcs.json in Resources */ = {isa = PBXBuildFile; fileRef = BAC2F8094E7E2884497F2210 /* hcpcs.json */; };
 		751A4BE3B8A1BE0390EE418F /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = BF13293D5C6A1BA75E48DA55 /* FirebaseCore */; };
 		7BDB4B55AEFB2539288A37CD /* PaperworkNavigatorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A47D8618F609D5B90054726C /* PaperworkNavigatorApp.swift */; };
@@ -28,11 +31,15 @@
 		929CFAC927DC1046C3D0E3ED /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 1C30FF2C4201A04FEA024312 /* FirebaseFirestore */; };
 		9B1256200D7CBC128EEF5311 /* uscis.json in Resources */ = {isa = PBXBuildFile; fileRef = 91AB29C58F9215DDD7C94CB3 /* uscis.json */; };
 		9B20334F9B2EFBFF897343E9 /* RagRetriever.swift in Sources */ = {isa = PBXBuildFile; fileRef = D716A80BD02BB5AEDD2DD091 /* RagRetriever.swift */; };
+		9C831E5B14B46B66287D1A6E /* wage-garnishment.json in Resources */ = {isa = PBXBuildFile; fileRef = AF2875886A7C2FD782232DBC /* wage-garnishment.json */; };
 		B2416AB02F1DB5B330609EDE /* debt-collection.json in Resources */ = {isa = PBXBuildFile; fileRef = 078291F22F796C412BEB6A88 /* debt-collection.json */; };
+		B8CD896A7B10F3B65E29ED44 /* VoiceConversationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C76D02F7D57B445CAE267895 /* VoiceConversationService.swift */; };
 		C17595B9F99A4B3BEACD38FD /* PaperworkModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 451C4DD80B4F639FA2A08A82 /* PaperworkModels.swift */; };
 		C1D38C950AA8D67E3A009F66 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 1FE8B54B84FB566575AFE70C /* FirebaseAuth */; };
 		D8B9FDB01D2772FB8A4127CE /* DecodeDocumentIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 466A854E6787993A185E4FD8 /* DecodeDocumentIntent.swift */; };
+		EDB35FB8CC655059ABB5D009 /* parole-probation.json in Resources */ = {isa = PBXBuildFile; fileRef = F4EF7702928B4165354B48FC /* parole-probation.json */; };
 		F499A83772ED1E6402818B6B /* LetterExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B111F8C24629B003D8639C5 /* LetterExporter.swift */; };
+		F54FE01E538019F6AAEF2CBA /* child-support.json in Resources */ = {isa = PBXBuildFile; fileRef = C199E910018F230031F77823 /* child-support.json */; };
 		F6F5FC39EBEF2AF4F63CBFAF /* CalendarHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65981B0F84C51C0B3A7ED1FC /* CalendarHelper.swift */; };
 /* End PBXBuildFile section */
 
@@ -50,11 +57,13 @@
 		078291F22F796C412BEB6A88 /* debt-collection.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "debt-collection.json"; sourceTree = "<group>"; };
 		21FA90D2B2674DF7C2B5BAF8 /* PaperworkNavigatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperworkNavigatorTests.swift; sourceTree = "<group>"; };
 		3157FE895A5D9C82BD981E4E /* DesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTokens.swift; sourceTree = "<group>"; };
+		3741AB1278814AD374FB8B2C /* eviction-state-facts.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "eviction-state-facts.json"; sourceTree = "<group>"; };
 		3E750A867D8EF75CF0D4608B /* DocumentScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentScannerView.swift; sourceTree = "<group>"; };
 		43951EC13718B7977F5B08FB /* PiiScrubber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PiiScrubber.swift; sourceTree = "<group>"; };
 		441D1A20C7296CE26DC4BC4F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		451C4DD80B4F639FA2A08A82 /* PaperworkModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperworkModels.swift; sourceTree = "<group>"; };
 		466A854E6787993A185E4FD8 /* DecodeDocumentIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecodeDocumentIntent.swift; sourceTree = "<group>"; };
+		4C26DD0E8799197D9B9DB5BB /* snap-notice.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "snap-notice.json"; sourceTree = "<group>"; };
 		4C8661DE1B892F3266014F2B /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		543B32588E0445364875D0D4 /* HybridAIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HybridAIService.swift; sourceTree = "<group>"; };
 		5B111F8C24629B003D8639C5 /* LetterExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterExporter.swift; sourceTree = "<group>"; };
@@ -65,10 +74,15 @@
 		978262093946010B03A974A9 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		9ACB3DD16F2E5D78812E64D5 /* PaperworkNavigatorTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PaperworkNavigatorTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A47D8618F609D5B90054726C /* PaperworkNavigatorApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperworkNavigatorApp.swift; sourceTree = "<group>"; };
+		AF2875886A7C2FD782232DBC /* wage-garnishment.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "wage-garnishment.json"; sourceTree = "<group>"; };
 		AF66435F67526BAA0C13905B /* PdfExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfExtractor.swift; sourceTree = "<group>"; };
 		BAC2F8094E7E2884497F2210 /* hcpcs.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = hcpcs.json; sourceTree = "<group>"; };
+		C199E910018F230031F77823 /* child-support.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "child-support.json"; sourceTree = "<group>"; };
+		C76D02F7D57B445CAE267895 /* VoiceConversationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceConversationService.swift; sourceTree = "<group>"; };
 		D6A7A13BB829D294E625C8DD /* PaperworkNavigator.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PaperworkNavigator.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D716A80BD02BB5AEDD2DD091 /* RagRetriever.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RagRetriever.swift; sourceTree = "<group>"; };
+		DE35CE094D28668B2E50C3D9 /* FactVerifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FactVerifier.swift; sourceTree = "<group>"; };
+		F4EF7702928B4165354B48FC /* parole-probation.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "parole-probation.json"; sourceTree = "<group>"; };
 		F809974E923535185CDD237D /* SpeechService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -151,12 +165,14 @@
 			isa = PBXGroup;
 			children = (
 				65981B0F84C51C0B3A7ED1FC /* CalendarHelper.swift */,
+				DE35CE094D28668B2E50C3D9 /* FactVerifier.swift */,
 				543B32588E0445364875D0D4 /* HybridAIService.swift */,
 				5B111F8C24629B003D8639C5 /* LetterExporter.swift */,
 				AF66435F67526BAA0C13905B /* PdfExtractor.swift */,
 				43951EC13718B7977F5B08FB /* PiiScrubber.swift */,
 				D716A80BD02BB5AEDD2DD091 /* RagRetriever.swift */,
 				F809974E923535185CDD237D /* SpeechService.swift */,
+				C76D02F7D57B445CAE267895 /* VoiceConversationService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -164,11 +180,16 @@
 		D241A6C0DAE5FD31F9F22EA4 /* rag */ = {
 			isa = PBXGroup;
 			children = (
+				C199E910018F230031F77823 /* child-support.json */,
 				078291F22F796C412BEB6A88 /* debt-collection.json */,
+				3741AB1278814AD374FB8B2C /* eviction-state-facts.json */,
 				852FA4D8ADB88A8E4E39975C /* eviction.json */,
 				BAC2F8094E7E2884497F2210 /* hcpcs.json */,
 				70745264E28AF3561BD42EF3 /* irs-notices.json */,
+				F4EF7702928B4165354B48FC /* parole-probation.json */,
+				4C26DD0E8799197D9B9DB5BB /* snap-notice.json */,
 				91AB29C58F9215DDD7C94CB3 /* uscis.json */,
+				AF2875886A7C2FD782232DBC /* wage-garnishment.json */,
 			);
 			name = rag;
 			path = ../../src/rag;
@@ -286,11 +307,16 @@
 			files = (
 				4F22DBDC0C820F3818377FD6 /* Assets.xcassets in Resources */,
 				323699BFC1980F3CC1F7A55B /* GoogleService-Info.plist in Resources */,
+				F54FE01E538019F6AAEF2CBA /* child-support.json in Resources */,
 				B2416AB02F1DB5B330609EDE /* debt-collection.json in Resources */,
+				36E3F9925FE610DDBF3B0E07 /* eviction-state-facts.json in Resources */,
 				167A176D59418405624B57F9 /* eviction.json in Resources */,
 				633D1DA7B729FB3280B928F1 /* hcpcs.json in Resources */,
 				89FE4AE272C1691C14E730FD /* irs-notices.json in Resources */,
+				EDB35FB8CC655059ABB5D009 /* parole-probation.json in Resources */,
+				5BC3FE7A3850C3D0891ED319 /* snap-notice.json in Resources */,
 				9B1256200D7CBC128EEF5311 /* uscis.json in Resources */,
+				9C831E5B14B46B66287D1A6E /* wage-garnishment.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -314,6 +340,7 @@
 				D8B9FDB01D2772FB8A4127CE /* DecodeDocumentIntent.swift in Sources */,
 				4EA5375D1DEB468300B4871B /* DesignTokens.swift in Sources */,
 				5B00A1B64081B5A3CABCC032 /* DocumentScannerView.swift in Sources */,
+				547602144233AC6306ACE4E4 /* FactVerifier.swift in Sources */,
 				3FCDD2B4970BE7D95E3E1EFC /* HybridAIService.swift in Sources */,
 				F499A83772ED1E6402818B6B /* LetterExporter.swift in Sources */,
 				C17595B9F99A4B3BEACD38FD /* PaperworkModels.swift in Sources */,
@@ -322,6 +349,7 @@
 				21EEE973A86F14035772D7F8 /* PiiScrubber.swift in Sources */,
 				9B20334F9B2EFBFF897343E9 /* RagRetriever.swift in Sources */,
 				2BF36C4416B2CB5DAA98C6EA /* SpeechService.swift in Sources */,
+				B8CD896A7B10F3B65E29ED44 /* VoiceConversationService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -30,6 +30,16 @@ targets:
         buildPhase: resources
       - path: ../../src/rag/irs-notices.json
         buildPhase: resources
+      - path: ../../src/rag/eviction-state-facts.json
+        buildPhase: resources
+      - path: ../../src/rag/snap-notice.json
+        buildPhase: resources
+      - path: ../../src/rag/wage-garnishment.json
+        buildPhase: resources
+      - path: ../../src/rag/parole-probation.json
+        buildPhase: resources
+      - path: ../../src/rag/child-support.json
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.paperworknavigator.app

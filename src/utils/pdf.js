@@ -46,7 +46,7 @@ export async function extractTextFromPdf(file) {
     const fullText = pages.join('\n\n').trim();
     if (!fullText) {
       throw new Error(
-        'No selectable text found in this PDF. It may be a scanned or image-only PDF — please upload a photo or screenshot instead.',
+        'No selectable text found in this PDF. It may be a scanned or image-only PDF, so please upload a photo or screenshot instead.',
       );
     }
 

@@ -51,7 +51,7 @@ final class HybridAIService: ObservableObject {
     struct OnDeviceDecodedOutput {
         @Guide(
             description: "Document category",
-            .anyOf(["medical_bill", "immigration_notice", "debt_collection", "eviction_notice", "irs_notice", "unknown"])
+            .anyOf(["medical_bill", "immigration_notice", "debt_collection", "eviction_notice", "irs_notice", "snap_notice", "wage_garnishment", "parole_probation", "child_support", "unknown"])
         )
         var docType: String
 
@@ -68,15 +68,15 @@ final class HybridAIService: ObservableObject {
         var deadline: String
     }
 
-    func decodeDocument(rawText: String, mode: DecodeMode = .auto) async throws -> DecodedResult {
+    func decodeDocument(rawText: String, mode: DecodeMode = .auto, state: String? = nil) async throws -> DecodedResult {
         let start = CFAbsoluteTimeGetCurrent()
-        let ragMatches = RagRetriever.shared.retrieve(query: rawText, topK: 3, docTypeFilter: mode.docTypeHint)
+        let ragMatches = RagRetriever.shared.retrieve(query: rawText, topK: 3, docTypeFilter: mode.docTypeHint, stateFilter: state)
         let refBlock = RagRetriever.shared.formatReferenceBlock(ragMatches)
 
         let baseInstructions = """
         \(refBlock)You are decoding a confusing official document for someone who isn't an expert in medical billing, immigration paperwork, debt collection, eviction notices, or IRS notices.
 
-        Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
+        Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, snap_notice, wage_garnishment, parole_probation, child_support, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
 
         For red flags, list at most the 3 most concerning issues you actually find IN THIS SPECIFIC DOCUMENT -- each one must describe the specific detail you found, never a bare category name. If you find fewer than 3 real issues, return fewer.
 
@@ -143,7 +143,7 @@ final class HybridAIService: ObservableObject {
             let cloudPrompt = """
             \(refBlock)You are decoding a confusing official document for someone who isn't an expert in medical billing, immigration paperwork, debt collection, eviction notices, or IRS notices.
 
-            Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
+            Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, snap_notice, wage_garnishment, parole_probation, child_support, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
 
             For red flags, list at most the 3 most concerning issues you actually find IN THIS SPECIFIC DOCUMENT -- each one must describe the specific detail you found, never a bare category name. If you find fewer than 3 real issues, return fewer.
 
@@ -153,7 +153,7 @@ final class HybridAIService: ObservableObject {
             \"\"\"
 
             Respond with ONLY a single valid JSON object, no markdown fences, matching:
-            {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "unknown", "summary": string, "redFlags": string[], "deadline": string}
+            {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "snap_notice" | "wage_garnishment" | "parole_probation" | "child_support" | "unknown", "summary": string, "redFlags": string[], "deadline": string}
             Do not use double-quote characters inside string values -- rephrase without quotes instead, since an unescaped quote breaks JSON parsing.
             """
             let ai = FirebaseAI.firebaseAI(backend: .googleAI())
@@ -221,12 +221,12 @@ final class HybridAIService: ObservableObject {
         let promptText = """
         \(refBlock)You are decoding a confusing official document from an image for someone who isn't an expert in medical billing, immigration paperwork, debt collection, eviction notices, or IRS notices.
 
-        Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
+        Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, snap_notice, wage_garnishment, parole_probation, child_support, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
 
         For red flags, list at most the 3 most concerning issues you actually find IN THIS SPECIFIC DOCUMENT -- each one must describe the specific detail you found, never a bare category name.
 
         Respond with ONLY a single valid JSON object matching:
-        {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "unknown", "summary": string, "redFlags": string[], "deadline": string}
+        {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "snap_notice" | "wage_garnishment" | "parole_probation" | "child_support" | "unknown", "summary": string, "redFlags": string[], "deadline": string}
         """
 
         let ai = FirebaseAI.firebaseAI(backend: .googleAI())
@@ -381,7 +381,14 @@ final class HybridAIService: ObservableObject {
 
     // MARK: - Step 2d: Ask a Question (ONLY_IN_CLOUD via FirebaseAILogic)
 
-    func askQuestion(rawText: String, decoded: DecodedResult, question: String, scrubPii: Bool) async throws -> (text: String, telemetry: InferenceTelemetry, redactedCount: Int) {
+    func askQuestion(
+        rawText: String,
+        decoded: DecodedResult,
+        question: String,
+        conversationHistory: [(role: String, text: String)] = [],
+        state: String? = nil,
+        scrubPii: Bool
+    ) async throws -> (text: String, telemetry: InferenceTelemetry, redactedCount: Int) {
         guard isFirebaseConfigured else {
             throw NSError(
                 domain: "HybridAIService",
@@ -394,9 +401,13 @@ final class HybridAIService: ObservableObject {
         let ragMatches = RagRetriever.shared.retrieve(
             query: "\(question) \(decoded.summary)",
             topK: 3,
-            docTypeFilter: decoded.docType != .unknown ? decoded.docType : nil
+            docTypeFilter: decoded.docType != .unknown ? decoded.docType : nil,
+            stateFilter: state
         )
         let refBlock = RagRetriever.shared.formatReferenceBlock(ragMatches)
+        let historyBlock = conversationHistory.suffix(6)
+            .map { "\($0.role): \($0.text)" }
+            .joined(separator: "\n")
 
         let prompt = """
         \(refBlock)Original document:
@@ -407,10 +418,10 @@ final class HybridAIService: ObservableObject {
         Decoded summary: \(decoded.summary)
         Red flags: \(decoded.redFlags.isEmpty ? "none" : decoded.redFlags.joined(separator: "; "))
         Deadline: \(decoded.deadline.isEmpty ? "none found" : decoded.deadline)
-
+        \(historyBlock.isEmpty ? "" : "\nPrevious conversation:\n\(historyBlock)\n")
         The recipient has a specific question about this document: "\(question)"
 
-        Answer it directly, in plain words, using only what is in the document and the reference facts above. If the document doesn't contain enough information to answer, say so plainly rather than guessing. Keep it under 150 words.
+        Answer it directly, in plain, conversational words, using only what is in the document and the reference facts above. If the document doesn't contain enough information to answer, say so plainly rather than guessing. Keep it under 150 words.
         """
 
         let start = CFAbsoluteTimeGetCurrent()
@@ -512,14 +523,17 @@ final class HybridAIService: ObservableObject {
                     let data = doc.data()
                     let rawType = data["docType"] as? String ?? "unknown"
                     let ts = data["createdAt"] as? Timestamp
+                    let deadlineTs = data["deadlineDate"] as? Timestamp
                     return HistoryEntry(
                         id: doc.documentID,
                         docType: DocType(rawValue: rawType) ?? .unknown,
                         summary: data["summary"] as? String ?? "",
                         redFlags: data["redFlags"] as? [String] ?? [],
                         deadline: data["deadline"] as? String ?? "",
+                        deadlineDate: deadlineTs?.dateValue(),
                         rawText: data["rawText"] as? String ?? "",
                         draft: data["draft"] as? String,
+                        outcome: data["outcome"] as? String,
                         createdAt: ts?.dateValue()
                     )
                 }
@@ -541,8 +555,12 @@ final class HybridAIService: ObservableObject {
             "redFlags": safeFlags,
             "deadline": decoded.deadline,
             "rawText": safeRawText,
+            "outcome": NSNull(),
             "createdAt": FieldValue.serverTimestamp()
         ]
+        if let parsedDeadline = CalendarHelper.parseDate(from: decoded.deadline) {
+            payload["deadlineDate"] = Timestamp(date: parsedDeadline)
+        }
         if let draft {
             payload["draft"] = PiiScrubber.scrub(draft).scrubbedText
         }
@@ -553,6 +571,13 @@ final class HybridAIService: ObservableObject {
         guard let uid, isFirebaseConfigured else { return }
         let db = Firestore.firestore()
         try? await db.collection("users").document(uid).collection("documents").document(entry.id).delete()
+    }
+
+    func updateEntryOutcome(_ entry: HistoryEntry, outcome: String?) async {
+        guard let uid, isFirebaseConfigured else { return }
+        let db = Firestore.firestore()
+        try? await db.collection("users").document(uid).collection("documents").document(entry.id)
+            .updateData(["outcome": outcome ?? NSNull()])
     }
 
     // MARK: - Helpers
@@ -611,6 +636,14 @@ final class HybridAIService: ObservableObject {
             return "Draft a formal, polite response letter to the landlord addressing the notice, acknowledging any deadline and stating the recipient intends to resolve the matter or seek local tenant assistance."
         case .irsNotice:
             return "Draft a formal written response to the IRS addressing the specific notice number (e.g. CP14, CP2000, CP504, CP91) referenced in the document."
+        case .snapNotice:
+            return "Draft a formal written request for a fair hearing (or a plain request for clarification if no denial/reduction is at issue) addressing the specific reason given in the notice, and ask that benefits continue unchanged pending the hearing if the request is made before the effective date."
+        case .wageGarnishment:
+            return "Draft a formal written response disputing any inaccuracy found in the red flags, asserting any applicable exemption (e.g. the federal 25%-of-disposable-earnings cap, or exempt benefit income), and requesting documentation verifying the underlying debt."
+        case .paroleProbation:
+            return "Draft a formal, respectful written response acknowledging the notice, addressing any alleged violation found in the red flags factually, and requesting a hearing or clarification of the specific condition in question, referencing any deadline found."
+        case .childSupport:
+            return "Draft a formal written response addressing the notice -- if it concerns an income withholding order, note any factual dispute found in the red flags; if it concerns an existing order, ask about the process to request a review and adjustment given a change in circumstances."
         case .unknown:
             return "Draft a formal, polite response letter addressing the document, acknowledging any deadline and what the recipient intends to do next."
         }

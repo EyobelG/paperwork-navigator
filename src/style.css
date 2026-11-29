@@ -252,7 +252,7 @@ button.secondary:focus-visible,
 }
 
 .shell header::before {
-  content: 'On-device decoder — private by default';
+  content: 'On-device decoder · private by default';
   display: inline-flex;
   align-items: center;
   padding: 6px 16px;
@@ -1315,7 +1315,7 @@ button:disabled {
 }
 
 .status::before {
-  content: 'paperwork-navigator — enclave.log';
+  content: 'paperwork-navigator · enclave.log';
   position: absolute;
   top: 0;
   left: 0;
@@ -1336,7 +1336,7 @@ button:disabled {
 }
 
 .status:empty::after {
-  content: '$ ready — awaiting document input';
+  content: '$ ready: awaiting document input';
   color: var(--muted);
 }
 

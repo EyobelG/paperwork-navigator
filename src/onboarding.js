@@ -13,7 +13,7 @@ export function maybeShowOnboarding() {
       </div>
       <h2 id="onboardingTitle">Your documents stay on your device by default</h2>
       <p>Decoding runs locally in Chrome with Gemini Nano whenever available (with automatic cloud fallback if Nano isn&rsquo;t enabled). Your PDFs and reference lookups are always processed on-device.</p>
-      <p>Cloud drafting only runs when you explicitly ask for a response letter—and sensitive IDs are auto-redacted locally before anything is sent.</p>
+      <p>Cloud drafting only runs when you explicitly ask for a response letter. Sensitive IDs are auto-redacted locally before anything leaves your device.</p>
       <div class="onboarding-pills" aria-hidden="true">
         <span class="onboarding-pill">On-device first</span>
         <span class="onboarding-pill">Local PII scrubber</span>
