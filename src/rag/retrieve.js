@@ -4,8 +4,10 @@
 // private and consistent with the app's on-device-first story.
 import hcpcs from './hcpcs.json'
 import uscis from './uscis.json'
+import debtCollection from './debt-collection.json'
+import eviction from './eviction.json'
 
-const CORPUS = [...hcpcs, ...uscis]
+const CORPUS = [...hcpcs, ...uscis, ...debtCollection, ...eviction]
 
 const STOPWORDS = new Set([
   'the', 'a', 'an', 'and', 'or', 'of', 'to', 'in', 'for', 'is', 'on', 'that',

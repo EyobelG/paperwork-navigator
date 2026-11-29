@@ -1,0 +1,42 @@
+export const SAMPLE_BILL = `MERCY GENERAL HOSPITAL - PATIENT STATEMENT
+Date of service: 10/14/2026
+CPT 99284 Emergency visit, level 4 ................ $1,840.00
+CPT 71046 Chest X-ray, 2 views ..................... $420.00
+CPT 71046 Chest X-ray, 2 views ..................... $420.00  (duplicate line)
+CPT 80053 Comprehensive metabolic panel ............ $310.00
+Facility fee ........................................ $950.00
+Insurance adjustment ................................ -$0.00
+AMOUNT DUE: $3,940.00 — Due within 15 days or sent to collections.`
+
+export const SAMPLE_NOTICE = `U.S. CITIZENSHIP AND IMMIGRATION SERVICES
+NOTICE OF ACTION — Form I-797
+Re: Request for Additional Evidence (RFE)
+We require additional evidence to process your Form I-485. Please submit the
+requested documents (see enclosed list) within 30 days of this notice, dated
+11/20/2026. Failure to respond by the deadline may result in denial of your
+application.`
+
+export const SAMPLE_DEBT_COLLECTION = `APEX RECEIVABLES GROUP LLC
+PO Box 4410, Columbus, OH 43216
+RE: Account #DC-88213-A — Original Creditor: Horizon Card Services
+Balance claimed: $1,275.42
+
+This is an attempt to collect a debt. This communication is from a debt
+collector. Unless you notify this office within 30 days after receiving this
+notice that you dispute the validity of this debt, or any portion thereof,
+this office will assume this debt is valid. If you notify this office in
+writing within the 30-day period that the debt, or any portion thereof, is
+disputed, this office will obtain verification of the debt and mail you a
+copy. Call now to avoid further action: (614) 555-0199.
+Payment due within 10 days.`
+
+export const SAMPLE_EVICTION = `NOTICE TO VACATE
+Property: 118 Fairview Ave, Unit 3
+Landlord: Fairview Properties LLC
+Tenant: [Current Resident]
+
+You are hereby notified that your tenancy is being terminated due to unpaid
+rent in the amount of $2,150.00 for the months of September and October 2026.
+You must pay the amount owed in full or vacate the premises within the notice
+period required by law. If you fail to do so, legal proceedings to recover
+possession of the premises will be initiated, dated 11/18/2026.`
