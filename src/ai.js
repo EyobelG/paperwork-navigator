@@ -65,6 +65,21 @@ function withTimeout(promise, ms) {
   return Promise.race([promise, new Promise((resolve) => setTimeout(resolve, ms))])
 }
 
+// Unlike warmUpOnDeviceModel's withTimeout (which resolves silently so a
+// warmup stall just falls through), a stalled generateContent call must
+// fail loudly -- otherwise the UI's decode button stays disabled forever
+// with no error, which is exactly what happens if App Check token retrieval
+// hangs (e.g. an unregistered debug token in a fresh deploy) instead of
+// failing fast. 25s gives real cloud fallback (documented as ~15s) margin.
+const GENERATE_TIMEOUT_MS = 25000
+
+function withDeadline(promise, message) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(message)), GENERATE_TIMEOUT_MS)),
+  ])
+}
+
 // Must be called from a user-gesture handler (e.g. a button click), before
 // the first generateContent call, so the SDK can check/download Gemini Nano.
 // Bounded with a timeout: if Chrome's on-device model never becomes available
@@ -141,7 +156,10 @@ const transcribeModel = getGenerativeModel(ai, {
 export async function transcribeImage(imageFile) {
   const imagePart = await fileToGenerativePart(imageFile)
   const prompt = `Transcribe the full text of this document image, verbatim, exactly as it reads. Respond with ONLY a single valid JSON object, no markdown fences, no extra text, matching this shape: {"rawText": string}. Do not use double-quote characters inside the string value — rephrase without quotes instead, since an unescaped quote breaks JSON parsing.`
-  const result = await transcribeModel.generateContent([prompt, imagePart])
+  const result = await withDeadline(
+    transcribeModel.generateContent([prompt, imagePart]),
+    'Transcribing timed out — check your connection and try again.',
+  )
   const parsed = parseDecodedJson(result.response.text())
   return parsed.rawText || ''
 }
@@ -205,7 +223,7 @@ ${rawText}
 
 ${DECODE_JSON_INSTRUCTIONS}`
 
-  const result = await decodeModel.generateContent(prompt)
+  const result = await withDeadline(decodeModel.generateContent(prompt), 'Decoding timed out — check your connection and try again.')
   return {
     ...parseDecodedJson(result.response.text()),
     rawText,
@@ -286,7 +304,7 @@ Deadline: ${decoded.deadline || 'none found'}
 ${instructions}
 Keep it under 300 words. Leave [Your Name] and [Date] as placeholders for the user to fill in.`
 
-  const result = await draftModel.generateContent(prompt)
+  const result = await withDeadline(draftModel.generateContent(prompt), 'Drafting timed out — check your connection and try again.')
   return {
     text: result.response.text(),
     telemetry: buildTelemetry(result.response, CLOUD_DRAFT_MODEL, 'ONLY_IN_CLOUD', startedAt),
@@ -329,7 +347,7 @@ Deadline: ${decoded.deadline || 'none found'}
 
 Give the recipient a full plain-English breakdown of this document, going deeper than the summary above: explain exactly what it means for them, why each red flag matters, and a numbered list of concrete next steps they should take and in what order (including who to contact and any deadline to respect). This is not a letter to send — it is an explanation for the recipient themselves. Keep it under 400 words.`
 
-  const result = await explainModel.generateContent(prompt)
+  const result = await withDeadline(explainModel.generateContent(prompt), 'Getting a deeper explanation timed out — check your connection and try again.')
   return {
     text: result.response.text(),
     telemetry: buildTelemetry(result.response, CLOUD_DRAFT_MODEL, 'ONLY_IN_CLOUD', startedAt),
@@ -385,7 +403,7 @@ ${historyBlock}The recipient has a specific question about this document: "${que
 
 Answer it directly, in plain words, using only what is in the document and the reference facts above. If the document doesn't contain enough information to answer, say so plainly rather than guessing. Keep it under 150 words.`
 
-  const result = await askModel.generateContent(prompt)
+  const result = await withDeadline(askModel.generateContent(prompt), 'Asking timed out — check your connection and try again.')
   return {
     text: result.response.text(),
     telemetry: buildTelemetry(result.response, CLOUD_DRAFT_MODEL, 'ONLY_IN_CLOUD', startedAt),
@@ -454,7 +472,7 @@ export async function translateText(text, targetLanguageName, targetLangCode = '
 """
 ${text}
 """`
-      const result = await translateModel.generateContent(prompt)
+      const result = await withDeadline(translateModel.generateContent(prompt), 'Translation timed out — check your connection and try again.')
       translated = result.response.text().trim()
     }
 

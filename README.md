@@ -2,7 +2,7 @@
 
 ![Paperwork Navigator — From confusing official paperwork to clear, on-device-first guidance](docs/hero-banner.jpg)
 
-Paperwork Navigator is a multi-platform (**Web + iOS**) application built for the **#BuildHybridAI 2026** Firebase hackathon on Devpost. It decodes confusing, high-stakes official documents—**medical bills / EOBs**, **immigration notices (USCIS Form I-797)**, **debt collection letters**, **eviction notices**, and **IRS notices (CP14/CP2000/CP504/CP91)**—and helps users draft formal responses.
+Paperwork Navigator is a multi-platform (**Web + iOS**) application built for the **#BuildHybridAI 2026** Firebase hackathon on Devpost. It decodes confusing, high-stakes official documents across 11 document types—**medical bills / EOBs**, **immigration notices (USCIS Form I-797)**, **debt collection letters**, **eviction notices** (with state-specific notice periods for CA/TX/NY/FL), **IRS notices (CP14/CP2000/CP504/CP91)**, **SNAP/benefits notices**, **wage garnishment notices**, **parole/probation notices**, **child support notices**, **financial aid award letters**, and **job offer letters**—and helps users draft formal responses.
 
 Powered by **Firebase AI Logic hybrid inference** and an **on-device TF-IDF RAG layer**, the app splits document analysis into an on-device-first triage pass and an opt-in cloud drafting pass.
 
@@ -12,7 +12,7 @@ Powered by **Firebase AI Logic hybrid inference** and an **on-device TF-IDF RAG 
 
 1. **Step 1 — Instant, On-Device-First Analysis (`PREFER_ON_DEVICE`)**
    - Runs **Gemini Nano** locally inside Chrome via Firebase AI Logic (`PREFER_ON_DEVICE` mode), with automatic cloud fallback to `gemini-3.5-flash-lite` when Nano isn't enabled.
-   - Grounded by a **100% on-device TF-IDF retrieval engine** (`src/rag/`) across 5 public-domain corpora (CMS HCPCS Level II, USCIS Policy Manual, FDCPA/CFPB, HUD/Fair Housing, and IRS notice guidance).
+   - Grounded by a **100% on-device BM25 retrieval engine** (`src/rag/`) across 12 government-sourced corpora, each fact verified against its cited primary source (CMS HCPCS, USCIS Policy Manual, FDCPA/CFPB, HUD/Fair Housing, state eviction statutes, IRS notice guidance, USDA SNAP regulations, DOL wage garnishment, DOJ/Morrissey due process, HHS child support enforcement, Title IV financial aid regulations, and FLSA classification).
    - Accepts pasted text, uploaded photos, or local PDFs (parsed client-side with `pdfjs-dist`).
    - Generates a plain-English summary, flags red flags with grounded reference chips, and extracts response deadlines (with 1-click `.ics` calendar export).
    - Displays live hybrid telemetry on every result (`On-Device: Gemini Nano` vs. `Cloud Fallback`).
