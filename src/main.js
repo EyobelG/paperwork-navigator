@@ -15,6 +15,8 @@ Facility fee ........................................ $950.00
 Insurance adjustment ................................ -$0.00
 AMOUNT DUE: $3,940.00 — Due within 15 days or sent to collections.`
 
+const SPEAKER_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`
+
 const VOICE_LANGUAGES = [
   { name: 'English', lang: 'en-US' },
   { name: 'Spanish', lang: 'es-ES' },
@@ -102,7 +104,7 @@ app.innerHTML = `
         <select id="voiceLang" class="voice-lang">
           ${VOICE_LANGUAGES.map((l) => `<option value="${l.lang}" data-name="${l.name}">${l.name}</option>`).join('')}
         </select>
-        <button id="listenSummaryBtn" class="secondary" type="button">🔊 Listen to summary</button>
+        <button id="listenSummaryBtn" class="secondary" type="button">${SPEAKER_ICON} Listen to summary</button>
       </div>
 
       <button id="draftBtn" class="secondary">Draft a response letter (cloud)</button>
@@ -110,7 +112,7 @@ app.innerHTML = `
         <div class="draft-folder-tab">
           <span>Drafted letter</span>
           <span class="draft-folder-actions">
-            <button id="listenDraftBtn" class="copy-btn" type="button">🔊 Listen</button>
+            <button id="listenDraftBtn" class="copy-btn" type="button">${SPEAKER_ICON} Listen</button>
             <button id="copyDraftBtn" class="copy-btn" type="button">Copy</button>
           </span>
         </div>
