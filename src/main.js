@@ -1,0 +1,293 @@
+import './style.css'
+import { ensureSignedIn } from './firebase.js'
+import { decodeDocument, decodeDocumentImage, draftResponse, translateText, warmUpOnDeviceModel } from './ai.js'
+import { saveEntry, watchHistory } from './history.js'
+import { isCloudDraftEnabled } from './remoteConfig.js'
+
+const SAMPLE_BILL = `MERCY GENERAL HOSPITAL - PATIENT STATEMENT
+Date of service: 10/14/2026
+CPT 99284 Emergency visit, level 4 ................ $1,840.00
+CPT 71046 Chest X-ray, 2 views ..................... $420.00
+CPT 71046 Chest X-ray, 2 views ..................... $420.00  (duplicate line)
+CPT 80053 Comprehensive metabolic panel ............ $310.00
+Facility fee ........................................ $950.00
+Insurance adjustment ................................ -$0.00
+AMOUNT DUE: $3,940.00 — Due within 15 days or sent to collections.`
+
+const VOICE_LANGUAGES = [
+  { name: 'English', lang: 'en-US' },
+  { name: 'Spanish', lang: 'es-ES' },
+  { name: 'Mandarin Chinese', lang: 'zh-CN' },
+  { name: 'Vietnamese', lang: 'vi-VN' },
+  { name: 'Arabic', lang: 'ar-SA' },
+  { name: 'Portuguese', lang: 'pt-BR' },
+  { name: 'Russian', lang: 'ru-RU' },
+  { name: 'Hindi', lang: 'hi-IN' },
+  { name: 'Korean', lang: 'ko-KR' },
+  { name: 'French', lang: 'fr-FR' },
+]
+
+function pickBestVoice(langCode) {
+  const voices = window.speechSynthesis.getVoices()
+  const prefix = langCode.split('-')[0]
+  const matches = voices.filter((v) => v.lang.toLowerCase().startsWith(prefix))
+  if (!matches.length) return null
+  const exact = matches.filter((v) => v.lang.toLowerCase() === langCode.toLowerCase())
+  const pool = exact.length ? exact : matches
+  // Chrome's "Google ..." voices are network-backed and sound far less robotic
+  // than the default local OS voice, so prefer them when available.
+  return pool.find((v) => !v.localService || /google/i.test(v.name)) || pool[0]
+}
+
+const SAMPLE_NOTICE = `U.S. CITIZENSHIP AND IMMIGRATION SERVICES
+NOTICE OF ACTION — Form I-797
+Re: Request for Additional Evidence (RFE)
+We require additional evidence to process your Form I-485. Please submit the
+requested documents (see enclosed list) within 30 days of this notice, dated
+11/20/2026. Failure to respond by the deadline may result in denial of your
+application.`
+
+const app = document.querySelector('#app')
+
+app.innerHTML = `
+  <main class="shell">
+    <header>
+      <h1>Paperwork Navigator</h1>
+      <p class="tag">Decode confusing medical bills and immigration notices — instantly, privately, on your device.</p>
+    </header>
+
+    <section class="samples">
+      <span>Try a sample:</span>
+      <button class="chip" data-sample="bill">Medical bill</button>
+      <button class="chip" data-sample="notice">Immigration notice</button>
+    </section>
+
+    <textarea id="docInput" placeholder="Paste the text of your medical bill, EOB, or immigration notice here..."></textarea>
+
+    <div class="actions">
+      <button id="decodeBtn" class="primary">Decode instantly (on-device)</button>
+      <label class="upload" for="photoInput">Or upload a photo
+        <input type="file" id="photoInput" accept="image/png,image/jpeg" hidden />
+      </label>
+    </div>
+    <p id="photoName" class="muted hidden"></p>
+
+    <section id="result" class="result hidden">
+      <h2 id="resultType"></h2>
+      <p id="resultSummary"></p>
+      <ul id="resultFlags"></ul>
+      <p id="resultDeadline" class="deadline hidden"></p>
+
+      <div class="voice-row">
+        <select id="voiceLang" class="voice-lang">
+          ${VOICE_LANGUAGES.map((l) => `<option value="${l.lang}" data-name="${l.name}">${l.name}</option>`).join('')}
+        </select>
+        <button id="listenSummaryBtn" class="secondary" type="button">🔊 Listen to summary</button>
+      </div>
+
+      <button id="draftBtn" class="secondary">Draft a response letter (cloud)</button>
+      <div id="draftFolder" class="draft-folder hidden">
+        <div class="draft-folder-tab">
+          <span>Drafted letter</span>
+          <span class="draft-folder-actions">
+            <button id="listenDraftBtn" class="copy-btn" type="button">🔊 Listen</button>
+            <button id="copyDraftBtn" class="copy-btn" type="button">Copy</button>
+          </span>
+        </div>
+        <pre id="draftOutput"></pre>
+      </div>
+    </section>
+
+    <section class="history">
+      <h3>Recent documents</h3>
+      <ul id="historyList"></ul>
+    </section>
+
+    <p class="status" id="status"></p>
+  </main>
+`
+
+const el = (id) => document.getElementById(id)
+const statusEl = el('status')
+let currentUid = null
+let currentDecoded = null
+let currentRawText = ''
+
+function setStatus(msg) {
+  statusEl.textContent = msg
+}
+
+document.querySelectorAll('.chip').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    el('docInput').value = btn.dataset.sample === 'bill' ? SAMPLE_BILL : SAMPLE_NOTICE
+  })
+})
+
+async function runDecode(decodeFn, busyMessage) {
+  setStatus(busyMessage)
+  el('decodeBtn').disabled = true
+
+  try {
+    await warmUpOnDeviceModel()
+    const decoded = await decodeFn()
+    currentDecoded = decoded
+    currentRawText = decoded.rawText || currentRawText
+    renderResult(decoded)
+    setStatus('Decoded locally. Nothing was sent to the cloud for this step.')
+
+    if (currentUid) {
+      await saveEntry(currentUid, { ...decoded, draft: null })
+    }
+  } catch (err) {
+    console.error(err)
+    setStatus(`Could not decode: ${err.message}`)
+  } finally {
+    el('decodeBtn').disabled = false
+  }
+}
+
+el('decodeBtn').addEventListener('click', () => {
+  const text = el('docInput').value.trim()
+  if (!text) return setStatus('Paste a document or upload a photo first.')
+  currentRawText = text
+  runDecode(() => decodeDocument(text), 'Decoding… (instant on-device, or up to ~15s on cloud fallback)')
+})
+
+el('photoInput').addEventListener('change', () => {
+  const file = el('photoInput').files[0]
+  if (!file) return
+  const nameEl = el('photoName')
+  nameEl.textContent = `Selected: ${file.name}`
+  nameEl.classList.remove('hidden')
+  runDecode(() => decodeDocumentImage(file), 'Reading photo and decoding… (up to ~15s on cloud fallback)')
+})
+
+el('draftBtn').addEventListener('click', async () => {
+  if (!currentDecoded) return
+
+  const enabled = await isCloudDraftEnabled()
+  if (!enabled) {
+    setStatus('Cloud drafting is currently disabled via Remote Config.')
+    return
+  }
+
+  setStatus('Drafting response in the cloud…')
+  el('draftBtn').disabled = true
+
+  try {
+    await warmUpOnDeviceModel()
+    const draft = await draftResponse(currentRawText, currentDecoded)
+    el('draftOutput').textContent = draft
+    el('draftFolder').classList.remove('hidden')
+    setStatus('Draft ready. This step used the cloud model for deeper reasoning.')
+
+    if (currentUid) {
+      await saveEntry(currentUid, { ...currentDecoded, draft })
+    }
+  } catch (err) {
+    console.error(err)
+    setStatus(`Could not draft a response: ${err.message}`)
+  } finally {
+    el('draftBtn').disabled = false
+  }
+})
+
+function renderResult(decoded) {
+  el('result').classList.remove('hidden')
+  el('resultType').textContent =
+    decoded.docType === 'medical_bill'
+      ? 'Medical bill / EOB'
+      : decoded.docType === 'immigration_notice'
+        ? 'Immigration notice'
+        : 'Unrecognized document'
+  el('resultSummary').textContent = decoded.summary
+  el('resultFlags').innerHTML = decoded.redFlags.map((f) => `<li>${f}</li>`).join('')
+  const deadlineEl = el('resultDeadline')
+  if (decoded.deadline) {
+    deadlineEl.textContent = `Deadline found: ${decoded.deadline}`
+    deadlineEl.classList.remove('hidden')
+  } else {
+    deadlineEl.classList.add('hidden')
+  }
+  el('draftFolder').classList.add('hidden')
+}
+
+function selectedLanguage() {
+  const select = el('voiceLang')
+  const option = select.options[select.selectedIndex]
+  return { code: select.value, name: option.dataset.name }
+}
+
+function wireListenButton(btnId, getText) {
+  const btn = el(btnId)
+  let speaking = false
+
+  function setIdle() {
+    speaking = false
+    btn.classList.remove('speaking')
+    btn.innerHTML = btn.dataset.idleLabel
+  }
+
+  btn.dataset.idleLabel = btn.innerHTML
+  btn.addEventListener('click', async () => {
+    if (speaking) {
+      window.speechSynthesis.cancel()
+      setIdle()
+      return
+    }
+
+    const text = getText()
+    if (!text) return
+
+    const { code, name } = selectedLanguage()
+    speaking = true
+    btn.classList.add('speaking')
+    btn.innerHTML = '<span class="sound-bars"><span></span><span></span><span></span><span></span></span> Stop'
+
+    try {
+      const spokenText = await translateText(text, name)
+      const utterance = new SpeechSynthesisUtterance(spokenText)
+      utterance.lang = code
+      const voice = pickBestVoice(code)
+      if (voice) utterance.voice = voice
+      utterance.onend = setIdle
+      utterance.onerror = setIdle
+      window.speechSynthesis.cancel()
+      window.speechSynthesis.speak(utterance)
+    } catch (err) {
+      console.error(err)
+      setStatus(`Could not read aloud: ${err.message}`)
+      setIdle()
+    }
+  })
+}
+
+wireListenButton('listenSummaryBtn', () => currentDecoded?.summary)
+wireListenButton('listenDraftBtn', () => el('draftOutput').textContent)
+
+el('copyDraftBtn').addEventListener('click', async () => {
+  const btn = el('copyDraftBtn')
+  try {
+    await navigator.clipboard.writeText(el('draftOutput').textContent)
+    btn.textContent = 'Copied'
+    setTimeout(() => {
+      btn.textContent = 'Copy'
+    }, 1500)
+  } catch (err) {
+    console.error(err)
+    setStatus('Could not copy to clipboard.')
+  }
+})
+
+function renderHistory(entries) {
+  el('historyList').innerHTML = entries
+    .map((e) => `<li><strong>${e.docType}</strong> — ${e.summary.slice(0, 80)}${e.summary.length > 80 ? '…' : ''}</li>`)
+    .join('') || '<li class="muted">No documents yet.</li>'
+}
+
+ensureSignedIn()
+  .then((user) => {
+    currentUid = user.uid
+    watchHistory(currentUid, renderHistory)
+  })
+  .catch((err) => setStatus(`Sign-in failed: ${err.message}`))

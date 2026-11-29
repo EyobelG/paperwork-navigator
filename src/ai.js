@@ -1,0 +1,186 @@
+import { getGenerativeModel, InferenceMode, Schema } from 'firebase/ai'
+import { ai } from './firebase.js'
+
+const CLOUD_DECODE_MODEL = 'gemini-3.5-flash-lite'
+const CLOUD_DRAFT_MODEL = 'gemini-3.8-flash'
+
+const decodeSchema = Schema.object({
+  properties: {
+    docType: Schema.string(), // "medical_bill" | "immigration_notice" | "unknown"
+    summary: Schema.string(),
+    redFlags: Schema.array({ items: Schema.string() }),
+    deadline: Schema.string(), // empty string if none found
+  },
+})
+
+const DECODE_JSON_INSTRUCTIONS =
+  'Respond with ONLY a single JSON object, no markdown fences, no extra text, matching this shape: ' +
+  '{"docType": "medical_bill" | "immigration_notice" | "unknown", "summary": string, "redFlags": string[], "deadline": string}'
+
+// Step 1: instant, private, on-device-first decode. Falls back to the cloud
+// model automatically if Gemini Nano isn't available on this device/browser.
+const decodeModel = getGenerativeModel(ai, {
+  mode: InferenceMode.PREFER_ON_DEVICE,
+  inCloudParams: {
+    model: CLOUD_DECODE_MODEL,
+    generationConfig: {
+      responseMimeType: 'application/json',
+      schema: decodeSchema,
+    },
+  },
+})
+
+function withTimeout(promise, ms) {
+  return Promise.race([promise, new Promise((resolve) => setTimeout(resolve, ms))])
+}
+
+// Must be called from a user-gesture handler (e.g. a button click), before
+// the first generateContent call, so the SDK can check/download Gemini Nano.
+// Bounded with a timeout: if Chrome's on-device model never becomes available
+// (flag disabled, unsupported browser), this must not block the cloud fallback.
+let warmUpPromise = null
+
+export function warmUpOnDeviceModel() {
+  if (warmUpPromise) return warmUpPromise
+  warmUpPromise = doWarmUp()
+  return warmUpPromise
+}
+
+async function doWarmUp() {
+  try {
+    await withTimeout(
+      Promise.all([
+        decodeModel.initializeDeviceModel(),
+        imageDecodeModel.initializeDeviceModel(),
+        draftModel.initializeDeviceModel(),
+      ]),
+      4000,
+    )
+  } catch (err) {
+    console.warn('On-device model unavailable, will use cloud fallback:', err)
+  }
+}
+
+function parseDecodedJson(text) {
+  const start = text.indexOf('{')
+  const end = text.lastIndexOf('}')
+  if (start === -1 || end === -1) throw new Error('Model did not return JSON')
+  const parsed = JSON.parse(text.slice(start, end + 1))
+  return {
+    docType: parsed.docType || 'unknown',
+    summary: parsed.summary || '',
+    redFlags: Array.isArray(parsed.redFlags) ? parsed.redFlags : [],
+    deadline: parsed.deadline || '',
+    rawText: typeof parsed.rawText === 'string' ? parsed.rawText : undefined,
+  }
+}
+
+const DECODE_TASK = `You are decoding a confusing official document for someone who isn't an expert in medical billing or immigration paperwork.
+
+Identify the document type (medical_bill, immigration_notice, or unknown), write a short plain-English summary of what it says, list any concerning red flags (overcharges, duplicate charges, missing information, risky deadlines), and extract any deadline date mentioned (empty string if none). Also transcribe the full original document text you can read, verbatim, as "rawText" in the JSON.`
+
+const decodeSchemaWithRawText = Schema.object({
+  properties: {
+    docType: Schema.string(),
+    summary: Schema.string(),
+    redFlags: Schema.array({ items: Schema.string() }),
+    deadline: Schema.string(),
+    rawText: Schema.string(),
+  },
+})
+
+const imageDecodeModel = getGenerativeModel(ai, {
+  mode: InferenceMode.PREFER_ON_DEVICE,
+  inCloudParams: {
+    model: CLOUD_DECODE_MODEL,
+    generationConfig: {
+      responseMimeType: 'application/json',
+      schema: decodeSchemaWithRawText,
+    },
+  },
+})
+
+export async function decodeDocument(rawText) {
+  const prompt = `${DECODE_TASK.replace(' Also transcribe the full original document text you can read, verbatim, as "rawText" in the JSON.', '')}
+
+Document text:
+"""
+${rawText}
+"""
+
+${DECODE_JSON_INSTRUCTIONS}`
+
+  const result = await decodeModel.generateContent(prompt)
+  return { ...parseDecodedJson(result.response.text()), rawText }
+}
+
+async function fileToGenerativePart(file) {
+  const base64 = await new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onloadend = () => resolve(reader.result.split(',')[1])
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
+  return { inlineData: { data: base64, mimeType: file.type } }
+}
+
+export async function decodeDocumentImage(imageFile) {
+  const imagePart = await fileToGenerativePart(imageFile)
+  const prompt = `${DECODE_TASK}
+
+Respond with ONLY a single JSON object, no markdown fences, no extra text, matching this shape:
+{"docType": "medical_bill" | "immigration_notice" | "unknown", "summary": string, "redFlags": string[], "deadline": string, "rawText": string}`
+
+  const result = await imageDecodeModel.generateContent([prompt, imagePart])
+  const parsed = parseDecodedJson(result.response.text())
+  return { ...parsed, rawText: parsed.rawText || parsed.summary }
+}
+
+// Step 2: user-initiated, cloud-only — drafting a formal letter needs deeper
+// reasoning than the on-device model reliably provides.
+const draftModel = getGenerativeModel(ai, {
+  mode: InferenceMode.ONLY_IN_CLOUD,
+  inCloudParams: {
+    model: CLOUD_DRAFT_MODEL,
+  },
+})
+
+export async function draftResponse(rawText, decoded) {
+  const isMedical = decoded.docType === 'medical_bill'
+  const instructions = isMedical
+    ? 'Draft a formal, polite dispute/appeal letter to the insurer or provider addressing the red flags found. Reference specific line items where possible.'
+    : 'Draft a formal, polite response letter addressing the immigration notice, acknowledging any deadline and what the recipient intends to do next.'
+
+  const prompt = `Original document:
+"""
+${rawText}
+"""
+
+Decoded summary: ${decoded.summary}
+Red flags: ${decoded.redFlags.join('; ') || 'none'}
+Deadline: ${decoded.deadline || 'none found'}
+
+${instructions}
+Keep it under 300 words. Leave [Your Name] and [Date] as placeholders for the user to fill in.`
+
+  const result = await draftModel.generateContent(prompt)
+  return result.response.text()
+}
+
+// Used only for the "listen in another language" feature: on-device first
+// (fast, private), cloud fallback for languages Nano can't handle locally.
+const translateModel = getGenerativeModel(ai, {
+  mode: InferenceMode.PREFER_ON_DEVICE,
+  inCloudParams: { model: CLOUD_DECODE_MODEL },
+})
+
+export async function translateText(text, targetLanguageName) {
+  if (targetLanguageName === 'English') return text
+  const prompt = `Translate the following text into ${targetLanguageName}. Respond with ONLY the translation, no notes, no quotes.
+
+"""
+${text}
+"""`
+  const result = await translateModel.generateContent(prompt)
+  return result.response.text().trim()
+}

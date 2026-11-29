@@ -1,0 +1,9 @@
+{
+  "parameters": {
+    "cloud_draft_enabled": {
+      "defaultValue": { "value": "true" },
+      "valueType": "BOOLEAN",
+      "description": "Gates the opt-in cloud Gemini letter-drafting step of Paperwork Navigator."
+    }
+  }
+}
