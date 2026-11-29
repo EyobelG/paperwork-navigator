@@ -1,5 +1,6 @@
 import { getGenerativeModel, InferenceMode, Schema } from 'firebase/ai'
 import { ai } from './firebase.js'
+import { retrieveContext, formatReferenceBlock } from './rag/retrieve.js'
 
 const CLOUD_DECODE_MODEL = 'gemini-3.5-flash-lite'
 const CLOUD_DRAFT_MODEL = 'gemini-3.8-flash'
@@ -101,7 +102,8 @@ const imageDecodeModel = getGenerativeModel(ai, {
 })
 
 export async function decodeDocument(rawText) {
-  const prompt = `${DECODE_TASK.replace(' Also transcribe the full original document text you can read, verbatim, as "rawText" in the JSON.', '')}
+  const referenceBlock = formatReferenceBlock(retrieveContext(rawText))
+  const prompt = `${referenceBlock}${DECODE_TASK.replace(' Also transcribe the full original document text you can read, verbatim, as "rawText" in the JSON.', '')}
 
 Document text:
 """
@@ -151,7 +153,11 @@ export async function draftResponse(rawText, decoded) {
     ? 'Draft a formal, polite dispute/appeal letter to the insurer or provider addressing the red flags found. Reference specific line items where possible.'
     : 'Draft a formal, polite response letter addressing the immigration notice, acknowledging any deadline and what the recipient intends to do next.'
 
-  const prompt = `Original document:
+  const referenceBlock = formatReferenceBlock(
+    retrieveContext(`${rawText} ${decoded.summary} ${decoded.redFlags.join(' ')}`),
+  )
+
+  const prompt = `${referenceBlock}Original document:
 """
 ${rawText}
 """
