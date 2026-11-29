@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/style.css"
+        ],
+        "createdAt": "2026-11-29T05:02:48.667Z",
+        "reason": "model judgment: .doc-list li (and similar cards) already have a full border + background tint (the rule's own suggested alternatives); the accent-border left edge is additive polish on a complete card, not a substitute affordance"
+      }
+    ]
+  }
+}

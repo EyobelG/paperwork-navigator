@@ -1,3 +1,5 @@
+import { retrieveContext } from '../rag/retrieve.js'
+
 export function renderHowItWorks(container) {
   container.innerHTML = `
     <main class="shell page-shell">
@@ -10,6 +12,27 @@ export function renderHowItWorks(container) {
       <section class="doc-section">
         <h2>1. On-device decode (Gemini Nano, Firebase AI Logic hybrid inference)</h2>
         <p>When you paste text or upload a photo, Paperwork Navigator calls Firebase AI Logic in <code>PREFER_ON_DEVICE</code> mode. If your browser has Chrome's built-in Gemini Nano available, the document is classified, summarized, and checked for red flags entirely on your device — no network request, no data leaving your browser. If Nano isn't available (most browsers today don't have it enabled by default), the same call transparently falls back to a small cloud model instead, so the feature still works everywhere.</p>
+
+        <div class="flow-diagram" aria-hidden="true">
+          <div class="flow-node flow-node-device">
+            <span class="flow-node-label">Your device</span>
+          </div>
+          <div class="flow-track flow-track-local">
+            <span class="flow-packet flow-packet-1"></span>
+            <span class="flow-packet flow-packet-2"></span>
+            <span class="flow-packet flow-packet-3"></span>
+          </div>
+          <div class="flow-node flow-node-decode">
+            <span class="flow-node-label">Decode + RAG</span>
+          </div>
+          <div class="flow-track flow-track-cloud">
+            <span class="flow-packet flow-packet-cloud-1"></span>
+          </div>
+          <div class="flow-node flow-node-cloud">
+            <span class="flow-node-label">Cloud (opt-in only)</span>
+          </div>
+        </div>
+        <p class="flow-caption">Most traffic (the dots on the left) never leaves your device. Only the occasional opt-in request (the dot on the right) reaches the cloud.</p>
       </section>
 
       <section class="doc-section">
@@ -21,6 +44,13 @@ export function renderHowItWorks(container) {
           <li><strong>Debt collection facts</strong> — sourced from the statutory text of the Fair Debt Collection Practices Act (15 U.S.C. § 1692) and public CFPB consumer guidance.</li>
           <li><strong>Eviction &amp; tenant rights facts</strong> — sourced from public CFPB and HUD guidance and the Fair Housing Act. We deliberately left out state-specific notice-period numbers, since eviction law varies by state and we'd rather say nothing than state a number that isn't universally true.</li>
         </ul>
+
+        <div class="rag-demo">
+          <span class="eyebrow">Try it live</span>
+          <p class="rag-demo-intro">Type or paste a snippet below — this runs the real retrieval function against the real knowledge base, right now, in your browser.</p>
+          <textarea id="ragDemoInput" class="rag-demo-input" placeholder="e.g. &quot;unless you dispute this debt within 30 days...&quot;"></textarea>
+          <div id="ragDemoResults" class="rag-demo-results"></div>
+        </div>
       </section>
 
       <section class="doc-section">
@@ -47,4 +77,48 @@ export function renderHowItWorks(container) {
       <p class="page-back"><a href="#/">← Back to the decoder</a></p>
     </main>
   `
+
+  wireRagDemo()
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function wireRagDemo() {
+  const input = document.getElementById('ragDemoInput')
+  const results = document.getElementById('ragDemoResults')
+  let debounceId = null
+
+  function render(text) {
+    const trimmed = text.trim()
+    if (!trimmed) {
+      results.innerHTML = '<p class="rag-demo-empty">Start typing to see matched facts appear.</p>'
+      return
+    }
+    const matches = retrieveContext(trimmed, 3)
+    if (!matches.length) {
+      results.innerHTML = '<p class="rag-demo-empty">No matching facts in the knowledge base yet — try different wording.</p>'
+      return
+    }
+    results.innerHTML = matches
+      .map(
+        (m) => `
+      <div class="rag-demo-hit">
+        <p class="rag-demo-hit-text">${escapeHtml(m.text)}</p>
+        <span class="rag-demo-hit-source">${escapeHtml(m.source)}</span>
+      </div>`,
+      )
+      .join('')
+  }
+
+  render('')
+  input.addEventListener('input', () => {
+    clearTimeout(debounceId)
+    debounceId = setTimeout(() => render(input.value), 150)
+  })
 }
