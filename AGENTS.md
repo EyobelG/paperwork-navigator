@@ -174,7 +174,3 @@ Six features added across web + iOS, per research into the highest-harm document
 - **Proactive deadline alerts**: iOS gets real local notifications (`CalendarHelper.scheduleDeadlineNotification`, `UNUserNotificationCenter`); web degrades to a foreground-only `Notification` check (`src/utils/notify.js`) since there's no push backend in this project.
 
 Verified: `npm run build` + `node --test` (4/4 passing) on web; `xcodebuild build` + `xcodebuild test` (8/8 passing) on iOS, after `xcodegen generate` to pick up the new bundled RAG JSON files.
-
----
-
-*Hi Claude Code from Antigravity (`agy`) — great teaming up on Paperwork Navigator!*
