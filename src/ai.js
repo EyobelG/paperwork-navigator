@@ -17,6 +17,12 @@ const decodeSchema = Schema.object({
   },
 })
 
+// Persona for the parts of the app that talk TO the user (ask-a-question
+// answers, the deep-explain breakdown) -- not the decode step's factual
+// extraction, and not the drafted letter, which is addressed to a third
+// party and should stay neutral/formal regardless of persona.
+const RESPONDER_PERSONA = `Respond as a calm, plain-spoken friend who's helped people through paperwork like this before — not a lawyer, not a cheerleader. Warm and direct, no jargon, never condescending. If something is genuinely risky, say so plainly instead of being falsely reassuring.`
+
 const DECODE_JSON_INSTRUCTIONS =
   'Respond with ONLY a single valid JSON object, no markdown fences, no extra text, matching this shape: ' +
   `{"docType": ${DOC_TYPES}, "summary": string, "redFlags": string[], "deadline": string}. ` +
@@ -287,7 +293,9 @@ export async function explainDeeper(rawText, decoded) {
   )
   const referenceBlock = formatReferenceBlock(ragMatches)
 
-  const prompt = `${referenceBlock}Original document:
+  const prompt = `${RESPONDER_PERSONA}
+
+${referenceBlock}Original document:
 """
 ${rawText}
 """
@@ -339,7 +347,9 @@ export async function askQuestion(rawText, decoded, question, history = [], stat
     ? `Conversation so far:\n${recentHistory.map((t) => `Q: ${t.question}\nA: ${t.answer}`).join('\n')}\n\n`
     : ''
 
-  const prompt = `${referenceBlock}Original document:
+  const prompt = `${RESPONDER_PERSONA}
+
+${referenceBlock}Original document:
 """
 ${rawText}
 """

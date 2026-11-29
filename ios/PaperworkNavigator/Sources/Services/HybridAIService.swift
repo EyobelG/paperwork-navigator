@@ -9,6 +9,12 @@ import UIKit
 
 @MainActor
 final class HybridAIService: ObservableObject {
+    // Persona for the parts of the app that talk TO the user (ask-a-question
+    // answers, the deep-explain breakdown) -- not the decode step's factual
+    // extraction, and not the drafted letter, which is addressed to a third
+    // party and should stay neutral/formal regardless of persona.
+    private static let responderPersona = "Respond as a calm, plain-spoken friend who's helped people through paperwork like this before -- not a lawyer, not a cheerleader. Warm and direct, no jargon, never condescending. If something is genuinely risky, say so plainly instead of being falsely reassuring."
+
     @Published var uid: String?
     @Published var history: [HistoryEntry] = []
     @Published var statusMessage: String = ""
@@ -393,6 +399,8 @@ final class HybridAIService: ObservableObject {
         let refBlock = RagRetriever.shared.formatReferenceBlock(ragMatches)
 
         let prompt = """
+        \(Self.responderPersona)
+
         \(refBlock)Original document:
         \"\"\"
         \(scrub.scrubbedText)
@@ -456,6 +464,8 @@ final class HybridAIService: ObservableObject {
             .joined(separator: "\n")
 
         let prompt = """
+        \(Self.responderPersona)
+
         \(refBlock)Original document:
         \"\"\"
         \(scrub.scrubbedText)

@@ -16,6 +16,7 @@ Powered by **Firebase AI Logic hybrid inference** and an **on-device TF-IDF RAG 
    - Accepts pasted text, uploaded photos, or local PDFs (parsed client-side with `pdfjs-dist`).
    - Generates a plain-English summary, flags red flags with grounded reference chips, and extracts response deadlines (with 1-click `.ics` calendar export).
    - Displays live hybrid telemetry on every result (`On-Device: Gemini Nano` vs. `Cloud Fallback`).
+   - Ask-a-question and deep-explain responses are written in a warm, plain-spoken tone — like a friend who's helped with paperwork before, never jargon-heavy or condescending.
 
 2. **Step 2 — Opt-In Cloud Letter Drafting (`ONLY_IN_CLOUD`)**
    - When the user chooses to generate a formal response, an on-device **PII scrubber** masks SSNs, EINs, emails, phone numbers, and account/case IDs locally before calling **`gemini-3.8-flash`** in `ONLY_IN_CLOUD` mode.
