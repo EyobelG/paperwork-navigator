@@ -154,38 +154,20 @@ isn't enabled, instead of falling back to cloud.
   execution session has been destroyed" — the on-device translator model
   holds one shared session; must serialize calls to it.
 
-## Next steps (in rough priority order)
+## Next steps (current status)
 
-1. **Register the iOS Firebase app and add `GoogleService-Info.plist`** (see
-   above) so cloud fallback/history/drafting can actually be verified on a
-   real device/simulator, not just assumed from the web behavior.
-2. **Port ask-a-question, the shareable summary link, and display-text
-   translation to iOS** for full platform parity (currently web-only).
-3. **Merge the in-progress IRS-notice subagent branch** once it reports done
-   (see "Document types supported" above) — verify the build and retrieval
-   trace before trusting it, same as prior merges.
-4. **Privacy & Terms page** — in progress. Needs honest, accurate disclosure:
-   decoded document text (including the raw text) is stored in Firestore
-   scoped to an anonymous auth UID (no email/name collected); any time
-   on-device Nano isn't available, that "private" decode step actually falls
-   back to Google's cloud Gemini API, which is a real disclosure obligation,
-   not just marketing copy to clean up. Pair with a short Terms of Use
-   covering "not legal/financial/immigration advice" and no-warranty,
-   hackathon-project framing.
-5. **Final QA pass** across all 5 document types end-to-end (decode, draft,
-   explain, ask, listen, translate, share link, history save/reload/delete)
-   on both platforms before recording the demo video.
-6. **Flip the GitHub repo public**, confirm the Apache license is visible in
-   the repo's "About" section (contest rules require this).
-7. **Record the ≤3-minute demo video**, upload to YouTube (public), required
-   for submission.
-8. **Paste `docs/SUBMISSION.md` into the Devpost form** — review it once more
-   for accuracy against whatever's shipped by submission time (it currently
-   doesn't mention debt collection/eviction/IRS notices, the RAG layer, the
-   explanation modes, deep-explain, ask-a-question, or share links in full —
-   update it before submitting).
-9. Phase C from earlier planning (a second platform, e.g. Android) was
-   explicitly deferred — only revisit if there's real time left after 1-8.
+**Done:**
+- Registered iOS app in Firebase (`GoogleService-Info.plist` bundled) + enabled real code signing for Keychain/Anonymous Auth.
+- Fixed XcodeGen `resources:` drop so `Assets.xcassets` and all 5 RAG JSON corpora (`src/rag/*.json`) are bundled in `PaperworkNavigator.app`.
+- Switched iOS on-device decoding to Apple `FoundationModels` `@Generable` streaming, added `VisionKit` live camera + orientation/row-grouped `Vision` OCR + multimodal confidence routing, `AppIntents` + Open-In, 10-language summary + voice translation, PDF/Mail export, and Google/Outlook Calendar links alongside Apple Calendar / `.ics`.
+- Added zero-collection PII scrubbing before Cloud Firestore and cloud fallback, plus automatic bounding-box image redaction on iOS before multimodal fallback.
+- Updated Privacy & Terms (`/legal` + iOS `PrivacyTermsView`), About & Contact, `README.md` hero banner, and automated test suites (`node --test` 2/2, `XCTest` 5/5).
+- Flipped GitHub repo **PUBLIC** (`Apache-2.0`) and deployed live Web app to `https://paperwork-navigator-hack.web.app`.
+
+**Remaining (for submission):**
+1. **Record the ≤3-minute demo video** and upload to YouTube as **Public** (per `#BuildHybridAI 2026` organizer instructions).
+2. **Complete & submit the Devpost form** before Monday, Nov 30 at 2:00 PM PT (`https://github.com/EyobelG/paperwork-navigator`, `https://paperwork-navigator-hack.web.app`, and public YouTube link).
+3. *(Optional post-submission)* Port ask-a-question and shareable summary links to iOS.
 
 ---
 
