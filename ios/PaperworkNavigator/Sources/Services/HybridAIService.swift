@@ -80,7 +80,13 @@ final class HybridAIService: ObservableObject {
                 )
             }
             let ai = FirebaseAI.firebaseAI(backend: .googleAI())
-            let cloudModel = ai.generativeModel(modelName: cloudDecodeModelName)
+            let cloudModel = ai.generativeModel(
+                modelName: cloudDecodeModelName,
+                generationConfig: GenerationConfig(
+                    responseMIMEType: "application/json",
+                    responseSchema: Self.decodeSchema
+                )
+            )
             let response = try await cloudModel.generateContent(prompt)
             responseText = response.text ?? ""
             isLocal = false
@@ -242,14 +248,33 @@ final class HybridAIService: ObservableObject {
         let deadline: String?
     }
 
+    // Matches the schema enforced on the cloud fallback path below; on-device
+    // Apple Foundation Models has no equivalent schema constraint, so the
+    // model is more likely to wrap its answer in markdown fences or add
+    // commentary — parseDecodedJson must tolerate that too.
+    private static let decodeSchema = Schema.object(properties: [
+        "docType": .string(),
+        "summary": .string(),
+        "redFlags": .array(items: .string()),
+        "deadline": .string(),
+    ])
+
     private static func parseDecodedJson(_ text: String) throws -> (docType: DocType, summary: String, redFlags: [String], deadline: String) {
-        guard let start = text.firstIndex(of: "{"),
-              let end = text.lastIndex(of: "}") else {
-            throw NSError(domain: "HybridAIService", code: 4, userInfo: [NSLocalizedDescriptionKey: "Model did not return JSON."])
+        let stripped = text
+            .replacingOccurrences(of: "```json", with: "")
+            .replacingOccurrences(of: "```", with: "")
+        guard let start = stripped.firstIndex(of: "{"),
+              let end = stripped.lastIndex(of: "}") else {
+            throw NSError(domain: "HybridAIService", code: 4, userInfo: [NSLocalizedDescriptionKey: "Model did not return JSON: \(text.prefix(200))"])
         }
-        let jsonSlice = String(text[start...end])
+        let jsonSlice = String(stripped[start...end])
         let data = Data(jsonSlice.utf8)
-        let decoded = try JSONDecoder().decode(RawDecodedJson.self, from: data)
+        let decoded: RawDecodedJson
+        do {
+            decoded = try JSONDecoder().decode(RawDecodedJson.self, from: data)
+        } catch {
+            throw NSError(domain: "HybridAIService", code: 5, userInfo: [NSLocalizedDescriptionKey: "Could not parse model response as JSON: \(jsonSlice.prefix(200))"])
+        }
         return (
             DocType(rawValue: decoded.docType ?? "unknown") ?? .unknown,
             decoded.summary ?? "",

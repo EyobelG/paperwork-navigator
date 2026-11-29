@@ -140,7 +140,7 @@ private struct DecodeView: View {
                         ProgressView()
                             .controlSize(.small)
                     } else {
-                        Image(systemName: "sparkles")
+                        Image(systemName: "doc.text.magnifyingglass")
                     }
                     Text(isDecoding ? "Decoding…" : "Decode instantly (on-device first)")
                         .fontWeight(.semibold)
