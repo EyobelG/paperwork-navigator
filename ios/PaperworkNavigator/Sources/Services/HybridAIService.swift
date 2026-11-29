@@ -264,6 +264,52 @@ final class HybridAIService: ObservableObject {
         return (result, rawText, true)
     }
 
+    // MARK: - Step 1c: Cloud Transcribe-Only (OCR correction loop, multimodal fallback path)
+
+    private static let transcribeSchema = Schema.object(properties: ["rawText": .string()])
+
+    // Mirrors web's `transcribeImage` (src/ai.js): transcribe only, no decode,
+    // so the low-confidence/multimodal-fallback paths get the same OCR
+    // correction loop (review before decode) the Vision OCR path already has.
+    func transcribeImageCloud(image: UIImage, ocr: PdfExtractor.OcrResult? = nil) async throws -> String {
+        guard isFirebaseConfigured else {
+            throw NSError(
+                domain: "HybridAIService",
+                code: 10,
+                userInfo: [NSLocalizedDescriptionKey: "Add GoogleService-Info.plist to enable cloud transcription."]
+            )
+        }
+        let safeImage = PdfExtractor.redactSensitiveRegions(in: image, sensitiveBoxes: ocr?.sensitiveBoxes ?? [])
+        guard let jpegData = safeImage.jpegData(compressionQuality: 0.82) else {
+            throw PdfExtractor.ExtractError.noTextFound
+        }
+
+        let promptText = """
+        Transcribe the full text of this document image, verbatim, exactly as it reads. Respond with ONLY a single valid JSON object, no markdown fences, no extra text, matching this shape: {"rawText": string}. Do not use double-quote characters inside the string value -- rephrase without quotes instead, since an unescaped quote breaks JSON parsing.
+        """
+
+        let ai = FirebaseAI.firebaseAI(backend: .googleAI())
+        let cloudModel = ai.generativeModel(
+            modelName: cloudDecodeModelName,
+            generationConfig: GenerationConfig(
+                maxOutputTokens: 4096,
+                responseMIMEType: "application/json",
+                responseSchema: Self.transcribeSchema
+            )
+        )
+        let imagePart = InlineDataPart(data: jpegData, mimeType: "image/jpeg")
+        let response = try await cloudModel.generateContent(promptText, imagePart)
+        let text = response.text ?? ""
+        let stripped = text.replacingOccurrences(of: "```json", with: "").replacingOccurrences(of: "```", with: "")
+        guard let start = stripped.firstIndex(of: "{"), let end = stripped.lastIndex(of: "}") else {
+            throw NSError(domain: "HybridAIService", code: 11, userInfo: [NSLocalizedDescriptionKey: "Transcription did not return JSON."])
+        }
+        struct RawTranscription: Decodable { let rawText: String? }
+        let data = Data(String(stripped[start...end]).utf8)
+        let decoded = try? JSONDecoder().decode(RawTranscription.self, from: data)
+        return decoded?.rawText ?? (ocr?.text ?? "")
+    }
+
     // MARK: - Step 2: Opt-In Cloud Drafting (ONLY_IN_CLOUD via FirebaseAILogic)
 
     func draftResponse(rawText: String, decoded: DecodedResult, scrubPii: Bool) async throws -> (text: String, telemetry: InferenceTelemetry, redactedCount: Int) {

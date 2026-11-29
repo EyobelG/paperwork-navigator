@@ -973,17 +973,17 @@ private struct DecodeView: View {
     }
 
     private func runCloudMultimodalDecode(_ image: UIImage) {
-        statusText = "Redacting PII regions & decoding via cloud multimodal…"
+        statusText = "Redacting PII regions & transcribing via cloud multimodal…"
         isDecoding = true
         Task {
             defer { isDecoding = false }
             do {
-                let outcome = try await aiService.decodeImageWithConfidence(image: image, mode: selectedMode)
-                documentText = outcome.extractedText
-                decoded = outcome.result
-                statusText = "Decoded via cloud multimodal fallback."
+                let text = try await aiService.transcribeImageCloud(image: image)
+                documentText = text
+                isReviewingText = true
+                statusText = "Review the transcribed text below, then confirm to decode."
             } catch {
-                statusText = "Could not decode image: \(error.localizedDescription)"
+                statusText = "Could not read image: \(error.localizedDescription)"
             }
         }
     }
@@ -997,14 +997,15 @@ private struct DecodeView: View {
                 if url.pathExtension.lowercased() == "pdf" {
                     let text = try await PdfExtractor.extractText(from: url)
                     documentText = text
-                    runDecode()
+                    isReviewingText = true
+                    statusText = "Review the extracted text below, then confirm to decode."
                 } else if let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
                     isDecoding = true
                     defer { isDecoding = false }
-                    let outcome = try await aiService.decodeImageWithConfidence(image: image, mode: selectedMode)
-                    documentText = outcome.extractedText
-                    decoded = outcome.result
-                    statusText = "Decoded shared image."
+                    let text = try await aiService.transcribeImageCloud(image: image)
+                    documentText = text
+                    isReviewingText = true
+                    statusText = "Review the transcribed text below, then confirm to decode."
                 }
             } catch {
                 statusText = "Could not open shared file: \(error.localizedDescription)"

@@ -31,6 +31,7 @@ const US_STATES = [
 
 let historyUnsubscribe = null
 let offlineUnsubscribe = null
+let reminderIntervalId = null
 
 export function renderHome(container) {
   container.innerHTML = `
@@ -740,6 +741,14 @@ function wireHome() {
   if (state.uid) {
     historyUnsubscribe = watchHistory(state.uid, renderHistoryWidget, 3)
   }
+
+  // Re-check for a near deadline periodically, not just on initial load --
+  // otherwise a reminder due on day 3 is missed if the user hasn't reloaded
+  // the page since day 1. Still only fires while this tab is open.
+  if (reminderIntervalId) clearInterval(reminderIntervalId)
+  reminderIntervalId = setInterval(() => {
+    latestHistory.forEach((e) => maybeShowDeadlineReminder(e))
+  }, 30 * 60 * 1000)
 }
 
 export function describeDocType(docType) {
