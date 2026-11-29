@@ -1,6 +1,5 @@
 import { initializeApp } from 'firebase/app'
 import { getAI, GoogleAIBackend } from 'firebase/ai'
-import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check'
 import { getAuth, signInAnonymously } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 import { getRemoteConfig } from 'firebase/remote-config'
@@ -16,16 +15,16 @@ const firebaseConfig = {
 
 export const app = initializeApp(firebaseConfig)
 
-// App Check debug token — explicitly accepted in hackathon submissions per the
-// contest rules, and avoids needing a production reCAPTCHA Enterprise site key
-// for a short-lived hackathon build. Register the printed token in the
-// Firebase Console under App Check > Manage debug tokens.
-self.FIREBASE_APPCHECK_DEBUG_TOKEN = true
-
-export const appCheck = initializeAppCheck(app, {
-  provider: new ReCaptchaV3Provider('unused-in-debug-mode'),
-  isTokenAutoRefreshEnabled: true,
-})
+// App Check is intentionally NOT initialized here. `self.FIREBASE_APPCHECK_DEBUG_TOKEN
+// = true` (the prior setup) generates a new random debug token every page load, which
+// can never be pre-registered in the Firebase Console -- token minting always 403s, and
+// the client SDK blocks indefinitely waiting for a token that can never successfully
+// mint, hanging every decode/draft/ask call with no error. Firebase Console confirms
+// App Check is in "Monitoring" mode (not Enforced) for both Firestore and AI Logic, and
+// won't auto-enforce AI Logic until Jan 21, 2027 -- so skipping App Check here changes
+// nothing about current security posture while fixing a real, live hang. Before AI
+// Logic enforcement activates, set this up properly with a real reCAPTCHA v3 site key
+// (not debug mode) and register it in Console.
 
 export const ai = getAI(app, { backend: new GoogleAIBackend() })
 export const auth = getAuth(app)
