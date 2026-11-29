@@ -101,13 +101,65 @@ isn't enabled, instead of falling back to cloud.
   folder-style draft output, onboarding modal.
 - GitHub repo pushed; **still private** — must flip to public + confirm the
   Apache license shows in the repo's "About" section before submission.
+- **iOS app** (`ios/PaperworkNavigator`, SwiftUI + XcodeGen) mirrors the web
+  architecture: Apple Foundation Models on-device decode falling back to
+  `FirebaseAILogic`, the same on-device BM25 RAG corpora, PDFKit/Vision OCR,
+  Firestore history, PII scrubbing, calendar export, and a brand-matched
+  SwiftUI redesign (`Sources/Theme/DesignTokens.swift`, tokens pulled
+  straight from `src/style.css`). **Known gap:** no iOS app is registered in
+  the Firebase project (`firebase apps:list` shows only the Web app) and
+  `GoogleService-Info.plist` doesn't exist anywhere — `isFirebaseConfigured`
+  guards every Firebase call so nothing crashes, but cloud fallback,
+  Firestore history, and drafting have likely never actually run on iOS.
+  Fixing this needs `firebase apps:create IOS "Paperwork Navigator iOS"
+  --bundle-id com.paperworknavigator.app --project paperwork-navigator-hack`
+  run by a human (auto-mode blocks it as a shared-project change), then
+  fetching the real plist.
+- Feature-gap audit against an 11-item product spec (camera/OCR/on-device
+  rewrite/deep-explain/explicit modes/ask-a-question/voice/history/
+  offline/share-link/privacy) turned up real gaps, now closed on **web**
+  and partially on **iOS**:
+  - Explicit explanation-mode selector (tenant/immigrant/student/health/
+    auto) reframing the decode prompt — **web + iOS**.
+  - "Explain this deeper" general breakdown, distinct from letter drafting
+    — **web + iOS**.
+  - Ask-a-question about the decoded document — **web only** so far.
+  - Shareable summary link (`#/shared?d=...`, no backend storage, excludes
+    rawText) — **web only** so far.
+  - Language selector now translates the *displayed* summary/red-flags, not
+    just spoken audio — **web only** so far.
+  - "Student finance" is a prompt-framing lens only — there's no real
+    `student_finance` docType or RAG corpus. Tried sourcing one from
+    studentaid.gov/consumerfinance.gov and got thin, partly-stale results;
+    didn't fabricate a weak corpus just to check the box. A real attempt
+    needs reliable fetches from studentaid.gov (timed out via WebFetch) or
+    manually-supplied source documents.
+  - Camera capture is still the existing file/photo picker, just relabeled
+    "Scan a document" with `capture="environment"` so mobile opens the
+    camera directly — not real in-app capture + perspective correction.
+- Two real bugs found and fixed while testing the above live (worth knowing
+  about if similar symptoms resurface): (1) `parseDecodedJson` had zero
+  recovery for malformed on-device JSON — a bare unescaped quote in a
+  summary/red-flag string broke `JSON.parse` outright; (2) RAG retrieval had
+  no doc-type scoping, so BM25's exact-code boost could let an unrelated
+  corpus (e.g. IRS notice codes) outscore the genuinely relevant one for a
+  document with few code-like tokens — every corpus entry is now tagged with
+  its docType and retrieval filters by it once known. Also: translating the
+  on-screen summary + red flags concurrently via `Promise.all` threw "model
+  execution session has been destroyed" — the on-device translator model
+  holds one shared session; must serialize calls to it.
 
 ## Next steps (in rough priority order)
 
-1. **Merge the in-progress IRS-notice subagent branch** once it reports done
+1. **Register the iOS Firebase app and add `GoogleService-Info.plist`** (see
+   above) so cloud fallback/history/drafting can actually be verified on a
+   real device/simulator, not just assumed from the web behavior.
+2. **Port ask-a-question, the shareable summary link, and display-text
+   translation to iOS** for full platform parity (currently web-only).
+3. **Merge the in-progress IRS-notice subagent branch** once it reports done
    (see "Document types supported" above) — verify the build and retrieval
    trace before trusting it, same as prior merges.
-2. **Privacy & Terms page** — in progress. Needs honest, accurate disclosure:
+4. **Privacy & Terms page** — in progress. Needs honest, accurate disclosure:
    decoded document text (including the raw text) is stored in Firestore
    scoped to an anonymous auth UID (no email/name collected); any time
    on-device Nano isn't available, that "private" decode step actually falls
@@ -115,15 +167,17 @@ isn't enabled, instead of falling back to cloud.
    not just marketing copy to clean up. Pair with a short Terms of Use
    covering "not legal/financial/immigration advice" and no-warranty,
    hackathon-project framing.
-3. **Final QA pass** across all 5 document types end-to-end (decode, draft,
-   listen, history save/reload/delete) before recording the demo video.
-4. **Flip the GitHub repo public**, confirm the Apache license is visible in
+5. **Final QA pass** across all 5 document types end-to-end (decode, draft,
+   explain, ask, listen, translate, share link, history save/reload/delete)
+   on both platforms before recording the demo video.
+6. **Flip the GitHub repo public**, confirm the Apache license is visible in
    the repo's "About" section (contest rules require this).
-5. **Record the ≤3-minute demo video**, upload to YouTube (public), required
+7. **Record the ≤3-minute demo video**, upload to YouTube (public), required
    for submission.
-6. **Paste `docs/SUBMISSION.md` into the Devpost form** — review it once more
+8. **Paste `docs/SUBMISSION.md` into the Devpost form** — review it once more
    for accuracy against whatever's shipped by submission time (it currently
-   doesn't mention debt collection/eviction/IRS notices or the RAG layer in
-   full — update it before submitting).
-7. Phase C from earlier planning (a second platform, e.g. Android) was
-   explicitly deferred — only revisit if there's real time left after 1-6.
+   doesn't mention debt collection/eviction/IRS notices, the RAG layer, the
+   explanation modes, deep-explain, ask-a-question, or share links in full —
+   update it before submitting).
+9. Phase C from earlier planning (a second platform, e.g. Android) was
+   explicitly deferred — only revisit if there's real time left after 1-8.
