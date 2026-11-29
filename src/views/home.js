@@ -2,7 +2,7 @@ import aboutIllustration from '../assets/about-illustration.jpg'
 import { decodeDocument, decodeDocumentImage, draftResponse, translateText, warmUpOnDeviceModel } from '../ai.js'
 import { saveEntry, watchHistory } from '../history.js'
 import { isCloudDraftEnabled } from '../remoteConfig.js'
-import { SAMPLE_BILL, SAMPLE_NOTICE } from '../samples.js'
+import { SAMPLE_BILL, SAMPLE_NOTICE, SAMPLE_DEBT_COLLECTION, SAMPLE_EVICTION } from '../samples.js'
 import { SPEAKER_ICON, VOICE_LANGUAGES, wireListenButton } from '../voice.js'
 import { state } from '../state.js'
 
@@ -37,6 +37,8 @@ export function renderHome(container) {
               <span>Try a sample:</span>
               <button class="chip" data-sample="bill">Medical bill</button>
               <button class="chip" data-sample="notice">Immigration notice</button>
+              <button class="chip" data-sample="debt">Debt collection</button>
+              <button class="chip" data-sample="eviction">Eviction notice</button>
             </section>
 
             <textarea id="docInput" placeholder="Paste the text of your medical bill, EOB, or immigration notice here..."></textarea>
@@ -128,9 +130,15 @@ function wireHome() {
     statusEl.textContent = msg
   }
 
+  const SAMPLES_BY_KEY = {
+    bill: SAMPLE_BILL,
+    notice: SAMPLE_NOTICE,
+    debt: SAMPLE_DEBT_COLLECTION,
+    eviction: SAMPLE_EVICTION,
+  }
   document.querySelectorAll('.chip').forEach((btn) => {
     btn.addEventListener('click', () => {
-      el('docInput').value = btn.dataset.sample === 'bill' ? SAMPLE_BILL : SAMPLE_NOTICE
+      el('docInput').value = SAMPLES_BY_KEY[btn.dataset.sample] || ''
     })
   })
 

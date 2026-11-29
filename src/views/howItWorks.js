@@ -14,10 +14,12 @@ export function renderHowItWorks(container) {
 
       <section class="doc-section">
         <h2>2. On-device retrieval (RAG, no network call)</h2>
-        <p>Before the model writes anything, the app searches two small curated knowledge bases — real facts about medical billing codes and immigration procedure — using classic TF-IDF keyword scoring, running entirely in your browser's JavaScript. The most relevant facts are added to the prompt so the model grounds its answer in them instead of inventing specifics. This retrieval step never touches the network, matching the same privacy story as the decode step.</p>
+        <p>Before the model writes anything, the app searches four small curated knowledge bases — real facts about medical billing, immigration procedure, debt collection law, and eviction/tenant rights — using classic TF-IDF keyword scoring, running entirely in your browser's JavaScript. The most relevant facts are added to the prompt so the model grounds its answer in them instead of inventing specifics. This retrieval step never touches the network, matching the same privacy story as the decode step.</p>
         <ul class="doc-list">
           <li><strong>Medical billing facts</strong> — sourced from the Centers for Medicare &amp; Medicaid Services' public HCPCS Level II code set (U.S. government, public domain). We deliberately excluded the AMA's copyrighted CPT code descriptions.</li>
           <li><strong>Immigration procedure facts</strong> — sourced from the USCIS Policy Manual and USCIS Policy Memorandum PM-602-0040 on RFE/NOID timeframes (both U.S. government works, public domain).</li>
+          <li><strong>Debt collection facts</strong> — sourced from the statutory text of the Fair Debt Collection Practices Act (15 U.S.C. § 1692) and public CFPB consumer guidance.</li>
+          <li><strong>Eviction &amp; tenant rights facts</strong> — sourced from public CFPB and HUD guidance and the Fair Housing Act. We deliberately left out state-specific notice-period numbers, since eviction law varies by state and we'd rather say nothing than state a number that isn't universally true.</li>
         </ul>
       </section>
 

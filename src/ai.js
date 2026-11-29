@@ -147,11 +147,21 @@ const draftModel = getGenerativeModel(ai, {
   },
 })
 
+const DRAFT_INSTRUCTIONS = {
+  medical_bill:
+    'Draft a formal, polite dispute/appeal letter to the insurer or provider addressing the red flags found. Reference specific line items where possible.',
+  immigration_notice:
+    'Draft a formal, polite response letter addressing the immigration notice, acknowledging any deadline and what the recipient intends to do next.',
+  debt_collection:
+    'Draft a formal written debt validation request letter to the collector, invoking the right to request validation and disputing any inaccuracies found in the red flags.',
+  eviction_notice:
+    'Draft a formal, polite response letter to the landlord addressing the notice, acknowledging any deadline and stating the recipient intends to resolve the matter or seek local tenant assistance.',
+}
+
 export async function draftResponse(rawText, decoded) {
-  const isMedical = decoded.docType === 'medical_bill'
-  const instructions = isMedical
-    ? 'Draft a formal, polite dispute/appeal letter to the insurer or provider addressing the red flags found. Reference specific line items where possible.'
-    : 'Draft a formal, polite response letter addressing the immigration notice, acknowledging any deadline and what the recipient intends to do next.'
+  const instructions =
+    DRAFT_INSTRUCTIONS[decoded.docType] ||
+    'Draft a formal, polite response letter addressing the document, acknowledging any deadline and what the recipient intends to do next.'
 
   const referenceBlock = formatReferenceBlock(
     retrieveContext(`${rawText} ${decoded.summary} ${decoded.redFlags.join(' ')}`),
