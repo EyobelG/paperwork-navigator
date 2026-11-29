@@ -62,7 +62,9 @@ export function wireListenButton(btnId, getText, { translateText, setStatus }) {
     btn.innerHTML = '<span class="sound-bars"><span></span><span></span><span></span><span></span></span> Stop'
 
     try {
-      const spokenText = await translateText(text, name)
+      if (name !== 'English') setStatus?.(`Translating to ${name}…`)
+      const spokenText = await translateText(text, name, code)
+      if (name !== 'English') setStatus?.(`Speaking in ${name}.`)
       const utterance = new SpeechSynthesisUtterance(spokenText)
       utterance.lang = code
       const voice = pickBestVoice(code)

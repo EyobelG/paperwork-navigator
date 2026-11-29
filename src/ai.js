@@ -54,6 +54,7 @@ async function doWarmUp() {
         decodeModel.initializeDeviceModel(),
         imageDecodeModel.initializeDeviceModel(),
         draftModel.initializeDeviceModel(),
+        translateModel.initializeDeviceModel(),
       ]),
       4000,
     )
@@ -216,20 +217,83 @@ Keep it under 300 words. Leave [Your Name] and [Date] as placeholders for the us
   }
 }
 
-// Used only for the "listen in another language" feature: on-device first
-// (fast, private), cloud fallback for languages Nano can't handle locally.
+// Used only for the "listen in another language" feature:
+// 1. Bounded LRU memoization cache (instant repeat playback)
+// 2. Chrome's dedicated on-device Translator API when available
+// 3. Firebase AI Logic PREFER_ON_DEVICE -> cloud fallback
 const translateModel = getGenerativeModel(ai, {
   mode: InferenceMode.PREFER_ON_DEVICE,
   inCloudParams: { model: CLOUD_DECODE_MODEL },
 })
 
-export async function translateText(text, targetLanguageName) {
-  if (targetLanguageName === 'English') return text
-  const prompt = `Translate the following text into ${targetLanguageName}. Respond with ONLY the translation, no notes, no quotes.
+const TRANSLATION_CACHE_LIMIT = 40
+const translationCache = new Map()
+const inFlightTranslations = new Map()
+
+async function tryChromeTranslator(text, targetLangCode) {
+  if (!targetLangCode || typeof self.Translator?.create !== 'function') return null
+  const shortCode = targetLangCode.split('-')[0].toLowerCase()
+  if (shortCode === 'en') return text
+  try {
+    if (typeof self.Translator.availability === 'function') {
+      const status = await self.Translator.availability({ sourceLanguage: 'en', targetLanguage: shortCode })
+      if (status === 'unavailable') return null
+    }
+    const translator = await withTimeout(
+      self.Translator.create({ sourceLanguage: 'en', targetLanguage: shortCode }),
+      3000,
+    )
+    if (!translator) return null
+    const out = await translator.translate(text)
+    translator.destroy?.()
+    return out?.trim() || null
+  } catch {
+    return null
+  }
+}
+
+export async function translateText(text, targetLanguageName, targetLangCode = '') {
+  if (!text || targetLanguageName === 'English') return text
+
+  const cacheKey = `${targetLanguageName}:${text}`
+  const cached = translationCache.get(cacheKey)
+  if (cached) {
+    translationCache.delete(cacheKey)
+    translationCache.set(cacheKey, cached)
+    return cached
+  }
+
+  if (inFlightTranslations.has(cacheKey)) {
+    return inFlightTranslations.get(cacheKey)
+  }
+
+  const job = (async () => {
+    const nativeTranslation = await tryChromeTranslator(text, targetLangCode)
+    let translated = nativeTranslation
+
+    if (!translated) {
+      await warmUpOnDeviceModel()
+      const prompt = `Translate the following text into ${targetLanguageName}. Respond with ONLY the translation, no notes, no quotes.
 
 """
 ${text}
 """`
-  const result = await translateModel.generateContent(prompt)
-  return result.response.text().trim()
+      const result = await translateModel.generateContent(prompt)
+      translated = result.response.text().trim()
+    }
+
+    if (translationCache.size >= TRANSLATION_CACHE_LIMIT) {
+      const oldestKey = translationCache.keys().next().value
+      translationCache.delete(oldestKey)
+    }
+    translationCache.set(cacheKey, translated)
+    return translated
+  })()
+
+  inFlightTranslations.set(cacheKey, job)
+  try {
+    return await job
+  } finally {
+    inFlightTranslations.delete(cacheKey)
+  }
 }
