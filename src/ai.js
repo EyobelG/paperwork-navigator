@@ -1,6 +1,7 @@
 import { getGenerativeModel, InferenceMode, InferenceSource, Schema } from 'firebase/ai'
 import { ai } from './firebase.js'
 import { retrieveContext, formatReferenceBlock } from './rag/retrieve.js'
+import { parseDeadlineDate } from './utils/calendar.js'
 
 const CLOUD_DECODE_MODEL = 'gemini-3.5-flash-lite'
 const CLOUD_DRAFT_MODEL = 'gemini-3.8-flash'
@@ -21,7 +22,25 @@ const decodeSchema = Schema.object({
 // answers, the deep-explain breakdown) -- not the decode step's factual
 // extraction, and not the drafted letter, which is addressed to a third
 // party and should stay neutral/formal regardless of persona.
-const RESPONDER_PERSONA = `Respond as a calm, plain-spoken friend who's helped people through paperwork like this before — not a lawyer, not a cheerleader. Warm and direct, no jargon, never condescending. If something is genuinely risky, say so plainly instead of being falsely reassuring.`
+const RESPONDER_PERSONA = `Respond as a calm, plain-spoken friend who's helped people through paperwork like this before — not a lawyer, not a cheerleader. Warm and direct, no jargon, never condescending. If something is genuinely risky, say so plainly instead of being falsely reassuring. Match your tone's gravity to how serious the document actually is — stay calm, direct, and serious for high-stakes situations (eviction, deportation, garnishment, a near deadline), rather than staying falsely light or casual.`
+
+// Adaptive layer on top of the base persona: a near deadline or multiple red
+// flags means the situation is genuinely urgent, so the tone should lean
+// more direct/serious -- not an extra personality, just less warmth-first
+// framing when the stakes are high. Empty string for routine documents.
+function urgencyClause(decoded) {
+  const deadlineDate = parseDeadlineDate(decoded?.deadline)
+  if (deadlineDate) {
+    const daysUntil = Math.ceil((deadlineDate.getTime() - Date.now()) / (24 * 60 * 60 * 1000))
+    if (daysUntil <= 3) {
+      return ` The deadline here is only ${daysUntil <= 0 ? 'today or already past' : `${daysUntil} day${daysUntil === 1 ? '' : 's'} away`} — be direct and serious about the urgency, not casual.`
+    }
+  }
+  if ((decoded?.redFlags?.length || 0) >= 2) {
+    return ' This document has multiple real red flags — stay direct and serious about what is at stake, not casual.'
+  }
+  return ''
+}
 
 const DECODE_JSON_INSTRUCTIONS =
   'Respond with ONLY a single valid JSON object, no markdown fences, no extra text, matching this shape: ' +
@@ -293,7 +312,7 @@ export async function explainDeeper(rawText, decoded) {
   )
   const referenceBlock = formatReferenceBlock(ragMatches)
 
-  const prompt = `${RESPONDER_PERSONA}
+  const prompt = `${RESPONDER_PERSONA}${urgencyClause(decoded)}
 
 ${referenceBlock}Original document:
 """
@@ -347,7 +366,7 @@ export async function askQuestion(rawText, decoded, question, history = [], stat
     ? `Conversation so far:\n${recentHistory.map((t) => `Q: ${t.question}\nA: ${t.answer}`).join('\n')}\n\n`
     : ''
 
-  const prompt = `${RESPONDER_PERSONA}
+  const prompt = `${RESPONDER_PERSONA}${urgencyClause(decoded)}
 
 ${referenceBlock}Original document:
 """

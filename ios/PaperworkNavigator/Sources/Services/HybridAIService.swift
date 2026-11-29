@@ -13,7 +13,25 @@ final class HybridAIService: ObservableObject {
     // answers, the deep-explain breakdown) -- not the decode step's factual
     // extraction, and not the drafted letter, which is addressed to a third
     // party and should stay neutral/formal regardless of persona.
-    private static let responderPersona = "Respond as a calm, plain-spoken friend who's helped people through paperwork like this before -- not a lawyer, not a cheerleader. Warm and direct, no jargon, never condescending. If something is genuinely risky, say so plainly instead of being falsely reassuring."
+    private static let responderPersona = "Respond as a calm, plain-spoken friend who's helped people through paperwork like this before -- not a lawyer, not a cheerleader. Warm and direct, no jargon, never condescending. If something is genuinely risky, say so plainly instead of being falsely reassuring. Match your tone's gravity to how serious the document actually is -- stay calm, direct, and serious for high-stakes situations (eviction, deportation, garnishment, a near deadline), rather than staying falsely light or casual."
+
+    // Adaptive layer on top of the base persona: a near deadline or multiple
+    // red flags means the situation is genuinely urgent, so the tone should
+    // lean more direct/serious -- not an extra personality, just less
+    // warmth-first framing when the stakes are high. Empty for routine docs.
+    private static func urgencyClause(for decoded: DecodedResult) -> String {
+        if let deadlineDate = CalendarHelper.parseDate(from: decoded.deadline) {
+            let daysUntil = Calendar.current.dateComponents([.day], from: Date(), to: deadlineDate).day ?? 0
+            if daysUntil <= 3 {
+                let desc = daysUntil <= 0 ? "today or already past" : "\(daysUntil) day\(daysUntil == 1 ? "" : "s") away"
+                return " The deadline here is only \(desc) -- be direct and serious about the urgency, not casual."
+            }
+        }
+        if decoded.redFlags.count >= 2 {
+            return " This document has multiple real red flags -- stay direct and serious about what is at stake, not casual."
+        }
+        return ""
+    }
 
     @Published var uid: String?
     @Published var history: [HistoryEntry] = []
@@ -399,7 +417,7 @@ final class HybridAIService: ObservableObject {
         let refBlock = RagRetriever.shared.formatReferenceBlock(ragMatches)
 
         let prompt = """
-        \(Self.responderPersona)
+        \(Self.responderPersona)\(Self.urgencyClause(for: decoded))
 
         \(refBlock)Original document:
         \"\"\"
@@ -464,7 +482,7 @@ final class HybridAIService: ObservableObject {
             .joined(separator: "\n")
 
         let prompt = """
-        \(Self.responderPersona)
+        \(Self.responderPersona)\(Self.urgencyClause(for: decoded))
 
         \(refBlock)Original document:
         \"\"\"
