@@ -48,6 +48,7 @@ private struct DecodeView: View {
     @State private var decoded: DecodedResult?
     @State private var draftText: String?
     @State private var draftTelemetry: InferenceTelemetry?
+    @State private var draftRedactedCount: Int = 0
     @State private var explainText: String?
     @State private var explainTelemetry: InferenceTelemetry?
     @State private var scrubPii = true
@@ -459,6 +460,12 @@ private struct DecodeView: View {
                         Text("Drafted Letter")
                             .font(.subheadline.weight(.semibold))
                         Spacer()
+                        if draftRedactedCount > 0 {
+                            telemetryPill(
+                                text: "Masked \(draftRedactedCount) PII locally",
+                                isLocal: true
+                            )
+                        }
                         if let draftTelemetry {
                             telemetryPill(
                                 text: "\(draftTelemetry.modelName) · \(draftTelemetry.latencyMs)ms",
@@ -552,6 +559,7 @@ private struct DecodeView: View {
         guard !trimmed.isEmpty else { return }
         isDecoding = true
         draftText = nil
+        draftRedactedCount = 0
         explainText = nil
         translatedSummary = nil
         selectedLanguage = VoiceLanguage.all[0]
@@ -600,6 +608,7 @@ private struct DecodeView: View {
                 let output = try await aiService.draftResponse(rawText: result.rawText, decoded: result, scrubPii: scrubPii)
                 draftText = output.text
                 draftTelemetry = output.telemetry
+                draftRedactedCount = output.redactedCount
                 statusText = output.redactedCount > 0
                     ? "Draft ready. Masked \(output.redactedCount) identifier(s) locally before sending."
                     : "Draft ready via \(output.telemetry.modelName)."

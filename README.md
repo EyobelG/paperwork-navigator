@@ -87,6 +87,12 @@ Powered by **Firebase AI Logic hybrid inference** and an **on-device TF-IDF RAG 
 
 ---
 
+## Development Workflow
+
+Built by solo developer **Eyobel Gebre** using **Antigravity (`agy`)** and **Claude Code**—orchestrated both in parallel across Web/iOS UI, RAG, and Firebase integration, and independently on targeted platform tasks.
+
+---
+
 ## License
 
 Apache License 2.0 — see [LICENSE](LICENSE).
