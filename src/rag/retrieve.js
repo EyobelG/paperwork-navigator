@@ -1,7 +1,6 @@
-// Lightweight, fully on-device sparse retrieval (TF-IDF cosine scoring) over
-// a small curated knowledge base of CMS HCPCS Level II codes and USCIS
-// policy facts. No network call, no embeddings API -- this keeps retrieval
-// private and consistent with the app's on-device-first story.
+// Fast, 100% on-device sparse retrieval using an inverted posting index,
+// Okapi BM25 scoring with exact code-token boosting, and bounded LRU memoization.
+// Zero network calls, zero external dependencies.
 import hcpcs from './hcpcs.json'
 import uscis from './uscis.json'
 import debtCollection from './debt-collection.json'
@@ -16,70 +15,126 @@ const STOPWORDS = new Set([
   'you', 'your', 'i', 'we', 'per', 'into', 'their', 'has', 'have', 'if', 'not',
 ])
 
+const CODE_TOKEN_RE = /^(?:[a-z]+\d+[a-z0-9]*|\d+[a-z]+[a-z0-9]*)$/
+const BM25_K1 = 1.2
+const BM25_B = 0.75
+const CACHE_LIMIT = 64
+
 function tokenize(text) {
   return (text.toLowerCase().match(/[a-z0-9]+/g) || []).filter(
     (t) => t.length > 1 && !STOPWORDS.has(t),
   )
 }
 
-// Build document frequency + per-doc term frequency once at module load.
-const docTokens = CORPUS.map((doc) => tokenize(doc.text))
-const docFreq = new Map()
-for (const tokens of docTokens) {
-  for (const term of new Set(tokens)) {
-    docFreq.set(term, (docFreq.get(term) || 0) + 1)
-  }
-}
+// Build inverted index + BM25 weights once at module load.
 const N = CORPUS.length
+const docLengths = new Float64Array(N)
+const docCodeSets = new Array(N)
+const termPostings = new Map() // term -> Array<{ docIndex: number, tf: number }>
 
-function idf(term) {
-  const df = docFreq.get(term) || 0
-  return Math.log((N + 1) / (df + 1)) + 1
-}
+let totalLen = 0
+for (let i = 0; i < N; i++) {
+  const doc = CORPUS[i]
+  const combined = `${doc.id || ''} ${doc.title || ''} ${doc.text || ''}`
+  const tokens = tokenize(combined)
+  docLengths[i] = tokens.length
+  totalLen += tokens.length
 
-function tfidfVector(tokens) {
   const tf = new Map()
-  for (const t of tokens) tf.set(t, (tf.get(t) || 0) + 1)
-  const vec = new Map()
+  const codes = new Set()
+  for (const t of tokens) {
+    tf.set(t, (tf.get(t) || 0) + 1)
+    if (CODE_TOKEN_RE.test(t)) codes.add(t)
+  }
+  docCodeSets[i] = codes
+
   for (const [term, count] of tf) {
-    vec.set(term, (count / tokens.length) * idf(term))
+    let list = termPostings.get(term)
+    if (!list) {
+      list = []
+      termPostings.set(term, list)
+    }
+    list.push({ docIndex: i, tf: count })
   }
-  return vec
 }
 
-const docVectors = docTokens.map(tfidfVector)
-const docNorms = docVectors.map((vec) => Math.sqrt([...vec.values()].reduce((s, v) => s + v * v, 0)) || 1)
+const avgDocLen = totalLen / (N || 1)
 
-function cosineSim(queryVec, queryNorm, docVec, docNorm) {
-  let dot = 0
-  for (const [term, qv] of queryVec) {
-    const dv = docVec.get(term)
-    if (dv) dot += qv * dv
-  }
-  return dot / (queryNorm * docNorm || 1)
+// Precompute BM25 contribution per posting so query-time scoring is a single multiply-add.
+const weightedPostings = new Map() // term -> Array<{ docIndex: number, weight: number }>
+for (const [term, list] of termPostings) {
+  const df = list.length
+  const idf = Math.log(1 + (N - df + 0.5) / (df + 0.5))
+  const isCode = CODE_TOKEN_RE.test(term)
+  const codeBoost = isCode ? 2.2 : 1.0
+
+  weightedPostings.set(
+    term,
+    list.map(({ docIndex, tf }) => {
+      const dl = docLengths[docIndex] || 1
+      const normTf = (tf * (BM25_K1 + 1)) / (tf + BM25_K1 * (1 - BM25_B + (BM25_B * dl) / avgDocLen))
+      return { docIndex, weight: idf * normTf * codeBoost }
+    }),
+  )
 }
+
+// Reusable typed score buffer + bounded LRU query cache.
+const scoreBuffer = new Float64Array(N)
+const queryCache = new Map()
 
 /**
  * Retrieve the topK most relevant reference facts from the curated
- * HCPCS/USCIS knowledge base for the given document text. Pure keyword
- * (TF-IDF) scoring, runs entirely on-device, no network call.
+ * knowledge base using inverted-index BM25 + exact code boosting + LRU cache.
  */
 export function retrieveContext(queryText, topK = 3) {
+  if (!queryText || topK <= 0) return []
   const queryTokens = tokenize(queryText)
   if (queryTokens.length === 0) return []
-  const queryVec = tfidfVector(queryTokens)
-  const queryNorm = Math.sqrt([...queryVec.values()].reduce((s, v) => s + v * v, 0)) || 1
 
-  const scored = CORPUS.map((doc, i) => ({
-    doc,
-    score: cosineSim(queryVec, queryNorm, docVectors[i], docNorms[i]),
-  }))
+  // Deduplicate query terms while preserving order for cache key stability.
+  const uniqueTerms = [...new Set(queryTokens)]
+  const cacheKey = `${topK}:${uniqueTerms.join(' ')}`
+  const cached = queryCache.get(cacheKey)
+  if (cached) {
+    queryCache.delete(cacheKey)
+    queryCache.set(cacheKey, cached)
+    return cached
+  }
 
-  return scored
-    .filter((s) => s.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, topK)
-    .map((s) => s.doc)
+  const touched = []
+  for (const term of uniqueTerms) {
+    const postings = weightedPostings.get(term)
+    if (!postings) continue
+    for (let j = 0; j < postings.length; j++) {
+      const { docIndex, weight } = postings[j]
+      if (scoreBuffer[docIndex] === 0) touched.push(docIndex)
+      scoreBuffer[docIndex] += weight
+    }
+  }
+
+  // Pick topK via partial selection without sorting the whole corpus, then zero out buffer.
+  const top = []
+  for (let i = 0; i < touched.length; i++) {
+    const docIndex = touched[i]
+    const score = scoreBuffer[docIndex]
+    scoreBuffer[docIndex] = 0
+
+    if (top.length < topK) {
+      top.push({ docIndex, score })
+      top.sort((a, b) => b.score - a.score)
+    } else if (score > top[top.length - 1].score) {
+      top[top.length - 1] = { docIndex, score }
+      top.sort((a, b) => b.score - a.score)
+    }
+  }
+
+  const results = top.map((item) => CORPUS[item.docIndex])
+  if (queryCache.size >= CACHE_LIMIT) {
+    const oldestKey = queryCache.keys().next().value
+    queryCache.delete(oldestKey)
+  }
+  queryCache.set(cacheKey, results)
+  return results
 }
 
 /** Format retrieved chunks as a labeled block to prepend to a prompt. */
