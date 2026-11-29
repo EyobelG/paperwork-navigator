@@ -2,7 +2,7 @@ import aboutIllustration from '../assets/about-illustration.jpg'
 import { decodeDocument, decodeDocumentImage, draftResponse, translateText, warmUpOnDeviceModel } from '../ai.js'
 import { saveEntry, watchHistory } from '../history.js'
 import { isCloudDraftEnabled } from '../remoteConfig.js'
-import { SAMPLE_BILL, SAMPLE_NOTICE, SAMPLE_DEBT_COLLECTION, SAMPLE_EVICTION } from '../samples.js'
+import { SAMPLE_BILL, SAMPLE_NOTICE, SAMPLE_DEBT_COLLECTION, SAMPLE_EVICTION, SAMPLE_IRS_NOTICE } from '../samples.js'
 import { SPEAKER_ICON, VOICE_LANGUAGES, wireListenButton } from '../voice.js'
 import { state } from '../state.js'
 
@@ -39,6 +39,7 @@ export function renderHome(container) {
               <button class="chip" data-sample="notice">Immigration notice</button>
               <button class="chip" data-sample="debt">Debt collection</button>
               <button class="chip" data-sample="eviction">Eviction notice</button>
+              <button class="chip" data-sample="irs">IRS notice</button>
             </section>
 
             <textarea id="docInput" placeholder="Paste the text of your medical bill, EOB, or immigration notice here..."></textarea>
@@ -135,6 +136,7 @@ function wireHome() {
     notice: SAMPLE_NOTICE,
     debt: SAMPLE_DEBT_COLLECTION,
     eviction: SAMPLE_EVICTION,
+    irs: SAMPLE_IRS_NOTICE,
   }
   document.querySelectorAll('.chip').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -300,6 +302,7 @@ export function describeDocType(docType) {
     immigration_notice: 'Immigration notice',
     debt_collection: 'Debt collection letter',
     eviction_notice: 'Eviction notice',
+    irs_notice: 'IRS notice',
   }
   return labels[docType] || 'Unrecognized document'
 }

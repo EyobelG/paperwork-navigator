@@ -40,3 +40,39 @@ rent in the amount of $2,150.00 for the months of September and October 2026.
 You must pay the amount owed in full or vacate the premises within the notice
 period required by law. If you fail to do so, legal proceedings to recover
 possession of the premises will be initiated, dated 11/18/2026.`
+
+export const SAMPLE_IRS_NOTICE = `Department of the Treasury
+Internal Revenue Service
+Austin, TX 73301-0025
+
+Notice: CP2000                                   Notice date: 11/14/2026
+Taxpayer ID: XXX-XX-4471                         Tax year: 2025
+
+Jordan R. Alvarez
+482 Birchwood Lane
+Springdale, OH 45246
+
+PROPOSED CHANGES TO YOUR 2025 FORM 1040
+
+We received information from third parties (payers) that doesn't match the
+income reported on your 2025 tax return. This notice isn't a bill, but a
+response may be required.
+
+Income reported by payers but not found on your return:
+  1099-NEC from Bright Path Consulting LLC .......... $8,400.00
+  1099-INT from Horizon Credit Union ................. $212.00
+
+Proposed additional tax ............................. $1,960.00
+Proposed penalty ....................................... $392.00
+Interest (calculated to 12/15/2026) .................... $104.33
+Proposed amount due .................................. $2,456.33
+
+WHAT YOU NEED TO DO
+Respond by: 12/14/2026
+Complete the enclosed response form indicating whether you agree or
+disagree, and return it with any supporting documentation. If you do not
+respond by the date above, we may send you another notice and a bill for
+the proposed amount.
+
+This notice is not an audit. If you have questions, call the number above
+or visit IRS.gov/cp2000.`

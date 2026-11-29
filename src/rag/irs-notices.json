@@ -1,0 +1,236 @@
+[
+  {
+    "id": "irs-cp14-001",
+    "text": "The IRS sends a CP14 notice because you have an unpaid balance due on your taxes; the notice itself shows the amount owed and how to pay it.",
+    "source": "IRS, \"Understanding your CP14 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp14-notice"
+  },
+  {
+    "id": "irs-cp14-002",
+    "text": "If you pay the full amount by the due date printed on a CP14 notice you avoid further charges, but interest accrues on the unpaid amount after that date.",
+    "source": "IRS, \"Understanding your CP14 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp14-notice"
+  },
+  {
+    "id": "irs-cp14-003",
+    "text": "If you do not pay a CP14 balance in full, you will receive a late payment penalty in addition to accruing interest.",
+    "source": "IRS, \"Understanding your CP14 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp14-notice"
+  },
+  {
+    "id": "irs-cp14-004",
+    "text": "If you cannot pay a CP14 balance in full, you can apply for a payment (installment) plan online, or call the number on the notice to discuss options.",
+    "source": "IRS, \"Understanding your CP14 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp14-notice"
+  },
+  {
+    "id": "irs-cp14-005",
+    "text": "If you disagree with a CP14 notice, call the number in the IRS Help section of the notice and have supporting documents ready, such as canceled checks or an amended return.",
+    "source": "IRS, \"Understanding your CP14 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp14-notice"
+  },
+  {
+    "id": "irs-cp14-006",
+    "text": "Taxpayers whose address of record is in a federally declared disaster area may instead receive a CP14C notice, which automatically gives extra time to pay; you do not need to contact the IRS to get this extra time.",
+    "source": "IRS, \"Understanding your CP14 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp14-notice"
+  },
+  {
+    "id": "irs-cp14-007",
+    "text": "You can view and download a CP14 notice, switch to paperless notices, and get email alerts about new notices through your IRS Online Account.",
+    "source": "IRS, \"Understanding your CP14 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp14-notice"
+  },
+  {
+    "id": "irs-cp2000-001",
+    "text": "A CP2000 notice is sent when income or payment information the IRS received from third parties, such as employers or banks, doesn't match what you reported on your tax return.",
+    "source": "IRS, \"Understanding your CP2000 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp2000-notice"
+  },
+  {
+    "id": "irs-cp2000-002",
+    "text": "The changes proposed in a CP2000 notice may increase or decrease your tax, or may result in no change at all.",
+    "source": "IRS, \"Understanding your CP2000 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp2000-notice"
+  },
+  {
+    "id": "irs-cp2000-003",
+    "text": "A CP2000 notice isn't a bill, but a response may be required; it describes proposed changes and the third-party information the IRS used to arrive at them.",
+    "source": "IRS, \"Understanding your CP2000 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp2000-notice"
+  },
+  {
+    "id": "irs-cp2000-004",
+    "text": "To respond to a CP2000 notice, review the entire notice and, if it includes a response form, complete, sign, and return it stating whether you agree or disagree, along with any supporting documents, by the date listed on the notice.",
+    "source": "IRS, \"Understanding your CP2000 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp2000-notice"
+  },
+  {
+    "id": "irs-cp2000-005",
+    "text": "If you don't reply to a CP2000 notice, or the discrepancy isn't resolved, the IRS may send another notice and a bill.",
+    "source": "IRS, \"Understanding your CP2000 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp2000-notice"
+  },
+  {
+    "id": "irs-cp2000-006",
+    "text": "If you agree with a CP2000 notice and have no other income, credits, or expenses to report, you generally don't need to file an amended return.",
+    "source": "IRS, \"Understanding your CP2000 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp2000-notice"
+  },
+  {
+    "id": "irs-cp2000-007",
+    "text": "If the CP2000 notice is correct and you have additional income, credits, or expenses to report, file Form 1040-X and write \"CP2000\" at the top of the form.",
+    "source": "IRS, \"Understanding your CP2000 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp2000-notice"
+  },
+  {
+    "id": "irs-cp2000-008",
+    "text": "If you owe additional tax after a CP2000 notice, interest accrues until the balance is paid and penalties may apply; payment plans and offers in compromise are available if you can't pay in full.",
+    "source": "IRS, \"Understanding your CP2000 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp2000-notice"
+  },
+  {
+    "id": "irs-cp2000-009",
+    "text": "If you need more time to respond to a CP2000 notice, you can send an extension request along with your reply.",
+    "source": "IRS, \"Understanding your CP2000 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp2000-notice"
+  },
+  {
+    "id": "irs-cp2000-010",
+    "text": "The IRS describes the automated underreporter process that generates CP2000 notices as \"Tax Return Reviews By Mail,\" a mail-based comparison of third-party income data against a filed return, separate from the Examination (audit) function.",
+    "source": "IRS Publication 5181, \"Tax Return Reviews By Mail\"",
+    "url": "https://www.irs.gov/pub/irs-pdf/p5181.pdf"
+  },
+  {
+    "id": "irs-cp504-001",
+    "text": "A CP504 notice is the IRS's \"Notice of Intent to Levy\" under Internal Revenue Code section 6331(d), and serves as a final reminder before collection action on an unpaid balance.",
+    "source": "IRS, \"Understanding your CP504 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp504-notice"
+  },
+  {
+    "id": "irs-cp504-002",
+    "text": "A CP504 notice means you have an unpaid balance on at least one tax account, and the IRS plans to levy (seize) your state tax refund, and potentially your wages and bank accounts, to satisfy the debt.",
+    "source": "IRS, \"Understanding your CP504 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp504-notice"
+  },
+  {
+    "id": "irs-cp504-003",
+    "text": "In connection with a CP504 notice, the IRS may also file a Notice of Federal Tax Lien, which is a public record and can affect your ability to borrow money or get credit.",
+    "source": "IRS, \"Understanding your CP504 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp504-notice"
+  },
+  {
+    "id": "irs-cp504-004",
+    "text": "Unpaid federal tax debt referenced in a CP504 notice can also lead to denial or revocation of a U.S. passport.",
+    "source": "IRS, \"Understanding your CP504 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp504-notice"
+  },
+  {
+    "id": "irs-cp504-005",
+    "text": "The CP504 notice states: \"If you don't pay the amount due immediately, the IRS can levy your income and bank accounts,\" and that to avoid this you must pay the amount owed immediately.",
+    "source": "IRS, \"Understanding your CP504 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp504-notice"
+  },
+  {
+    "id": "irs-cp504-006",
+    "text": "If you can't pay a CP504 balance in full, pay what you can and call the toll-free number on the notice right away to ask about a payment plan; an online payment agreement is also available.",
+    "source": "IRS, \"Understanding your CP504 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp504-notice"
+  },
+  {
+    "id": "irs-cp504-007",
+    "text": "Before collection starts on a CP504 balance, you can request an appeal under the Collection Appeals Program by following the instructions in the notice.",
+    "source": "IRS, \"Understanding your CP504 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp504-notice"
+  },
+  {
+    "id": "irs-cp504-008",
+    "text": "If a balance remains after the IRS levies a state tax refund under a CP504 notice, you may receive a further notice offering a hearing with the IRS Independent Office of Appeals before other property is seized.",
+    "source": "IRS, \"Understanding your CP504 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp504-notice"
+  },
+  {
+    "id": "irs-cp504-009",
+    "text": "If a CP504 balance remains unresolved, the IRS will begin searching for other assets to levy, including wages, bank accounts, business assets, and personal assets such as a car or home.",
+    "source": "IRS, \"Understanding your CP504 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp504-notice"
+  },
+  {
+    "id": "irs-cp91-001",
+    "text": "A CP91 notice tells a taxpayer that the IRS intends to levy up to 15% of their Social Security benefits for unpaid taxes.",
+    "source": "IRS, \"Understanding your CP91 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp91-notice"
+  },
+  {
+    "id": "irs-cp91-002",
+    "text": "In response to a CP91 notice, a taxpayer can request a payment plan if they can't pay the full amount they owe.",
+    "source": "IRS, \"Understanding your CP91 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp91-notice"
+  },
+  {
+    "id": "irs-cp91-003",
+    "text": "The Social Security Administration can't stop a CP91 levy or help resolve the underlying tax issue; the IRS states taxpayers should contact the IRS using the number listed on the notice to resolve the matter.",
+    "source": "IRS, \"Understanding your CP91 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp91-notice"
+  },
+  {
+    "id": "irs-cp91-004",
+    "text": "Options available to a taxpayer who receives a CP91 notice include a temporary delay of collection due to financial hardship, an offer in compromise, or filing Form 2848 to let a representative, such as an accountant, contact the IRS on their behalf.",
+    "source": "IRS, \"Understanding your CP91 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp91-notice"
+  },
+  {
+    "id": "irs-cp91-005",
+    "text": "A taxpayer who receives a CP91 notice may qualify for free help from the Taxpayer Advocate Service or a Low Income Taxpayer Clinic.",
+    "source": "IRS, \"Understanding your CP91 notice\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-cp91-notice"
+  },
+  {
+    "id": "irs-notice-general-001",
+    "text": "The IRS sends a notice or letter if a taxpayer has a balance due, their refund changed, the IRS has a question about their return, the IRS needs to verify identity, the IRS changed or corrected a return, or processing is delayed; each notice can be looked up by its CP or LTR number in the upper-right corner.",
+    "source": "IRS, \"Understanding your IRS notice or letter\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-irs-notice-or-letter"
+  },
+  {
+    "id": "irs-notice-general-002",
+    "text": "The IRS advises taxpayers to review a notice carefully and keep it for their records, and to act by the due date if the IRS asks them to respond; if the taxpayer agrees with the notice, they generally don't need to reply unless asked to.",
+    "source": "IRS, \"Understanding your IRS notice or letter\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-irs-notice-or-letter"
+  },
+  {
+    "id": "irs-notice-general-003",
+    "text": "If a taxpayer disagrees with an IRS notice, the IRS advises following the notice's instructions and including supporting documents, and notes that replying by the due date is necessary to guarantee appeal rights.",
+    "source": "IRS, \"Understanding your IRS notice or letter\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-irs-notice-or-letter"
+  },
+  {
+    "id": "irs-notice-general-004",
+    "text": "If a taxpayer owes money after receiving an IRS notice, the IRS recommends paying by the due date even if not in full, because doing so can reduce the interest and penalty charges that accrue.",
+    "source": "IRS, \"Understanding your IRS notice or letter\"",
+    "url": "https://www.irs.gov/individuals/understanding-your-irs-notice-or-letter"
+  },
+  {
+    "id": "irs-audit-001",
+    "text": "The IRS defines an audit as a review or examination of an organization's or individual's books, accounts, and financial records, to ensure information reported on a tax return is reported correctly according to the tax laws.",
+    "source": "IRS, \"IRS audits\"",
+    "url": "https://www.irs.gov/businesses/small-businesses-self-employed/irs-audits"
+  },
+  {
+    "id": "irs-audit-002",
+    "text": "The IRS states it will notify a taxpayer of an audit by mail, and that it \"won't initiate an audit by telephone\" -- a routine balance-due or underreporter notice like a CP14 or CP2000 is a separate, more limited process than a full audit and does not by itself mean the taxpayer is being audited.",
+    "source": "IRS, \"IRS audits\"",
+    "url": "https://www.irs.gov/businesses/small-businesses-self-employed/irs-audits"
+  },
+  {
+    "id": "irs-audit-003",
+    "text": "The IRS conducts audits either by mail or through an in-person interview to review a taxpayer's records; even for an in-person audit, the taxpayer is contacted initially by mail, and being selected for audit \"does not always suggest there's a problem.\"",
+    "source": "IRS, \"IRS audits\"",
+    "url": "https://www.irs.gov/businesses/small-businesses-self-employed/irs-audits"
+  },
+  {
+    "id": "irs-audit-004",
+    "text": "In a full audit, the IRS provides the taxpayer with a written request listing the specific documents it wants to see, and if the taxpayer misses the response date, the IRS completes the audit and sends an audit report with its proposed changes to the tax return.",
+    "source": "IRS, \"IRS audits\"",
+    "url": "https://www.irs.gov/businesses/small-businesses-self-employed/irs-audits"
+  }
+]
