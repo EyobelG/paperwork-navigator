@@ -39,4 +39,19 @@ final class PaperworkNavigatorTests: XCTestCase {
         let redacted = PdfExtractor.redactSensitiveRegions(in: img, sensitiveBoxes: [CGRect(x: 0.1, y: 0.4, width: 0.5, height: 0.15)])
         XCTAssertEqual(redacted.size, img.size)
     }
+
+    func testShareSummaryURLOmitsRawText() {
+        let res = DecodedResult(
+            docType: .medicalBill,
+            summary: "Hospital bill summary.",
+            redFlags: ["Duplicate facility fee"],
+            deadline: "December 15, 2026",
+            rawText: "SECRET_SSN_123_45_6789",
+            ragMatches: [],
+            telemetry: InferenceTelemetry(isLocal: true, modelName: "Apple", modeLabel: "PREFER_ON_DEVICE", latencyMs: 100)
+        )
+        let url = LetterExporter.shareSummaryURL(for: res)
+        XCTAssertNotNil(url)
+        XCTAssertFalse(url?.absoluteString.contains("SECRET_SSN") ?? true)
+    }
 }

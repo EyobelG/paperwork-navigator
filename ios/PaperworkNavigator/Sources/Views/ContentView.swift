@@ -45,12 +45,16 @@ private struct DecodeView: View {
     @State private var isDecoding = false
     @State private var isDrafting = false
     @State private var isExplaining = false
+    @State private var isAsking = false
     @State private var decoded: DecodedResult?
     @State private var draftText: String?
     @State private var draftTelemetry: InferenceTelemetry?
     @State private var draftRedactedCount: Int = 0
     @State private var explainText: String?
     @State private var explainTelemetry: InferenceTelemetry?
+    @State private var askInput = ""
+    @State private var askAnswer: String?
+    @State private var askTelemetry: InferenceTelemetry?
     @State private var scrubPii = true
     @State private var statusText = ""
     @State private var selectedMode: DecodeMode = .auto
@@ -421,6 +425,13 @@ private struct DecodeView: View {
                 if isTranslating {
                     ProgressView().controlSize(.small)
                 }
+
+                if let shareURL = LetterExporter.shareSummaryURL(for: result) {
+                    ShareLink(item: shareURL) {
+                        Label("Share Link", systemImage: "link")
+                    }
+                    .buttonStyle(.bordered)
+                }
             }
 
             Divider()
@@ -552,6 +563,47 @@ private struct DecodeView: View {
                     }
                 }
             }
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Ask a question")
+                    .font(.subheadline.weight(.semibold))
+                HStack(spacing: 8) {
+                    TextField("Ask about a fee, deadline, or next step…", text: $askInput)
+                        .textFieldStyle(.roundedBorder)
+                    Button {
+                        runAsk(result)
+                    } label: {
+                        if isAsking {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Text("Ask")
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(DesignTokens.accent)
+                    .disabled(isAsking || askInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+
+                if let askAnswer {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if let askTelemetry {
+                            telemetryPill(
+                                text: "\(askTelemetry.modelName) · \(askTelemetry.latencyMs)ms",
+                                isLocal: false
+                            )
+                        }
+                        Text(askAnswer)
+                            .font(.callout)
+                            .textSelection(.enabled)
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color(.tertiarySystemBackground))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                }
+            }
         }
         .padding(16)
         .background(DesignTokens.panel)
@@ -594,6 +646,8 @@ private struct DecodeView: View {
         draftText = nil
         draftRedactedCount = 0
         explainText = nil
+        askAnswer = nil
+        askInput = ""
         translatedSummary = nil
         selectedLanguage = VoiceLanguage.all[0]
         statusText = "Running on-device BM25 RAG + hybrid decode…"
@@ -647,6 +701,27 @@ private struct DecodeView: View {
                     : "Draft ready via \(output.telemetry.modelName)."
             } catch {
                 statusText = "Draft failed: \(error.localizedDescription)"
+            }
+        }
+    }
+
+    private func runAsk(_ result: DecodedResult) {
+        let q = askInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return }
+        isAsking = true
+        statusText = scrubPii ? "Scrubbing PII locally before answering…" : "Answering from document…"
+
+        Task {
+            defer { isAsking = false }
+            do {
+                let output = try await aiService.askQuestion(rawText: result.rawText, decoded: result, question: q, scrubPii: scrubPii)
+                askAnswer = output.text
+                askTelemetry = output.telemetry
+                statusText = output.redactedCount > 0
+                    ? "Answered. Masked \(output.redactedCount) identifier(s) locally before sending."
+                    : "Answered via \(output.telemetry.modelName)."
+            } catch {
+                statusText = "Ask failed: \(error.localizedDescription)"
             }
         }
     }

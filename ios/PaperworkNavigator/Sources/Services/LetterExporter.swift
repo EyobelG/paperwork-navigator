@@ -41,4 +41,27 @@ enum LetterExporter {
         ]
         return components.url
     }
+
+    /// Generates a shareable web summary URL matching `src/utils/shareLink.js`
+    /// (`#/shared?d=...`), deliberately excluding `rawText`.
+    static func shareSummaryURL(for decoded: DecodedResult) -> URL? {
+        struct SharePayload: Encodable {
+            let docType: String
+            let summary: String
+            let redFlags: [String]
+            let deadline: String
+        }
+        let payload = SharePayload(
+            docType: decoded.docType.rawValue,
+            summary: decoded.summary,
+            redFlags: decoded.redFlags,
+            deadline: decoded.deadline
+        )
+        guard let data = try? JSONEncoder().encode(payload) else { return nil }
+        let b64url = data.base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        return URL(string: "https://paperwork-navigator-hack.web.app/#/shared?d=\(b64url)")
+    }
 }

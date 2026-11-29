@@ -379,6 +379,59 @@ final class HybridAIService: ObservableObject {
         return (explainOutput, telemetry, scrub.count)
     }
 
+    // MARK: - Step 2d: Ask a Question (ONLY_IN_CLOUD via FirebaseAILogic)
+
+    func askQuestion(rawText: String, decoded: DecodedResult, question: String, scrubPii: Bool) async throws -> (text: String, telemetry: InferenceTelemetry, redactedCount: Int) {
+        guard isFirebaseConfigured else {
+            throw NSError(
+                domain: "HybridAIService",
+                code: 9,
+                userInfo: [NSLocalizedDescriptionKey: "Add GoogleService-Info.plist to enable Ask a Question."]
+            )
+        }
+
+        let scrub = scrubPii ? PiiScrubber.scrub(rawText) : PiiScrubResult(scrubbedText: rawText, count: 0)
+        let ragMatches = RagRetriever.shared.retrieve(
+            query: "\(question) \(decoded.summary)",
+            topK: 3,
+            docTypeFilter: decoded.docType != .unknown ? decoded.docType : nil
+        )
+        let refBlock = RagRetriever.shared.formatReferenceBlock(ragMatches)
+
+        let prompt = """
+        \(refBlock)Original document:
+        \"\"\"
+        \(scrub.scrubbedText)
+        \"\"\"
+
+        Decoded summary: \(decoded.summary)
+        Red flags: \(decoded.redFlags.isEmpty ? "none" : decoded.redFlags.joined(separator: "; "))
+        Deadline: \(decoded.deadline.isEmpty ? "none found" : decoded.deadline)
+
+        The recipient has a specific question about this document: "\(question)"
+
+        Answer it directly, in plain words, using only what is in the document and the reference facts above. If the document doesn't contain enough information to answer, say so plainly rather than guessing. Keep it under 150 words.
+        """
+
+        let start = CFAbsoluteTimeGetCurrent()
+        let ai = FirebaseAI.firebaseAI(backend: .googleAI())
+        let askModel = ai.generativeModel(
+            modelName: cloudDraftModelName,
+            generationConfig: GenerationConfig(maxOutputTokens: 500)
+        )
+        let response = try await askModel.generateContent(prompt)
+        let answerOutput = response.text ?? ""
+        let latencyMs = Int((CFAbsoluteTimeGetCurrent() - start) * 1000)
+
+        let telemetry = InferenceTelemetry(
+            isLocal: false,
+            modelName: cloudDraftModelName,
+            modeLabel: "ONLY_IN_CLOUD",
+            latencyMs: latencyMs
+        )
+        return (answerOutput, telemetry, scrub.count)
+    }
+
     // MARK: - Step 2c: Hybrid Summary Translation (On-Device First -> Cloud Fallback)
 
     func translateText(_ text: String, to language: VoiceLanguage) async throws -> (text: String, isLocal: Bool) {

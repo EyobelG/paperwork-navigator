@@ -159,15 +159,14 @@ isn't enabled, instead of falling back to cloud.
 **Done:**
 - Registered iOS app in Firebase (`GoogleService-Info.plist` bundled) + enabled real code signing for Keychain/Anonymous Auth.
 - Fixed XcodeGen `resources:` drop so `Assets.xcassets` and all 5 RAG JSON corpora (`src/rag/*.json`) are bundled in `PaperworkNavigator.app`.
-- Switched iOS on-device decoding to Apple `FoundationModels` `@Generable` streaming, added `VisionKit` live camera + orientation/row-grouped `Vision` OCR + multimodal confidence routing, `AppIntents` + Open-In, 10-language summary + voice translation, PDF/Mail export, and Google/Outlook Calendar links alongside Apple Calendar / `.ics`.
+- Switched iOS on-device decoding to Apple `FoundationModels` `@Generable` streaming, added `VisionKit` live camera + orientation/row-grouped `Vision` OCR + multimodal confidence routing, `AppIntents` + Open-In, 10-language summary + voice translation, ask-a-question, shareable summary links (`#/shared?d=...`), PDF/Mail export, and Google/Outlook Calendar links alongside Apple Calendar / `.ics`.
 - Added zero-collection PII scrubbing before Cloud Firestore and cloud fallback, plus automatic bounding-box image redaction on iOS before multimodal fallback.
-- Updated Privacy & Terms (`/legal` + iOS `PrivacyTermsView`), About & Contact, `README.md` hero banner, and automated test suites (`node --test` 2/2, `XCTest` 5/5).
+- Updated Privacy & Terms (`/legal` + iOS `PrivacyTermsView`), About & Contact, `README.md` hero banner, and automated test suites (`node --test` 2/2, `XCTest` 6/6).
 - Flipped GitHub repo **PUBLIC** (`Apache-2.0`) and deployed live Web app to `https://paperwork-navigator-hack.web.app`.
 
 **Remaining (for submission):**
 1. **Record the ≤3-minute demo video** and upload to YouTube as **Public** (per `#BuildHybridAI 2026` organizer instructions).
 2. **Complete & submit the Devpost form** before Monday, Nov 30 at 2:00 PM PT (`https://github.com/EyobelG/paperwork-navigator`, `https://paperwork-navigator-hack.web.app`, and public YouTube link).
-3. *(Optional post-submission)* Port ask-a-question and shareable summary links to iOS.
 
 ---
 
