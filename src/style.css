@@ -1,3 +1,5 @@
+@import 'tailwindcss';
+
 :root {
   color-scheme: dark;
   --font-sans: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
