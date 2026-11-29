@@ -1,5 +1,7 @@
 # Paperwork Navigator
 
+![Paperwork Navigator — From confusing official paperwork to clear, on-device-first guidance](docs/hero-banner.jpg)
+
 Paperwork Navigator is a multi-platform (**Web + iOS**) application built for the **#BuildHybridAI 2026** Firebase hackathon on Devpost. It decodes confusing, high-stakes official documents—**medical bills / EOBs**, **immigration notices (USCIS Form I-797)**, **debt collection letters**, **eviction notices**, and **IRS notices (CP14/CP2000/CP504/CP91)**—and helps users draft formal responses.
 
 Powered by **Firebase AI Logic hybrid inference** and an **on-device TF-IDF RAG layer**, the app splits document analysis into an on-device-first triage pass and an opt-in cloud drafting pass.
