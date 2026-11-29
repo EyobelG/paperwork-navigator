@@ -9,7 +9,8 @@ export function navigate(path) {
 }
 
 function currentPath() {
-  return window.location.hash.slice(1) || '/'
+  const hash = window.location.hash.slice(1) || '/'
+  return hash.split('?')[0]
 }
 
 export function startRouter(container) {

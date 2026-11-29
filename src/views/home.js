@@ -9,6 +9,7 @@ import { downloadDeadlineIcs, parseDeadlineDate } from '../utils/calendar.js'
 import { watchOfflineStatus } from '../utils/offline.js'
 import { extractTextFromPdf } from '../utils/pdf.js'
 import { scrubPii } from '../utils/pii.js'
+import { encodeShareLink } from '../utils/shareLink.js'
 
 let historyUnsubscribe = null
 let offlineUnsubscribe = null
@@ -99,6 +100,7 @@ export function renderHome(container) {
                   ${VOICE_LANGUAGES.map((l) => `<option value="${l.lang}" data-name="${l.name}">${l.name}</option>`).join('')}
                 </select>
                 <button id="listenSummaryBtn" class="secondary" type="button">${SPEAKER_ICON} Listen to summary</button>
+                <button id="shareSummaryBtn" class="secondary" type="button">Share summary link</button>
               </div>
 
               <label class="pii-toggle">
@@ -438,6 +440,18 @@ function wireHome() {
     el('offlineBanner').classList.toggle('hidden', !isOffline)
     el('draftBtn').disabled = isOffline
     el('explainBtn').disabled = isOffline
+  })
+
+  el('shareSummaryBtn').addEventListener('click', async () => {
+    if (!currentDecoded) return
+    const link = encodeShareLink(currentDecoded)
+    try {
+      await navigator.clipboard.writeText(link)
+      setStatus('Shareable summary link copied. It contains only the decoded summary, not the original document text.')
+    } catch (err) {
+      console.error(err)
+      setStatus('Could not copy the link to your clipboard.')
+    }
   })
 
   wireListenButton('listenSummaryBtn', () => currentDecoded?.summary, { translateText, setStatus })
