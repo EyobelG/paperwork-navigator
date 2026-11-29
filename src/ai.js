@@ -7,7 +7,7 @@ const CLOUD_DECODE_MODEL = 'gemini-3.5-flash-lite'
 const CLOUD_DRAFT_MODEL = 'gemini-3.8-flash'
 
 const DOC_TYPES =
-  '"medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "snap_notice" | "wage_garnishment" | "parole_probation" | "child_support" | "unknown"'
+  '"medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "snap_notice" | "wage_garnishment" | "parole_probation" | "child_support" | "financial_aid_award" | "job_offer_letter" | "unknown"'
 
 const decodeSchema = Schema.object({
   properties: {
@@ -255,6 +255,10 @@ const DRAFT_INSTRUCTIONS = {
     'Draft a formal, respectful written response acknowledging the notice, addressing any alleged violation found in the red flags factually, and requesting a hearing or clarification of the specific condition in question, referencing any deadline found.',
   child_support:
     'Draft a formal written response addressing the notice — if it concerns an income withholding order, note any factual dispute found in the red flags (e.g. wrong amount or wrong person); if it concerns an existing order, ask about the process to request a review and adjustment given a change in circumstances.',
+  financial_aid_award:
+    'Draft a formal written request to the financial aid office — either asking for clarification on which amounts are grants, work-study, or loans if that is unclear from the red flags, or submitting an appeal if a Satisfactory Academic Progress issue or aid reduction is at issue, referencing any deadline found.',
+  job_offer_letter:
+    'Draft a formal, professional written response to the employer — not a dispute, since an offer letter is not adversarial — either accepting the offer, asking a clarifying question about a term found in the red flags (e.g. an unclear classification, start date, or deadline), or requesting a short extension to decide. Keep the tone collaborative.',
 }
 
 export async function draftResponse(rawText, decoded) {

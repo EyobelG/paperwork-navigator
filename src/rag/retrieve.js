@@ -11,6 +11,8 @@ import snapNotice from './snap-notice.json' with { type: 'json' }
 import wageGarnishment from './wage-garnishment.json' with { type: 'json' }
 import paroleProbation from './parole-probation.json' with { type: 'json' }
 import childSupport from './child-support.json' with { type: 'json' }
+import financialAidAward from './financial-aid-award.json' with { type: 'json' }
+import jobOfferLetter from './job-offer-letter.json' with { type: 'json' }
 
 // Tag each entry with the docType it belongs to, so retrieval can be scoped
 // to the right corpus once a docType is known — otherwise BM25's exact-code
@@ -34,6 +36,8 @@ const CORPUS = [
   ...tag(wageGarnishment, 'wage_garnishment'),
   ...tag(paroleProbation, 'parole_probation'),
   ...tag(childSupport, 'child_support'),
+  ...tag(financialAidAward, 'financial_aid_award'),
+  ...tag(jobOfferLetter, 'job_offer_letter'),
 ]
 
 const STOPWORDS = new Set([

@@ -75,7 +75,7 @@ final class HybridAIService: ObservableObject {
     struct OnDeviceDecodedOutput {
         @Guide(
             description: "Document category",
-            .anyOf(["medical_bill", "immigration_notice", "debt_collection", "eviction_notice", "irs_notice", "snap_notice", "wage_garnishment", "parole_probation", "child_support", "unknown"])
+            .anyOf(["medical_bill", "immigration_notice", "debt_collection", "eviction_notice", "irs_notice", "snap_notice", "wage_garnishment", "parole_probation", "child_support", "financial_aid_award", "job_offer_letter", "unknown"])
         )
         var docType: String
 
@@ -100,7 +100,7 @@ final class HybridAIService: ObservableObject {
         let baseInstructions = """
         \(refBlock)You are decoding a confusing official document for someone who isn't an expert in medical billing, immigration paperwork, debt collection, eviction notices, or IRS notices.
 
-        Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, snap_notice, wage_garnishment, parole_probation, child_support, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
+        Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, snap_notice, wage_garnishment, parole_probation, child_support, financial_aid_award, job_offer_letter, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
 
         For red flags, list at most the 3 most concerning issues you actually find IN THIS SPECIFIC DOCUMENT -- each one must describe the specific detail you found, never a bare category name. If you find fewer than 3 real issues, return fewer.
 
@@ -167,7 +167,7 @@ final class HybridAIService: ObservableObject {
             let cloudPrompt = """
             \(refBlock)You are decoding a confusing official document for someone who isn't an expert in medical billing, immigration paperwork, debt collection, eviction notices, or IRS notices.
 
-            Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, snap_notice, wage_garnishment, parole_probation, child_support, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
+            Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, snap_notice, wage_garnishment, parole_probation, child_support, financial_aid_award, job_offer_letter, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
 
             For red flags, list at most the 3 most concerning issues you actually find IN THIS SPECIFIC DOCUMENT -- each one must describe the specific detail you found, never a bare category name. If you find fewer than 3 real issues, return fewer.
 
@@ -177,7 +177,7 @@ final class HybridAIService: ObservableObject {
             \"\"\"
 
             Respond with ONLY a single valid JSON object, no markdown fences, matching:
-            {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "snap_notice" | "wage_garnishment" | "parole_probation" | "child_support" | "unknown", "summary": string, "redFlags": string[], "deadline": string}
+            {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "snap_notice" | "wage_garnishment" | "parole_probation" | "child_support" | "financial_aid_award" | "job_offer_letter" | "unknown", "summary": string, "redFlags": string[], "deadline": string}
             Do not use double-quote characters inside string values -- rephrase without quotes instead, since an unescaped quote breaks JSON parsing.
             """
             let ai = FirebaseAI.firebaseAI(backend: .googleAI())
@@ -245,12 +245,12 @@ final class HybridAIService: ObservableObject {
         let promptText = """
         \(refBlock)You are decoding a confusing official document from an image for someone who isn't an expert in medical billing, immigration paperwork, debt collection, eviction notices, or IRS notices.
 
-        Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, snap_notice, wage_garnishment, parole_probation, child_support, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
+        Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, snap_notice, wage_garnishment, parole_probation, child_support, financial_aid_award, job_offer_letter, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
 
         For red flags, list at most the 3 most concerning issues you actually find IN THIS SPECIFIC DOCUMENT -- each one must describe the specific detail you found, never a bare category name.
 
         Respond with ONLY a single valid JSON object matching:
-        {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "snap_notice" | "wage_garnishment" | "parole_probation" | "child_support" | "unknown", "summary": string, "redFlags": string[], "deadline": string}
+        {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "snap_notice" | "wage_garnishment" | "parole_probation" | "child_support" | "financial_aid_award" | "job_offer_letter" | "unknown", "summary": string, "redFlags": string[], "deadline": string}
         """
 
         let ai = FirebaseAI.firebaseAI(backend: .googleAI())
@@ -718,6 +718,10 @@ final class HybridAIService: ObservableObject {
             return "Draft a formal, respectful written response acknowledging the notice, addressing any alleged violation found in the red flags factually, and requesting a hearing or clarification of the specific condition in question, referencing any deadline found."
         case .childSupport:
             return "Draft a formal written response addressing the notice -- if it concerns an income withholding order, note any factual dispute found in the red flags; if it concerns an existing order, ask about the process to request a review and adjustment given a change in circumstances."
+        case .financialAidAward:
+            return "Draft a formal written request to the financial aid office -- either asking for clarification on which amounts are grants, work-study, or loans if that is unclear from the red flags, or submitting an appeal if a Satisfactory Academic Progress issue or aid reduction is at issue, referencing any deadline found."
+        case .jobOfferLetter:
+            return "Draft a formal, professional written response to the employer -- not a dispute, since an offer letter is not adversarial -- either accepting the offer, asking a clarifying question about a term found in the red flags, or requesting a short extension to decide. Keep the tone collaborative."
         case .unknown:
             return "Draft a formal, polite response letter addressing the document, acknowledging any deadline and what the recipient intends to do next."
         }

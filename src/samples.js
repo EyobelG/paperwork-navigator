@@ -134,3 +134,35 @@ contacting the issuing agency within 15 days of this notice.
 
 Note: past-due support over $2,500 may result in denial or revocation of
 your U.S. passport.`
+
+export const SAMPLE_FINANCIAL_AID_AWARD = `MERIDIAN STATE UNIVERSITY
+OFFICE OF FINANCIAL AID — AWARD NOTIFICATION
+Academic Year: 2027-2028                          Date: 11/18/2026
+Student: [Current Student]
+
+Your financial aid award for the upcoming year is as follows:
+  Federal Pell Grant ........................................ $3,500.00
+  Federal Work-Study ......................................... $2,000.00
+  Direct Subsidized Loan ..................................... $3,500.00
+  Direct Unsubsidized Loan ................................... $2,000.00
+TOTAL AWARD .................................................. $11,000.00
+
+You must confirm which portions of this award you wish to accept by
+12/15/2026. If you do not meet Satisfactory Academic Progress standards
+at the end of this term, your eligibility for this aid may be
+suspended.`
+
+export const SAMPLE_JOB_OFFER_LETTER = `BRIGHTPATH CONSULTING LLC
+OFFER OF EMPLOYMENT
+
+Date: 11/20/2026                                  Position: Associate Analyst
+Candidate: [Current Candidate]
+
+We are pleased to offer you the position of Associate Analyst at an annual
+salary of $58,000, classified as exempt under the Fair Labor Standards Act.
+This offer is contingent on a background check and is at-will, meaning
+either party may end the employment relationship at any time, with or
+without cause.
+
+Please sign and return this letter by 11/27/2026 to confirm your
+acceptance. Your start date will be 12/08/2026.`

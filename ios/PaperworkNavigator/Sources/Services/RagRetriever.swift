@@ -40,6 +40,8 @@ final class RagRetriever: @unchecked Sendable {
             ("wage-garnishment", .wageGarnishment),
             ("parole-probation", .paroleProbation),
             ("child-support", .childSupport),
+            ("financial-aid-award", .financialAidAward),
+            ("job-offer-letter", .jobOfferLetter),
         ]
         var loaded: [RagFact] = []
         var loadedDocTypes: [DocType] = []

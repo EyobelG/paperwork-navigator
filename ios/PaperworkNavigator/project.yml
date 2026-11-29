@@ -40,6 +40,10 @@ targets:
         buildPhase: resources
       - path: ../../src/rag/child-support.json
         buildPhase: resources
+      - path: ../../src/rag/financial-aid-award.json
+        buildPhase: resources
+      - path: ../../src/rag/job-offer-letter.json
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.paperworknavigator.app

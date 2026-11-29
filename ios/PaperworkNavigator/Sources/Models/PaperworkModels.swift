@@ -29,6 +29,8 @@ enum DocType: String, Codable, CaseIterable {
     case wageGarnishment = "wage_garnishment"
     case paroleProbation = "parole_probation"
     case childSupport = "child_support"
+    case financialAidAward = "financial_aid_award"
+    case jobOfferLetter = "job_offer_letter"
     case unknown = "unknown"
 
     var displayName: String {
@@ -42,6 +44,8 @@ enum DocType: String, Codable, CaseIterable {
         case .wageGarnishment: return "Wage garnishment notice"
         case .paroleProbation: return "Parole/probation notice"
         case .childSupport: return "Child support notice"
+        case .financialAidAward: return "Financial aid award letter"
+        case .jobOfferLetter: return "Job offer letter"
         case .unknown: return "Unrecognized document"
         }
     }
@@ -236,6 +240,26 @@ enum SampleDocuments {
             Case #: CS-990214 | Date: November 5, 2026
             Your employer will begin withholding $410.00 per pay period effective December 1, 2026. If you believe this amount is incorrect, or you are not the individual named, you may contest this within 15 days.
             Note: past-due support over $2,500 may result in denial or revocation of your U.S. passport.
+            """
+        ),
+        Item(
+            id: "finaid",
+            label: "Financial aid award",
+            text: """
+            MERIDIAN STATE UNIVERSITY — OFFICE OF FINANCIAL AID — AWARD NOTIFICATION
+            Academic Year: 2027-2028 | Date: November 18, 2026
+            Federal Pell Grant: $3,500.00 | Federal Work-Study: $2,000.00 | Direct Subsidized Loan: $3,500.00 | Direct Unsubsidized Loan: $2,000.00 | TOTAL: $11,000.00
+            You must confirm which portions of this award you wish to accept by December 15, 2026. If you do not meet Satisfactory Academic Progress standards at the end of this term, your eligibility for this aid may be suspended.
+            """
+        ),
+        Item(
+            id: "joboffer",
+            label: "Job offer letter",
+            text: """
+            BRIGHTPATH CONSULTING LLC — OFFER OF EMPLOYMENT
+            Date: November 20, 2026 | Position: Associate Analyst
+            We are pleased to offer you the position of Associate Analyst at an annual salary of $58,000, classified as exempt under the Fair Labor Standards Act. This offer is contingent on a background check and is at-will, meaning either party may end the employment relationship at any time, with or without cause.
+            Please sign and return this letter by November 27, 2026. Your start date will be December 8, 2026.
             """
         )
     ]

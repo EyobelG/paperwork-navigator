@@ -29,6 +29,7 @@
 		89FE4AE272C1691C14E730FD /* irs-notices.json in Resources */ = {isa = PBXBuildFile; fileRef = 70745264E28AF3561BD42EF3 /* irs-notices.json */; };
 		8BE791D9A71A267BEA0FFB63 /* FirebaseAILogic in Frameworks */ = {isa = PBXBuildFile; productRef = 0109D4A85D97301920E1CD1B /* FirebaseAILogic */; };
 		929CFAC927DC1046C3D0E3ED /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 1C30FF2C4201A04FEA024312 /* FirebaseFirestore */; };
+		94626B3B9DB240EA4C44F5D4 /* financial-aid-award.json in Resources */ = {isa = PBXBuildFile; fileRef = B8182C0132A5DBA127AC15B6 /* financial-aid-award.json */; };
 		9B1256200D7CBC128EEF5311 /* uscis.json in Resources */ = {isa = PBXBuildFile; fileRef = 91AB29C58F9215DDD7C94CB3 /* uscis.json */; };
 		9B20334F9B2EFBFF897343E9 /* RagRetriever.swift in Sources */ = {isa = PBXBuildFile; fileRef = D716A80BD02BB5AEDD2DD091 /* RagRetriever.swift */; };
 		9C831E5B14B46B66287D1A6E /* wage-garnishment.json in Resources */ = {isa = PBXBuildFile; fileRef = AF2875886A7C2FD782232DBC /* wage-garnishment.json */; };
@@ -36,6 +37,7 @@
 		B8CD896A7B10F3B65E29ED44 /* VoiceConversationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C76D02F7D57B445CAE267895 /* VoiceConversationService.swift */; };
 		C17595B9F99A4B3BEACD38FD /* PaperworkModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 451C4DD80B4F639FA2A08A82 /* PaperworkModels.swift */; };
 		C1D38C950AA8D67E3A009F66 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 1FE8B54B84FB566575AFE70C /* FirebaseAuth */; };
+		D35561C9B0C9EB5F0A0A9446 /* job-offer-letter.json in Resources */ = {isa = PBXBuildFile; fileRef = E2EF76C2A4D683E0B4B08CBD /* job-offer-letter.json */; };
 		D8B9FDB01D2772FB8A4127CE /* DecodeDocumentIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 466A854E6787993A185E4FD8 /* DecodeDocumentIntent.swift */; };
 		EDB35FB8CC655059ABB5D009 /* parole-probation.json in Resources */ = {isa = PBXBuildFile; fileRef = F4EF7702928B4165354B48FC /* parole-probation.json */; };
 		F499A83772ED1E6402818B6B /* LetterExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B111F8C24629B003D8639C5 /* LetterExporter.swift */; };
@@ -76,12 +78,14 @@
 		A47D8618F609D5B90054726C /* PaperworkNavigatorApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperworkNavigatorApp.swift; sourceTree = "<group>"; };
 		AF2875886A7C2FD782232DBC /* wage-garnishment.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "wage-garnishment.json"; sourceTree = "<group>"; };
 		AF66435F67526BAA0C13905B /* PdfExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfExtractor.swift; sourceTree = "<group>"; };
+		B8182C0132A5DBA127AC15B6 /* financial-aid-award.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "financial-aid-award.json"; sourceTree = "<group>"; };
 		BAC2F8094E7E2884497F2210 /* hcpcs.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = hcpcs.json; sourceTree = "<group>"; };
 		C199E910018F230031F77823 /* child-support.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "child-support.json"; sourceTree = "<group>"; };
 		C76D02F7D57B445CAE267895 /* VoiceConversationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceConversationService.swift; sourceTree = "<group>"; };
 		D6A7A13BB829D294E625C8DD /* PaperworkNavigator.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PaperworkNavigator.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D716A80BD02BB5AEDD2DD091 /* RagRetriever.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RagRetriever.swift; sourceTree = "<group>"; };
 		DE35CE094D28668B2E50C3D9 /* FactVerifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FactVerifier.swift; sourceTree = "<group>"; };
+		E2EF76C2A4D683E0B4B08CBD /* job-offer-letter.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "job-offer-letter.json"; sourceTree = "<group>"; };
 		F4EF7702928B4165354B48FC /* parole-probation.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "parole-probation.json"; sourceTree = "<group>"; };
 		F809974E923535185CDD237D /* SpeechService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -184,8 +188,10 @@
 				078291F22F796C412BEB6A88 /* debt-collection.json */,
 				3741AB1278814AD374FB8B2C /* eviction-state-facts.json */,
 				852FA4D8ADB88A8E4E39975C /* eviction.json */,
+				B8182C0132A5DBA127AC15B6 /* financial-aid-award.json */,
 				BAC2F8094E7E2884497F2210 /* hcpcs.json */,
 				70745264E28AF3561BD42EF3 /* irs-notices.json */,
+				E2EF76C2A4D683E0B4B08CBD /* job-offer-letter.json */,
 				F4EF7702928B4165354B48FC /* parole-probation.json */,
 				4C26DD0E8799197D9B9DB5BB /* snap-notice.json */,
 				91AB29C58F9215DDD7C94CB3 /* uscis.json */,
@@ -311,8 +317,10 @@
 				B2416AB02F1DB5B330609EDE /* debt-collection.json in Resources */,
 				36E3F9925FE610DDBF3B0E07 /* eviction-state-facts.json in Resources */,
 				167A176D59418405624B57F9 /* eviction.json in Resources */,
+				94626B3B9DB240EA4C44F5D4 /* financial-aid-award.json in Resources */,
 				633D1DA7B729FB3280B928F1 /* hcpcs.json in Resources */,
 				89FE4AE272C1691C14E730FD /* irs-notices.json in Resources */,
+				D35561C9B0C9EB5F0A0A9446 /* job-offer-letter.json in Resources */,
 				EDB35FB8CC655059ABB5D009 /* parole-probation.json in Resources */,
 				5BC3FE7A3850C3D0891ED319 /* snap-notice.json in Resources */,
 				9B1256200D7CBC128EEF5311 /* uscis.json in Resources */,

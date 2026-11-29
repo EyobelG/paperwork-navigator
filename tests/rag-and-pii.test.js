@@ -18,6 +18,8 @@ const corpora = [
   ['wage_garnishment', '../src/rag/wage-garnishment.json'],
   ['parole_probation', '../src/rag/parole-probation.json'],
   ['child_support', '../src/rag/child-support.json'],
+  ['financial_aid_award', '../src/rag/financial-aid-award.json'],
+  ['job_offer_letter', '../src/rag/job-offer-letter.json'],
 ]
 
 test('all RAG corpora are non-empty and have id, text, and source', () => {

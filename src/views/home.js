@@ -12,6 +12,8 @@ import {
   SAMPLE_WAGE_GARNISHMENT,
   SAMPLE_PAROLE_PROBATION,
   SAMPLE_CHILD_SUPPORT,
+  SAMPLE_FINANCIAL_AID_AWARD,
+  SAMPLE_JOB_OFFER_LETTER,
 } from '../samples.js'
 import { SPEAKER_ICON, VOICE_LANGUAGES, wireListenButton } from '../voice.js'
 import { state } from '../state.js'
@@ -69,6 +71,8 @@ export function renderHome(container) {
               <button class="chip" data-sample="garnishment">Wage garnishment</button>
               <button class="chip" data-sample="parole">Parole/probation</button>
               <button class="chip" data-sample="childsupport">Child support</button>
+              <button class="chip" data-sample="finaid">Financial aid award</button>
+              <button class="chip" data-sample="joboffer">Job offer letter</button>
             </section>
 
             <textarea id="docInput" placeholder="Paste the text of your medical bill, EOB, or immigration notice here..."></textarea>
@@ -262,6 +266,8 @@ function wireHome() {
     garnishment: SAMPLE_WAGE_GARNISHMENT,
     parole: SAMPLE_PAROLE_PROBATION,
     childsupport: SAMPLE_CHILD_SUPPORT,
+    finaid: SAMPLE_FINANCIAL_AID_AWARD,
+    joboffer: SAMPLE_JOB_OFFER_LETTER,
   }
   document.querySelectorAll('.chip').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -762,6 +768,8 @@ export function describeDocType(docType) {
     wage_garnishment: 'Wage garnishment notice',
     parole_probation: 'Parole/probation notice',
     child_support: 'Child support notice',
+    financial_aid_award: 'Financial aid award letter',
+    job_offer_letter: 'Job offer letter',
   }
   return labels[docType] || 'Unrecognized document'
 }
