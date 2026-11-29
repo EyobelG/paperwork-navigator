@@ -331,32 +331,56 @@ private struct DecodeView: View {
             }
 
             if !result.deadline.isEmpty {
-                HStack {
+                VStack(alignment: .leading, spacing: 10) {
                     Label("Deadline: \(result.deadline)", systemImage: "calendar.badge.exclamationmark")
                         .font(AppFont.heading)
                         .foregroundStyle(DesignTokens.accentBright)
-                    Spacer()
                     if let parsedDate = CalendarHelper.parseDate(from: result.deadline) {
-                        Button("Add to Calendar") {
-                            Task {
-                                do {
-                                    try await CalendarHelper.addDeadlineEvent(
-                                        title: "\(result.docType.displayName) Deadline",
-                                        date: parsedDate,
-                                        notes: result.summary
-                                    )
-                                    statusText = "Added deadline reminder to Calendar (with 3-day alert)."
-                                } catch {
-                                    statusText = error.localizedDescription
+                        HStack(spacing: 8) {
+                            Button("Apple Calendar") {
+                                Task {
+                                    do {
+                                        try await CalendarHelper.addDeadlineEvent(
+                                            title: "\(result.docType.displayName) Deadline",
+                                            date: parsedDate,
+                                            notes: result.summary
+                                        )
+                                        statusText = "Added deadline reminder to Calendar (with 3-day alert)."
+                                    } catch {
+                                        statusText = error.localizedDescription
+                                    }
                                 }
                             }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .tint(DesignTokens.accent)
+
+                            if let gcalURL = CalendarHelper.googleCalendarURL(
+                                title: "\(result.docType.displayName) Deadline",
+                                date: parsedDate,
+                                notes: result.summary
+                            ) {
+                                Link("Google", destination: gcalURL)
+                                    .buttonStyle(.bordered)
+                                    .controlSize(.small)
+                                    .tint(DesignTokens.accent)
+                            }
+
+                            if let outlookURL = CalendarHelper.outlookCalendarURL(
+                                title: "\(result.docType.displayName) Deadline",
+                                date: parsedDate,
+                                notes: result.summary
+                            ) {
+                                Link("Outlook", destination: outlookURL)
+                                    .buttonStyle(.bordered)
+                                    .controlSize(.small)
+                                    .tint(DesignTokens.accent)
+                            }
                         }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                        .tint(DesignTokens.accent)
                     }
                 }
                 .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .background(DesignTokens.accentSoft)
                 .overlay(
                     RoundedRectangle(cornerRadius: DesignTokens.radiusM)

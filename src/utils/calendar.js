@@ -161,3 +161,38 @@ export function downloadDeadlineIcs({ title, deadlineText, summary } = {}) {
   URL.revokeObjectURL(url);
   return true;
 }
+
+export function buildGoogleCalendarUrl({ title, deadlineText, summary } = {}) {
+  const start = parseDeadlineDate(deadlineText);
+  if (!start) return null;
+  const end = addDaysUtc(start, 1);
+  const startYmd = formatYmd(start);
+  const endYmd = formatYmd(end);
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: (title && String(title).trim()) || 'Document Response Deadline',
+    dates: `${startYmd}/${endYmd}`,
+  });
+  if (summary && String(summary).trim()) {
+    params.set('details', String(summary).trim());
+  }
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+export function buildOutlookCalendarUrl({ title, deadlineText, summary } = {}) {
+  const start = parseDeadlineDate(deadlineText);
+  if (!start) return null;
+  const end = addDaysUtc(start, 1);
+  const toIsoDate = (d) =>
+    `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+  const params = new URLSearchParams({
+    subject: (title && String(title).trim()) || 'Document Response Deadline',
+    startdt: toIsoDate(start),
+    enddt: toIsoDate(end),
+    allday: 'true',
+  });
+  if (summary && String(summary).trim()) {
+    params.set('body', String(summary).trim());
+  }
+  return `https://outlook.live.com/calendar/0/deeplink/compose?${params.toString()}`;
+}

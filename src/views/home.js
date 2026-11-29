@@ -5,7 +5,7 @@ import { isCloudDraftEnabled } from '../remoteConfig.js'
 import { SAMPLE_BILL, SAMPLE_NOTICE, SAMPLE_DEBT_COLLECTION, SAMPLE_EVICTION, SAMPLE_IRS_NOTICE } from '../samples.js'
 import { SPEAKER_ICON, VOICE_LANGUAGES, wireListenButton } from '../voice.js'
 import { state } from '../state.js'
-import { downloadDeadlineIcs, parseDeadlineDate } from '../utils/calendar.js'
+import { downloadDeadlineIcs, parseDeadlineDate, buildGoogleCalendarUrl, buildOutlookCalendarUrl } from '../utils/calendar.js'
 import { watchOfflineStatus } from '../utils/offline.js'
 import { extractTextFromPdf } from '../utils/pdf.js'
 import { scrubPii } from '../utils/pii.js'
@@ -92,7 +92,11 @@ export function renderHome(container) {
               </div>
               <div id="deadlineRow" class="deadline-row hidden">
                 <p id="resultDeadline" class="deadline"></p>
-                <button id="icsBtn" class="ics-btn" type="button">Add deadline to calendar (.ics)</button>
+                <div class="deadline-actions" style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <button id="icsBtn" class="ics-btn" type="button">Apple / .ics</button>
+                  <a id="gcalLink" class="ics-btn hidden" target="_blank" rel="noopener">Google Calendar</a>
+                  <a id="outlookLink" class="ics-btn hidden" target="_blank" rel="noopener">Outlook</a>
+                </div>
               </div>
 
               <div class="voice-row">
@@ -463,10 +467,32 @@ function wireHome() {
     const deadlineRow = el('deadlineRow')
     const deadlineEl = el('resultDeadline')
     const icsBtn = el('icsBtn')
+    const gcalLink = el('gcalLink')
+    const outlookLink = el('outlookLink')
     if (decoded.deadline) {
       deadlineEl.textContent = `Deadline found: ${decoded.deadline}`
       deadlineRow.classList.remove('hidden')
-      icsBtn.classList.toggle('hidden', !parseDeadlineDate(decoded.deadline))
+      const hasValidDate = Boolean(parseDeadlineDate(decoded.deadline))
+      icsBtn.classList.toggle('hidden', !hasValidDate)
+      const calPayload = {
+        title: `${describeDocType(decoded.docType)} Deadline`,
+        deadlineText: decoded.deadline,
+        summary: decoded.summary,
+      }
+      const gcalUrl = buildGoogleCalendarUrl(calPayload)
+      const outlookUrl = buildOutlookCalendarUrl(calPayload)
+      if (gcalUrl) {
+        gcalLink.href = gcalUrl
+        gcalLink.classList.remove('hidden')
+      } else {
+        gcalLink.classList.add('hidden')
+      }
+      if (outlookUrl) {
+        outlookLink.href = outlookUrl
+        outlookLink.classList.remove('hidden')
+      } else {
+        outlookLink.classList.add('hidden')
+      }
     } else {
       deadlineRow.classList.add('hidden')
     }

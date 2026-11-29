@@ -18,6 +18,10 @@ final class PaperworkNavigatorTests: XCTestCase {
     func testCalendarHelperParsesExplicitDeadline() {
         let date = CalendarHelper.parseDate(from: "Response due by January 12, 2027")
         XCTAssertNotNil(date)
+        if let date {
+            XCTAssertNotNil(CalendarHelper.googleCalendarURL(title: "Test", date: date, notes: "Notes"))
+            XCTAssertNotNil(CalendarHelper.outlookCalendarURL(title: "Test", date: date, notes: "Notes"))
+        }
     }
 
     func testLetterExporterProducesNonEmptyPDF() throws {
