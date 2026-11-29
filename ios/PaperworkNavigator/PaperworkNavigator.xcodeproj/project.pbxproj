@@ -12,6 +12,7 @@
 		2AC8DBDB4450A1E1D65A0184 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 765DF0E38BEEE1D929D73D62 /* FirebaseRemoteConfig */; };
 		2BF36C4416B2CB5DAA98C6EA /* SpeechService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F809974E923535185CDD237D /* SpeechService.swift */; };
 		30481DFFCDA54FDC5E02CDEB /* PdfExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF66435F67526BAA0C13905B /* PdfExtractor.swift */; };
+		323699BFC1980F3CC1F7A55B /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 4C8661DE1B892F3266014F2B /* GoogleService-Info.plist */; };
 		3FCDD2B4970BE7D95E3E1EFC /* HybridAIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543B32588E0445364875D0D4 /* HybridAIService.swift */; };
 		4EA5375D1DEB468300B4871B /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3157FE895A5D9C82BD981E4E /* DesignTokens.swift */; };
 		4FD04072CB27C4DCE5F99684 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = EB037D041C929D3E5355C8FB /* FirebaseAppCheck */; };
@@ -29,6 +30,7 @@
 		3157FE895A5D9C82BD981E4E /* DesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTokens.swift; sourceTree = "<group>"; };
 		43951EC13718B7977F5B08FB /* PiiScrubber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PiiScrubber.swift; sourceTree = "<group>"; };
 		451C4DD80B4F639FA2A08A82 /* PaperworkModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperworkModels.swift; sourceTree = "<group>"; };
+		4C8661DE1B892F3266014F2B /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		543B32588E0445364875D0D4 /* HybridAIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HybridAIService.swift; sourceTree = "<group>"; };
 		65981B0F84C51C0B3A7ED1FC /* CalendarHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarHelper.swift; sourceTree = "<group>"; };
 		978262093946010B03A974A9 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -67,6 +69,7 @@
 		4ECAE7C6392930F6E176163E = {
 			isa = PBXGroup;
 			children = (
+				4C8661DE1B892F3266014F2B /* GoogleService-Info.plist */,
 				9CEC2AA4733015DA2761831E /* Sources */,
 				E83E22DE48CFE4ACF2F44C2E /* Products */,
 			);
@@ -129,6 +132,7 @@
 			buildConfigurationList = F201BE9EE2623D76620F879B /* Build configuration list for PBXNativeTarget "PaperworkNavigator" */;
 			buildPhases = (
 				94B3F3898CCF102F20744468 /* Sources */,
+				792EEBC7D612B9EBC7F0E7EE /* Resources */,
 				70C0C84D1A9984B9E4B837FD /* Frameworks */,
 			);
 			buildRules = (
@@ -183,6 +187,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		792EEBC7D612B9EBC7F0E7EE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				323699BFC1980F3CC1F7A55B /* GoogleService-Info.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		94B3F3898CCF102F20744468 /* Sources */ = {
