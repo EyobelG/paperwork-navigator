@@ -900,7 +900,7 @@ private struct PrivacyTermsView: View {
             }
 
             Section("What's stored, and where") {
-                Text("When you decode a document, the summary, red flags, deadline, document type, original document text, and any drafted letter are saved to Cloud Firestore. Even when decoding runs on-device, saving an entry sends the document text and results to Cloud Firestore so your history persists across launches.")
+                Text("When you decode a document, the summary, red flags, deadline, document type, and any drafted letter are saved to Cloud Firestore. Before anything is written to Cloud Firestore or sent to cloud fallback, PiiScrubber masks SSNs, EINs, emails, phone numbers, and account IDs on-device, and sensitive ID regions on scanned images are automatically redacted before multimodal cloud fallback.")
                     .font(.subheadline)
                 Text("We do not collect your name, email, or sign-up details. Your history is scoped to an anonymous session ID created by Firebase Anonymous Auth and stored in the iOS Keychain. Reinstalling the app or resetting simulator/device Keychain storage creates a new session with no access to previous history.")
                     .font(.subheadline)

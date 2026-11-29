@@ -29,4 +29,14 @@ final class PaperworkNavigatorTests: XCTestCase {
         let data = try Data(contentsOf: url)
         XCTAssertGreaterThan(data.count, 500)
     }
+
+    func testImageRedactionPreservesDimensions() {
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 200, height: 100))
+        let img = renderer.image { ctx in
+            UIColor.white.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 200, height: 100))
+        }
+        let redacted = PdfExtractor.redactSensitiveRegions(in: img, sensitiveBoxes: [CGRect(x: 0.1, y: 0.4, width: 0.5, height: 0.15)])
+        XCTAssertEqual(redacted.size, img.size)
+    }
 }

@@ -10,7 +10,7 @@ export function renderLegalPage(container) {
 
       <section class="doc-section">
         <h2>What's stored, and where</h2>
-        <p>When you decode a document, the summary, red flags, deadline, document type, original document text, and any drafted letter are saved to <strong>Cloud Firestore</strong>. Even when the decode step runs on-device with Gemini Nano, saving that entry sends the document text and results to Cloud Firestore so your history persists across page refreshes.</p>
+        <p>When you decode a document, the summary, red flags, deadline, document type, original document text, and any drafted letter are saved to <strong>Cloud Firestore</strong>. Before anything is written to Cloud Firestore, our local PII scrubber automatically masks sensitive identifiers (such as Social Security numbers, EINs, emails, phone numbers, and account IDs) on-device so raw SSNs are never collected or stored in the database.</p>
         <p>We do not collect your name, email, or any sign-up details. Instead, your history is scoped to an anonymous session ID created by <strong>Firebase Anonymous Auth</strong> and persisted in your browser's storage (<code>localStorage</code> / IndexedDB). Clearing browser storage or switching browsers or devices creates a new session with no access to previous history.</p>
         <p>Records remain in Cloud Firestore until you delete them on the <a href="#/history">History page</a> or until the hackathon demo database is reset. Third-party services that handle data are <strong>Google Cloud / Firebase</strong> (for Cloud Firestore hosting, Anonymous Auth, and app infrastructure) and the <strong>Google Gemini API</strong> (for cloud inference).</p>
       </section>

@@ -139,8 +139,18 @@ final class HybridAIService: ObservableObject {
                     userInfo: [NSLocalizedDescriptionKey: "Apple Foundation Models unavailable on this simulator/device and GoogleService-Info.plist is not configured for cloud fallback."]
                 )
             }
+            let scrubbedCloudText = PiiScrubber.scrub(rawText).scrubbedText
             let cloudPrompt = """
-            \(baseInstructions)
+            \(refBlock)You are decoding a confusing official document for someone who isn't an expert in medical billing, immigration paperwork, debt collection, eviction notices, or IRS notices.
+
+            Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
+
+            For red flags, list at most the 3 most concerning issues you actually find IN THIS SPECIFIC DOCUMENT -- each one must describe the specific detail you found, never a bare category name. If you find fewer than 3 real issues, return fewer.
+
+            Document text:
+            \"\"\"
+            \(scrubbedCloudText)
+            \"\"\"
 
             Respond with ONLY a single valid JSON object, no markdown fences, matching:
             {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "unknown", "summary": string, "redFlags": string[], "deadline": string}
@@ -195,7 +205,8 @@ final class HybridAIService: ObservableObject {
             return (decoded, ocr.text, false)
         }
 
-        guard isFirebaseConfigured, let jpegData = image.jpegData(compressionQuality: 0.82) else {
+        let safeImage = PdfExtractor.redactSensitiveRegions(in: image, sensitiveBoxes: ocr?.sensitiveBoxes ?? [])
+        guard isFirebaseConfigured, let jpegData = safeImage.jpegData(compressionQuality: 0.82) else {
             if let ocr, !ocr.text.isEmpty {
                 let decoded = try await decodeDocument(rawText: ocr.text, mode: mode)
                 return (decoded, ocr.text, false)
@@ -468,16 +479,19 @@ final class HybridAIService: ObservableObject {
     private func saveHistory(decoded: DecodedResult, draft: String?) async {
         guard let uid, isFirebaseConfigured else { return }
         let db = Firestore.firestore()
+        let safeRawText = PiiScrubber.scrub(decoded.rawText).scrubbedText
+        let safeSummary = PiiScrubber.scrub(decoded.summary).scrubbedText
+        let safeFlags = decoded.redFlags.map { PiiScrubber.scrub($0).scrubbedText }
         var payload: [String: Any] = [
             "docType": decoded.docType.rawValue,
-            "summary": decoded.summary,
-            "redFlags": decoded.redFlags,
+            "summary": safeSummary,
+            "redFlags": safeFlags,
             "deadline": decoded.deadline,
-            "rawText": decoded.rawText,
+            "rawText": safeRawText,
             "createdAt": FieldValue.serverTimestamp()
         ]
         if let draft {
-            payload["draft"] = draft
+            payload["draft"] = PiiScrubber.scrub(draft).scrubbedText
         }
         _ = try? await db.collection("users").document(uid).collection("documents").addDocument(data: payload)
     }

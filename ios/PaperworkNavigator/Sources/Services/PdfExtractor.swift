@@ -67,6 +67,7 @@ enum PdfExtractor {
         let text: String
         let averageConfidence: Float
         let observationCount: Int
+        let sensitiveBoxes: [CGRect]
     }
 
     /// Runs on-device Apple Vision OCR on an image, preserving camera orientation
@@ -93,10 +94,16 @@ enum PdfExtractor {
                 } else {
                     let confidences = observations.compactMap { $0.topCandidates(1).first?.confidence }
                     let avg = confidences.isEmpty ? 0 : confidences.reduce(0, +) / Float(confidences.count)
+                    let sensitiveBoxes: [CGRect] = observations.compactMap { obs in
+                        guard let line = obs.topCandidates(1).first?.string,
+                              PiiScrubber.scrub(line).count > 0 else { return nil }
+                        return obs.boundingBox
+                    }
                     continuation.resume(returning: OcrResult(
                         text: formatted,
                         averageConfidence: avg,
-                        observationCount: observations.count
+                        observationCount: observations.count,
+                        sensitiveBoxes: sensitiveBoxes
                     ))
                 }
             }
@@ -148,6 +155,30 @@ enum PdfExtractor {
                     .joined(separator: " | ")
             }
             .joined(separator: "\n")
+    }
+
+    /// Masks detected SSN/EIN/sensitive-ID bounding boxes on a UIImage before
+    /// any multimodal cloud fallback leaves the device.
+    static func redactSensitiveRegions(in image: UIImage, sensitiveBoxes: [CGRect]) -> UIImage {
+        guard !sensitiveBoxes.isEmpty else { return image }
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = image.scale
+        let size = image.size
+        let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        return renderer.image { ctx in
+            image.draw(in: CGRect(origin: .zero, size: size))
+            UIColor(white: 0.06, alpha: 0.98).setFill()
+            for box in sensitiveBoxes {
+                // Vision boundingBox uses bottom-left origin; UIKit uses top-left origin.
+                let rect = CGRect(
+                    x: box.minX * size.width,
+                    y: (1.0 - box.maxY) * size.height,
+                    width: box.width * size.width,
+                    height: box.height * size.height
+                ).insetBy(dx: -4, dy: -3)
+                ctx.fill(rect)
+            }
+        }
     }
 
     private static func cgImageOrientation(for uiOrientation: UIImage.Orientation) -> CGImagePropertyOrientation {

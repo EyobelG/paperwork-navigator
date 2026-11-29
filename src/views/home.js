@@ -247,7 +247,14 @@ function wireHome() {
 
       if (state.uid) {
         const { docType, summary, redFlags, deadline, rawText } = decoded
-        await saveEntry(state.uid, { docType, summary, redFlags, deadline, rawText, draft: null })
+        await saveEntry(state.uid, {
+          docType,
+          summary: scrubPii(summary).scrubbedText,
+          redFlags: (redFlags || []).map((f) => scrubPii(f).scrubbedText),
+          deadline,
+          rawText: scrubPii(rawText).scrubbedText,
+          draft: null,
+        })
       }
     } catch (err) {
       console.error(err)

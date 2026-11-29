@@ -20,6 +20,7 @@ Powered by **Firebase AI Logic hybrid inference** and an **on-device TF-IDF RAG 
 2. **Step 2 — Opt-In Cloud Letter Drafting (`ONLY_IN_CLOUD`)**
    - When the user chooses to generate a formal response, an on-device **PII scrubber** masks SSNs, EINs, emails, phone numbers, and account/case IDs locally before calling **`gemini-3.8-flash`** in `ONLY_IN_CLOUD` mode.
    - Gated by a **Firebase Remote Config** feature flag.
+   - **Zero-Collection Privacy Guardrails:** High-risk PII (SSNs, EINs, sensitive IDs) is scrubbed on-device **before** saving history to Cloud Firestore and **before** any cloud fallback (`gemini-3.5-flash-lite`); on iOS, OCR-detected sensitive ID regions are also automatically redacted on scanned images prior to multimodal fallback.
 
 3. **Supporting Firebase Services & Pages**
    - **Firebase Authentication (Anonymous):** Zero-friction per-browser session.
