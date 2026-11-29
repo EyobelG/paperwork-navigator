@@ -6,8 +6,9 @@ import hcpcs from './hcpcs.json'
 import uscis from './uscis.json'
 import debtCollection from './debt-collection.json'
 import eviction from './eviction.json'
+import irsNotices from './irs-notices.json'
 
-const CORPUS = [...hcpcs, ...uscis, ...debtCollection, ...eviction]
+const CORPUS = [...hcpcs, ...uscis, ...debtCollection, ...eviction, ...irsNotices]
 
 const STOPWORDS = new Set([
   'the', 'a', 'an', 'and', 'or', 'of', 'to', 'in', 'for', 'is', 'on', 'that',
