@@ -86,17 +86,17 @@ private struct DecodeView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                AmbientBackgroundView()
-                ScrollView {
-                    VStack(alignment: .leading, spacing: DesignTokens.spaceL) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: DesignTokens.spaceL) {
                     HStack(spacing: 10) {
                         BrandMarkView(isActive: isDecoding || isDrafting || isExplaining)
                         Text("Paperwork Navigator")
                             .font(AppFont.display)
                             .foregroundStyle(DesignTokens.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
-                        .padding(.top, DesignTokens.spaceS)
+                    .padding(.top, DesignTokens.spaceS)
 
                     sampleChips
                     modeChips
@@ -192,13 +192,15 @@ private struct DecodeView: View {
                             .transition(.opacity.combined(with: .move(edge: .bottom)))
                     }
                 }
-                    .padding()
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .animation(.spring(response: 0.4, dampingFraction: 0.86), value: decoded != nil)
                 .animation(.spring(response: 0.35, dampingFraction: 0.88), value: draftText != nil)
                 .animation(.spring(response: 0.35, dampingFraction: 0.88), value: explainText != nil)
-                }
-                .scrollContentBackground(.hidden)
             }
+            .scrollContentBackground(.hidden)
+            .background { AmbientBackgroundView() }
             .navigationBarTitleDisplayMode(.inline)
             .fileImporter(
                 isPresented: $showPdfImporter,
@@ -1351,6 +1353,8 @@ private struct AmbientBackgroundView: View {
             .offset(x: drift ? -80 : 60, y: drift ? 180 : 100)
             .blur(radius: 35)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .onAppear {
