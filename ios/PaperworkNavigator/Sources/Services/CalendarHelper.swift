@@ -5,8 +5,11 @@ import UserNotifications
 enum CalendarHelper {
     // Proactive deadline alerts (feature #6, iOS): a local notification needs
     // no backend, unlike web which has no push-capable service worker here.
-    // Fires 3 days before the deadline, matching the existing .ics VALARM
-    // and calendar-event alarm convention already used for this app.
+    // Fires at 7, 3, and 1 day(s) before the deadline -- one reminder alone
+    // means no second chance if it's missed (phone off, notification dismissed
+    // without reading); offsets already past at scheduling time are skipped.
+    private static let reminderOffsetDays = [7, 3, 1]
+
     static func scheduleDeadlineNotification(title: String, date: Date) async throws {
         let center = UNUserNotificationCenter.current()
         let granted = try await center.requestAuthorization(options: [.alert, .sound])
@@ -14,20 +17,25 @@ enum CalendarHelper {
             throw NSError(domain: "CalendarHelper", code: 2, userInfo: [NSLocalizedDescriptionKey: "Notification permission was denied."])
         }
 
-        let fireDate = Calendar.current.date(byAdding: .day, value: -3, to: date) ?? date
-        guard fireDate > Date() else {
-            throw NSError(domain: "CalendarHelper", code: 3, userInfo: [NSLocalizedDescriptionKey: "This deadline is too soon (or past) to schedule a 3-day-ahead reminder."])
+        var scheduledAny = false
+        for offset in reminderOffsetDays {
+            guard let fireDate = Calendar.current.date(byAdding: .day, value: -offset, to: date), fireDate > Date() else { continue }
+
+            let content = UNMutableNotificationContent()
+            content.title = "Paperwork Navigator"
+            content.body = "Reminder: \(title) in \(offset) day\(offset == 1 ? "" : "s")"
+            content.sound = .default
+
+            let triggerComponents = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: triggerComponents, repeats: false)
+            let request = UNNotificationRequest(identifier: "deadline-\(title)-\(date.timeIntervalSince1970)-\(offset)d", content: content, trigger: trigger)
+            try await center.add(request)
+            scheduledAny = true
         }
 
-        let content = UNMutableNotificationContent()
-        content.title = "Paperwork Navigator"
-        content.body = "Reminder: \(title) in 3 days"
-        content.sound = .default
-
-        let triggerComponents = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
-        let trigger = UNCalendarNotificationTrigger(dateMatching: triggerComponents, repeats: false)
-        let request = UNNotificationRequest(identifier: "deadline-\(title)-\(date.timeIntervalSince1970)", content: content, trigger: trigger)
-        try await center.add(request)
+        guard scheduledAny else {
+            throw NSError(domain: "CalendarHelper", code: 3, userInfo: [NSLocalizedDescriptionKey: "This deadline is too soon (or past) to schedule any reminder."])
+        }
     }
 
     static func parseDate(from text: String) -> Date? {

@@ -1,26 +1,20 @@
 [
   {
-    "id": "fns-snap-001",
-    "text": "SNAP agencies must send a written notice before reducing, suspending, or terminating benefits, stating the reason for the action, the specific regulation or policy it is based on, and the household's right to a fair hearing.",
-    "source": "USDA FNS, SNAP Notice Improvement Guidance",
-    "url": "https://fns-prod.azureedge.us/sites/default/files/snap/FNS-Notice-Improvement-Guidance.pdf"
+    "id": "cfr-snap-001",
+    "text": "Before a SNAP agency reduces or terminates a household's benefits within a certification period, it must send advance written notice stating the reason for the proposed action and the household's right to request a fair hearing.",
+    "source": "7 CFR § 273.13(a), (a)(2)",
+    "url": "https://www.law.cornell.edu/cfr/text/7/273.13"
   },
   {
-    "id": "fns-snap-002",
-    "text": "A household that disagrees with a SNAP decision has the right to request a fair hearing; if the request is made before the effective date on the notice, benefits generally continue unchanged until the hearing decision (\"continued benefits\" / aid paid pending).",
-    "source": "USDA FNS, SNAP Fair Hearings",
-    "url": "https://www.fns.usda.gov/snap/fair-hearings"
+    "id": "cfr-snap-002",
+    "text": "If a SNAP household requests a fair hearing before the effective date on an adverse-action notice (and its certification period hasn't expired), benefits generally continue at the prior level until the hearing decision, unless the household waives this in writing.",
+    "source": "7 CFR § 273.15(k)",
+    "url": "https://www.law.cornell.edu/cfr/text/7/273.15"
   },
   {
-    "id": "fns-snap-003",
-    "text": "SNAP notices are required to be written in clear, simple language the household can understand, and must be provided in a language other than English if the agency serves a significant number of households that speak that language.",
-    "source": "USDA FNS, SNAP Notice Improvement Guidance",
-    "url": "https://fns-prod.azureedge.us/sites/default/files/snap/FNS-Notice-Improvement-Guidance.pdf"
-  },
-  {
-    "id": "fns-snap-004",
-    "text": "If a SNAP overpayment notice is received, the household generally has the right to request a waiver or repayment plan rather than pay the full amount at once, and can dispute the overpayment amount at a fair hearing.",
-    "source": "USDA FNS, SNAP Claims and Overpayments",
-    "url": "https://www.fns.usda.gov/snap/quality-control"
+    "id": "cfr-snap-003",
+    "text": "A household can request a fair hearing on a SNAP overpayment claim (within 90 days), and can enter a written repayment agreement or installment plan instead of paying the full amount at once.",
+    "source": "7 CFR § 273.18(e)(3)(iv), (g)(5)",
+    "url": "https://www.law.cornell.edu/cfr/text/7/273.18"
   }
 ]

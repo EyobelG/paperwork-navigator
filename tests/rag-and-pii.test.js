@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { scrubPii } from '../src/utils/pii.js'
 import { retrieveContext } from '../src/rag/retrieve.js'
+import { reminderOffsetForDaysUntil } from '../src/utils/notify.js'
 
 const require = createRequire(import.meta.url)
 
@@ -51,4 +52,14 @@ test('retrieveContext scopes eviction facts to the selected state without exclud
   assert.ok(results.every((r) => !r.state || r.state === 'CA'))
   const caOnly = results.some((r) => r.state === 'CA')
   assert.ok(caOnly, 'expected at least one CA-specific fact to be retrievable')
+})
+
+test('reminderOffsetForDaysUntil steps through 1d/3d/7d thresholds exactly once each as a deadline approaches', () => {
+  assert.equal(reminderOffsetForDaysUntil(10), undefined, 'too far out, no reminder yet')
+  assert.equal(reminderOffsetForDaysUntil(7), 7, 'enters the 7-day window')
+  assert.equal(reminderOffsetForDaysUntil(5), 7, 'still in the 7-day window, same bucket')
+  assert.equal(reminderOffsetForDaysUntil(3), 3, 'enters the 3-day window')
+  assert.equal(reminderOffsetForDaysUntil(1), 1, 'enters the 1-day window')
+  assert.equal(reminderOffsetForDaysUntil(0), 1, 'still within 1 day')
+  assert.equal(reminderOffsetForDaysUntil(-1), undefined, 'deadline already passed')
 })

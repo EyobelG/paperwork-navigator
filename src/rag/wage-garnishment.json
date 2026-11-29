@@ -13,14 +13,14 @@
   },
   {
     "id": "cfpb-garn-001",
-    "text": "Most Social Security and SSI benefits are generally exempt from garnishment by ordinary creditors, though they can still be garnished for federal taxes, federal student loans in some cases, and child support or alimony.",
-    "source": "CFPB, \"Can my Social Security benefits be garnished?\"",
-    "url": "https://www.consumerfinance.gov/ask-cfpb/can-my-social-security-retirement-disability-or-ssi-benefits-be-garnished-or-levied-en-1157/"
+    "text": "Social Security and SSDI benefits can sometimes be garnished for government debts (like back taxes or federal student loans) or child/spousal support, generally only after a court judgment. SSI is different: it is protected from garnishment even to pay a government debt or child or spousal support, because it is a means-tested benefit.",
+    "source": "CFPB, \"Can Social Security benefits be garnished?\"",
+    "url": "https://www.consumerfinance.gov/ask-cfpb/can-social-security-benefits-be-garnished-en-1157/"
   },
   {
     "id": "fdcpa-garn-001",
-    "text": "The Fair Debt Collection Practices Act gives a consumer the right to send a written debt validation request within 30 days of first receiving collection contact, requiring the collector to verify the debt before continuing collection.",
-    "source": "CFPB, Fair Debt Collection Practices Act",
-    "url": "https://www.consumerfinance.gov/consumer-tools/debt-collection/"
+    "text": "Under the FDCPA, a debt collector must send a written validation notice within 5 days of its first contact; the consumer then has 30 days from receiving that notice to dispute the debt in writing, and the collector must stop collection until it verifies the debt.",
+    "source": "Fair Debt Collection Practices Act, 15 U.S.C. § 1692g",
+    "url": "https://www.law.cornell.edu/uscode/text/15/1692g"
   }
 ]

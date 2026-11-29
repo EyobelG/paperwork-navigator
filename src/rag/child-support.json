@@ -1,26 +1,26 @@
 [
   {
-    "id": "ocse-cs-001",
-    "text": "Federal law allows the State Department to deny or revoke a passport for anyone certified as owing more than $2,500 in past-due child support.",
-    "source": "HHS Office of Child Support Enforcement, Passport Denial Program",
-    "url": "https://www.acf.hhs.gov/css/policy-guidance/passport-denial"
+    "id": "crs-cs-001",
+    "text": "Federal law (Section 452(k) of the Social Security Act) allows the State Department to deny or revoke a passport for a person certified as owing more than $2,500 in past-due child support.",
+    "source": "Congressional Research Service, \"The Child Support Enforcement Passport Denial Program\" (IN12660)",
+    "url": "https://www.everycrsreport.com/reports/IN12660.html"
   },
   {
-    "id": "ocse-cs-002",
-    "text": "A parent can request a review and adjustment of a child support order, typically every three years or sooner if there has been a substantial change in circumstances such as job loss or a significant income change.",
-    "source": "HHS Office of Child Support Enforcement, Modifying a Child Support Order",
-    "url": "https://www.acf.hhs.gov/css/parents/modify-order"
+    "id": "usc-cs-002",
+    "text": "States must have a process letting a parent request review of a child support order roughly every 3 years, or sooner if there has been a substantial change in circumstances such as job loss or a significant income change.",
+    "source": "42 U.S.C. § 666(a)(10)",
+    "url": "https://www.law.cornell.edu/uscode/text/42/666"
   },
   {
-    "id": "ocse-cs-003",
-    "text": "Child support agencies can enforce past-due support through income withholding, intercepting tax refunds, reporting the debt to credit bureaus, and suspending driver's or professional licenses.",
-    "source": "HHS Office of Child Support Enforcement, Enforcement",
-    "url": "https://www.acf.hhs.gov/css/parents/enforcement"
+    "id": "usc-cs-003",
+    "text": "States must have procedures to enforce past-due child support through income withholding, state tax refund intercepts, reporting the debt to credit bureaus, and suspending driver's, professional, or recreational licenses.",
+    "source": "42 U.S.C. § 666(a)(1), (a)(3), (a)(7), (a)(16)",
+    "url": "https://www.law.cornell.edu/uscode/text/42/666"
   },
   {
-    "id": "ocse-cs-004",
-    "text": "A noncustodial parent who receives a notice of an income withholding order has the right to contest it, generally by raising a mistake of fact such as the wrong amount or the wrong person, through the issuing child support agency or court.",
-    "source": "HHS Office of Child Support Enforcement, Income Withholding",
-    "url": "https://www.acf.hhs.gov/css/employers/income-withholding"
+    "id": "cfr-cs-004",
+    "text": "A noncustodial parent who receives notice of an income withholding order can contest it on the basis of a mistake of fact — meaning an error in the amount of current or overdue support, or in the identity of the parent named — during the contest period described in the notice.",
+    "source": "45 CFR § 303.100(c)(2), (d)(4)",
+    "url": "https://www.law.cornell.edu/cfr/text/45/303.100"
   }
 ]

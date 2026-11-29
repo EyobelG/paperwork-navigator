@@ -1,20 +1,14 @@
 [
   {
-    "id": "doj-pp-001",
-    "text": "Before probation or parole can be revoked, due process generally requires a preliminary hearing to determine probable cause that a violation occurred, followed by a final revocation hearing where the person can present evidence and confront witnesses.",
-    "source": "U.S. Dept. of Justice, Morrissey v. Brewer due process standards summary",
-    "url": "https://www.justice.gov/"
+    "id": "morrissey-pp-001",
+    "text": "Before parole or probation can be revoked, due process requires a preliminary hearing to decide whether there is probable cause that a violation occurred, followed by a final revocation hearing where the person has the opportunity to present witnesses and evidence, and a right to confront and cross-examine adverse witnesses (which can be limited for good cause).",
+    "source": "Morrissey v. Brewer, 408 U.S. 471 (1972)",
+    "url": "https://www.law.cornell.edu/supremecourt/text/408/471"
   },
   {
-    "id": "doj-pp-002",
-    "text": "A written notice of alleged violation should state the specific conditions claimed to have been violated and the factual basis for the claim, so the person can prepare a response.",
-    "source": "U.S. Courts, Probation and Pretrial Services",
-    "url": "https://www.uscourts.gov/services-forms/probation-and-pretrial-services"
-  },
-  {
-    "id": "doj-pp-003",
-    "text": "Standard conditions commonly include reporting to a supervising officer, not committing another crime, not possessing a firearm, and obtaining permission before traveling outside the assigned district — but exact conditions vary by jurisdiction and by the individual's case, so the specific notice should be read closely rather than assumed.",
-    "source": "U.S. Courts, Probation and Pretrial Services",
-    "url": "https://www.uscourts.gov/services-forms/probation-and-pretrial-services"
+    "id": "uscourts-pp-001",
+    "text": "Standard federal conditions of probation/supervised release commonly include reporting to a supervising probation officer, not possessing a firearm or other dangerous weapon, and getting permission from the court or probation officer before traveling outside the judicial district — but exact conditions vary by district and by the individual's judgment, so the specific notice should be read closely rather than assumed.",
+    "source": "Administrative Office of the U.S. Courts, Standard Conditions of Probation and Supervised Release",
+    "url": "https://www.uscourts.gov/appendix-standard-condition-language-probation-and-supervised-release-conditions"
   }
 ]
