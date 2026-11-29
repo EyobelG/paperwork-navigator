@@ -50,7 +50,7 @@ final class HybridAIService: ObservableObject {
         let prompt = """
         \(refBlock)You are decoding a confusing official document for someone who isn't an expert in medical billing, immigration paperwork, debt collection, eviction notices, or IRS notices.
 
-        Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, or unknown), write a short plain-English summary, list any concerning red flags, and extract any deadline date mentioned (empty string if none).
+        Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, or unknown), write a plain-English summary in 2-3 sentences (no more), list at most the 3 most concerning red flags, and extract any deadline date mentioned (empty string if none).
 
         Document text:
         \"\"\"
@@ -83,6 +83,7 @@ final class HybridAIService: ObservableObject {
             let cloudModel = ai.generativeModel(
                 modelName: cloudDecodeModelName,
                 generationConfig: GenerationConfig(
+                    maxOutputTokens: 2048,
                     responseMIMEType: "application/json",
                     responseSchema: Self.decodeSchema
                 )
@@ -159,7 +160,10 @@ final class HybridAIService: ObservableObject {
 
         let start = CFAbsoluteTimeGetCurrent()
         let ai = FirebaseAI.firebaseAI(backend: .googleAI())
-        let draftModel = ai.generativeModel(modelName: cloudDraftModelName)
+        let draftModel = ai.generativeModel(
+            modelName: cloudDraftModelName,
+            generationConfig: GenerationConfig(maxOutputTokens: 800)
+        )
         let response = try await draftModel.generateContent(prompt)
         let draftOutput = response.text ?? ""
         let latencyMs = Int((CFAbsoluteTimeGetCurrent() - start) * 1000)

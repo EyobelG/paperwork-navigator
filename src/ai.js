@@ -27,6 +27,7 @@ const decodeModel = getGenerativeModel(ai, {
     generationConfig: {
       responseMimeType: 'application/json',
       schema: decodeSchema,
+      maxOutputTokens: 2048,
     },
   },
 })
@@ -79,7 +80,7 @@ function parseDecodedJson(text) {
 
 const DECODE_TASK = `You are decoding a confusing official document for someone who isn't an expert in medical billing, immigration paperwork, debt collection, eviction notices, or IRS notices.
 
-Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, or unknown), write a short plain-English summary of what it says, list any concerning red flags (overcharges, duplicate charges, missing information, risky deadlines, questionable collector or landlord conduct, escalating collection threats, incorrect proposed changes), and extract any deadline date mentioned (empty string if none). Also transcribe the full original document text you can read, verbatim, as "rawText" in the JSON.`
+Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, or unknown), write a plain-English summary in 2-3 sentences (no more), list at most the 3 most concerning red flags (overcharges, duplicate charges, missing information, risky deadlines, questionable collector or landlord conduct, escalating collection threats, incorrect proposed changes), and extract any deadline date mentioned (empty string if none). Also transcribe the full original document text you can read, verbatim, as "rawText" in the JSON.`
 
 const decodeSchemaWithRawText = Schema.object({
   properties: {
@@ -98,6 +99,7 @@ const imageDecodeModel = getGenerativeModel(ai, {
     generationConfig: {
       responseMimeType: 'application/json',
       schema: decodeSchemaWithRawText,
+      maxOutputTokens: 4096,
     },
   },
 })
@@ -172,6 +174,9 @@ const draftModel = getGenerativeModel(ai, {
   mode: InferenceMode.ONLY_IN_CLOUD,
   inCloudParams: {
     model: CLOUD_DRAFT_MODEL,
+    generationConfig: {
+      maxOutputTokens: 800,
+    },
   },
 })
 
