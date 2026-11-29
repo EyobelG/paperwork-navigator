@@ -1,5 +1,5 @@
 import './style.css'
-import aboutIllustration from './assets/about-illustration.png'
+import aboutIllustration from './assets/about-illustration.jpg'
 import { ensureSignedIn } from './firebase.js'
 import { decodeDocument, decodeDocumentImage, draftResponse, translateText, warmUpOnDeviceModel } from './ai.js'
 import { saveEntry, watchHistory } from './history.js'
@@ -54,85 +54,106 @@ const app = document.querySelector('#app')
 
 app.innerHTML = `
   <main class="shell">
-    <header>
-      <h1>Paperwork Navigator</h1>
-      <p class="tag">Decode confusing medical bills and immigration notices — instantly, privately, on your device.</p>
-    </header>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <div class="lg:col-span-5">
+        <header>
+          <h1>Paperwork Navigator</h1>
+          <p class="tag">Decode confusing medical bills and immigration notices — instantly, privately, on your device.</p>
+        </header>
 
-    <section class="hybrid-explainer">
-      <div class="hybrid-step">
-        <span class="hybrid-step-label">On-device</span>
-        <p>Gemini Nano reads your document instantly, offline-capable, private by default — nothing leaves your browser for this step.</p>
+        <section class="hybrid-explainer">
+          <div class="hybrid-step">
+            <span class="hybrid-step-label">On-device</span>
+            <p>Gemini Nano reads your document instantly, offline-capable, private by default — nothing leaves your browser for this step.</p>
+          </div>
+          <div class="hybrid-arrow" aria-hidden="true">↓</div>
+          <div class="hybrid-step">
+            <span class="hybrid-step-label">Cloud, by choice</span>
+            <p>Only when you ask for a drafted response letter does a larger cloud model step in — that's a task worth the extra reasoning power.</p>
+          </div>
+        </section>
       </div>
-      <div class="hybrid-arrow" aria-hidden="true">→</div>
-      <div class="hybrid-step">
-        <span class="hybrid-step-label">Cloud, by choice</span>
-        <p>Only when you ask for a drafted response letter does a larger cloud model step in — that's a task worth the extra reasoning power.</p>
+
+      <div class="lg:col-span-7">
+        <section class="decoder-card">
+          <section class="samples">
+            <span>Try a sample:</span>
+            <button class="chip" data-sample="bill">Medical bill</button>
+            <button class="chip" data-sample="notice">Immigration notice</button>
+          </section>
+
+          <textarea id="docInput" placeholder="Paste the text of your medical bill, EOB, or immigration notice here..."></textarea>
+
+          <div class="actions">
+            <button id="decodeBtn" class="primary">Decode instantly (on-device)</button>
+            <label class="upload" for="photoInput">Or upload a photo
+              <input type="file" id="photoInput" accept="image/png,image/jpeg" hidden />
+            </label>
+          </div>
+          <p id="photoName" class="muted hidden"></p>
+
+          <div id="decodeSkeleton" class="skeleton hidden">
+            <div class="skeleton-line skeleton-title"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line" style="width: 80%"></div>
+            <div class="skeleton-line skeleton-chip"></div>
+          </div>
+
+          <section id="result" class="result hidden">
+            <h2 id="resultType"></h2>
+            <p id="resultSummary"></p>
+            <ul id="resultFlags"></ul>
+            <p id="resultDeadline" class="deadline hidden"></p>
+
+            <div class="voice-row">
+              <select id="voiceLang" class="voice-lang">
+                ${VOICE_LANGUAGES.map((l) => `<option value="${l.lang}" data-name="${l.name}">${l.name}</option>`).join('')}
+              </select>
+              <button id="listenSummaryBtn" class="secondary" type="button">${SPEAKER_ICON} Listen to summary</button>
+            </div>
+
+            <button id="draftBtn" class="secondary">Draft a response letter (cloud)</button>
+            <div id="draftFolder" class="draft-folder hidden">
+              <div class="draft-folder-tab">
+                <span>Drafted letter</span>
+                <span class="draft-folder-actions">
+                  <button id="listenDraftBtn" class="copy-btn" type="button">${SPEAKER_ICON} Listen</button>
+                  <button id="copyDraftBtn" class="copy-btn" type="button">Copy</button>
+                </span>
+              </div>
+              <pre id="draftOutput"></pre>
+            </div>
+          </section>
+
+          <p class="status" id="status"></p>
+        </section>
       </div>
-    </section>
-
-    <section class="samples">
-      <span>Try a sample:</span>
-      <button class="chip" data-sample="bill">Medical bill</button>
-      <button class="chip" data-sample="notice">Immigration notice</button>
-    </section>
-
-    <textarea id="docInput" placeholder="Paste the text of your medical bill, EOB, or immigration notice here..."></textarea>
-
-    <div class="actions">
-      <button id="decodeBtn" class="primary">Decode instantly (on-device)</button>
-      <label class="upload" for="photoInput">Or upload a photo
-        <input type="file" id="photoInput" accept="image/png,image/jpeg" hidden />
-      </label>
     </div>
-    <p id="photoName" class="muted hidden"></p>
-
-    <div id="decodeSkeleton" class="skeleton hidden">
-      <div class="skeleton-line skeleton-title"></div>
-      <div class="skeleton-line"></div>
-      <div class="skeleton-line" style="width: 80%"></div>
-      <div class="skeleton-line skeleton-chip"></div>
-    </div>
-
-    <section id="result" class="result hidden">
-      <h2 id="resultType"></h2>
-      <p id="resultSummary"></p>
-      <ul id="resultFlags"></ul>
-      <p id="resultDeadline" class="deadline hidden"></p>
-
-      <div class="voice-row">
-        <select id="voiceLang" class="voice-lang">
-          ${VOICE_LANGUAGES.map((l) => `<option value="${l.lang}" data-name="${l.name}">${l.name}</option>`).join('')}
-        </select>
-        <button id="listenSummaryBtn" class="secondary" type="button">${SPEAKER_ICON} Listen to summary</button>
-      </div>
-
-      <button id="draftBtn" class="secondary">Draft a response letter (cloud)</button>
-      <div id="draftFolder" class="draft-folder hidden">
-        <div class="draft-folder-tab">
-          <span>Drafted letter</span>
-          <span class="draft-folder-actions">
-            <button id="listenDraftBtn" class="copy-btn" type="button">${SPEAKER_ICON} Listen</button>
-            <button id="copyDraftBtn" class="copy-btn" type="button">Copy</button>
-          </span>
-        </div>
-        <pre id="draftOutput"></pre>
-      </div>
-    </section>
 
     <section class="history">
-      <h3>Recent documents</h3>
-      <ul id="historyList"></ul>
+      <div class="history-header">
+        <h3>Recent documents</h3>
+        <button id="historyToggle" class="history-toggle hidden" type="button"></button>
+      </div>
+      <ul id="historyList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></ul>
     </section>
 
-    <p class="status" id="status"></p>
-
-    <section class="about">
-      <img src="${aboutIllustration}" alt="" class="about-illustration" />
-      <h3>Why we built this</h3>
-      <p>I opened a bill once and my stomach dropped before I even understood what I owed. A 2026 Pew survey found 73% of Americans now call healthcare costs a "very big problem" facing the country, ahead of inflation, ahead of the deficit. Immigration paperwork does the same thing to people. Miss a deadline on a USCIS notice and you can lose years of progress on a case.</p>
-      <p>Neither document was written for the person reading it. They're written for lawyers, billing departments, government reviewers. Not for someone standing in their kitchen trying to figure out if a $3,940 charge is real or a mistake.</p>
-      <p>Paperwork Navigator reads it first, on your device, instantly, privately. When you actually need more, a dispute letter or a formal response, it calls in a bigger cloud model for that one step. Not because it can. Because that step is worth it.</p>
+    <section class="about grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div class="about-prose lg:col-span-6 order-2 lg:order-1">
+        <h3>Why we built this</h3>
+        <p>I opened a bill once and my stomach dropped before I even understood what I owed. A 2026 Pew survey found 73% of Americans now call healthcare costs a "very big problem" facing the country, ahead of inflation, ahead of the deficit. Immigration paperwork does the same thing to people. Miss a deadline on a USCIS notice and you can lose years of progress on a case.</p>
+        <p>Neither document was written for the person reading it. They're written for lawyers, billing departments, government reviewers. Not for someone standing in their kitchen trying to figure out if a $3,940 charge is real or a mistake.</p>
+        <p>Paperwork Navigator reads it first, on your device, instantly, privately. When you actually need more, a dispute letter or a formal response, it calls in a bigger cloud model for that one step. Not because it can. Because that step is worth it.</p>
+      </div>
+      <div class="lg:col-span-6 order-1 lg:order-2">
+        <div class="about-frame">
+          <img src="${aboutIllustration}" alt="Editorial illustration of medical and immigration paperwork" class="about-illustration" />
+        </div>
+        <aside class="about-stat" aria-label="Pew Research Center statistic">
+          <span class="about-stat-num">73%</span>
+          <p class="about-stat-caption">of Americans call healthcare costs a &ldquo;very big problem&rdquo; facing the country — ahead of inflation and the deficit (Pew Research Center, 2026).</p>
+        </aside>
+      </div>
     </section>
   </main>
 `
@@ -312,10 +333,55 @@ el('copyDraftBtn').addEventListener('click', async () => {
   }
 })
 
+let historyExpanded = false
+let latestHistory = []
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+el('historyToggle').addEventListener('click', () => {
+  historyExpanded = !historyExpanded
+  renderHistory(latestHistory)
+})
+
+el('historyList').addEventListener('click', (event) => {
+  const card = event.target.closest('.history-card')
+  if (!card) return
+  const entry = latestHistory[Number(card.dataset.historyIndex)]
+  if (!entry) return
+  el('docInput').value = entry.rawText || entry.summary || ''
+  el('docInput').focus()
+  setStatus('Loaded document text from recent history.')
+})
+
 function renderHistory(entries) {
-  el('historyList').innerHTML = entries
-    .map((e) => `<li><strong>${e.docType}</strong> — ${e.summary.slice(0, 80)}${e.summary.length > 80 ? '…' : ''}</li>`)
-    .join('') || '<li class="muted">No documents yet.</li>'
+  latestHistory = entries
+  const toggleBtn = el('historyToggle')
+  if (entries.length > 3) {
+    toggleBtn.textContent = historyExpanded ? 'Show less' : `View all (${entries.length})`
+    toggleBtn.classList.remove('hidden')
+  } else {
+    toggleBtn.classList.add('hidden')
+  }
+
+  const visible = historyExpanded ? entries : entries.slice(0, 3)
+  el('historyList').innerHTML =
+    visible
+      .map(
+        (e, i) => `
+      <li>
+        <button type="button" class="history-card" data-history-index="${i}">
+          <span class="history-pill">${escapeHtml(e.docType)}</span>
+          <p class="history-preview">${escapeHtml(e.summary)}</p>
+        </button>
+      </li>`,
+      )
+      .join('') || '<li class="history-empty sm:col-span-2 lg:col-span-3">No documents yet.</li>'
 }
 
 ensureSignedIn()
