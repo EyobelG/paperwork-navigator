@@ -55,7 +55,7 @@ const decodeModel = getGenerativeModel(ai, {
     model: CLOUD_DECODE_MODEL,
     generationConfig: {
       responseMimeType: 'application/json',
-      schema: decodeSchema,
+      responseSchema: decodeSchema,
       maxOutputTokens: 2048,
     },
   },
@@ -147,7 +147,7 @@ const transcribeModel = getGenerativeModel(ai, {
     model: CLOUD_DECODE_MODEL,
     generationConfig: {
       responseMimeType: 'application/json',
-      schema: transcribeSchema,
+      responseSchema: transcribeSchema,
       maxOutputTokens: 4096,
     },
   },
