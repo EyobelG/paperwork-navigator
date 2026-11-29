@@ -44,7 +44,7 @@ Powered by **Firebase AI Logic hybrid inference**, the app splits document analy
 3. **Register a Web App** in Project Settings and copy the Firebase config values.
 4. **Enable Authentication:** Turn on **Anonymous** sign-in under *Authentication → Sign-in method*.
 5. **Enable Cloud Firestore:** Create a Firestore database and deploy the rules from `firestore.rules` / indexes from `firestore.indexes.json` (e.g., via `firebase deploy --only firestore`).
-6. **Configure App Check:** Register your web app with reCAPTCHA (or use a debug token for local testing) and set `VITE_RECAPTCHA_SITE_KEY` in `.env`.
+6. **Configure App Check:** This app uses App Check's debug-token provider (explicitly permitted for hackathon submissions). On first run, the browser console prints a debug token — register it under *App Check → Apps → Manage debug tokens* in the Firebase Console.
 7. **Configure Remote Config:** Add the feature flag parameter that gates the cloud-drafting step and publish the configuration.
 
 ---
@@ -69,7 +69,6 @@ Powered by **Firebase AI Logic hybrid inference**, the app splits document analy
    - `VITE_FIREBASE_STORAGE_BUCKET`
    - `VITE_FIREBASE_MESSAGING_SENDER_ID`
    - `VITE_FIREBASE_APP_ID`
-   - `VITE_RECAPTCHA_SITE_KEY`
 
 3. **Start the development server:**
    ```bash

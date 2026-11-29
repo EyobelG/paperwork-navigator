@@ -1,4 +1,5 @@
 import './style.css'
+import aboutIllustration from './assets/about-illustration.png'
 import { ensureSignedIn } from './firebase.js'
 import { decodeDocument, decodeDocumentImage, draftResponse, translateText, warmUpOnDeviceModel } from './ai.js'
 import { saveEntry, watchHistory } from './history.js'
@@ -56,6 +57,18 @@ app.innerHTML = `
       <p class="tag">Decode confusing medical bills and immigration notices — instantly, privately, on your device.</p>
     </header>
 
+    <section class="hybrid-explainer">
+      <div class="hybrid-step">
+        <span class="hybrid-step-label">On-device</span>
+        <p>Gemini Nano reads your document instantly, offline-capable, private by default — nothing leaves your browser for this step.</p>
+      </div>
+      <div class="hybrid-arrow" aria-hidden="true">→</div>
+      <div class="hybrid-step">
+        <span class="hybrid-step-label">Cloud, by choice</span>
+        <p>Only when you ask for a drafted response letter does a larger cloud model step in — that's a task worth the extra reasoning power.</p>
+      </div>
+    </section>
+
     <section class="samples">
       <span>Try a sample:</span>
       <button class="chip" data-sample="bill">Medical bill</button>
@@ -71,6 +84,13 @@ app.innerHTML = `
       </label>
     </div>
     <p id="photoName" class="muted hidden"></p>
+
+    <div id="decodeSkeleton" class="skeleton hidden">
+      <div class="skeleton-line skeleton-title"></div>
+      <div class="skeleton-line"></div>
+      <div class="skeleton-line" style="width: 80%"></div>
+      <div class="skeleton-line skeleton-chip"></div>
+    </div>
 
     <section id="result" class="result hidden">
       <h2 id="resultType"></h2>
@@ -104,6 +124,14 @@ app.innerHTML = `
     </section>
 
     <p class="status" id="status"></p>
+
+    <section class="about">
+      <img src="${aboutIllustration}" alt="" class="about-illustration" />
+      <h3>Why we built this</h3>
+      <p>I opened a bill once and my stomach dropped before I even understood what I owed. A 2026 Pew survey found 73% of Americans now call healthcare costs a "very big problem" facing the country, ahead of inflation, ahead of the deficit. Immigration paperwork does the same thing to people. Miss a deadline on a USCIS notice and you can lose years of progress on a case.</p>
+      <p>Neither document was written for the person reading it. They're written for lawyers, billing departments, government reviewers. Not for someone standing in their kitchen trying to figure out if a $3,940 charge is real or a mistake.</p>
+      <p>Paperwork Navigator reads it first, on your device, instantly, privately. When you actually need more, a dispute letter or a formal response, it calls in a bigger cloud model for that one step. Not because it can. Because that step is worth it.</p>
+    </section>
   </main>
 `
 
@@ -126,6 +154,8 @@ document.querySelectorAll('.chip').forEach((btn) => {
 async function runDecode(decodeFn, busyMessage) {
   setStatus(busyMessage)
   el('decodeBtn').disabled = true
+  el('result').classList.add('hidden')
+  el('decodeSkeleton').classList.remove('hidden')
 
   try {
     await warmUpOnDeviceModel()
@@ -143,6 +173,7 @@ async function runDecode(decodeFn, busyMessage) {
     setStatus(`Could not decode: ${err.message}`)
   } finally {
     el('decodeBtn').disabled = false
+    el('decodeSkeleton').classList.add('hidden')
   }
 }
 

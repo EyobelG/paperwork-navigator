@@ -4,7 +4,7 @@
 
 Paperwork Navigator decodes high-stakes official documents that ordinary people are expected to understand and act on under tight deadlines: **medical bills and insurance Explanations of Benefits (EOBs)**, and **immigration notices** such as USCIS Form I-797 Request for Evidence (RFE) letters.
 
-Users paste or upload a document and immediately receive a plain-English breakdown: what the document is, what it is asking for, any red flags (such as duplicate billing line items, missing required details, or urgent deadlines), and the exact response deadline. When they are ready to act, they can opt in to generate a structured, formal dispute/appeal letter (for medical billing) or response letter (for immigration notices).
+Users paste text or upload a photo of a document and immediately receive a plain-English breakdown: what the document is, what it is asking for, any red flags (such as duplicate billing line items, missing required details, or urgent deadlines), and the exact response deadline. They can have the summary read aloud, translated on the fly into one of ten languages, using the browser's own text-to-speech. When they are ready to act, they can opt in to generate a structured, formal dispute/appeal letter (for medical billing) or response letter (for immigration notices), which can also be copied or read aloud.
 
 ## How Firebase AI Logic Is Used
 
