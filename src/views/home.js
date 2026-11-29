@@ -5,8 +5,13 @@ import { isCloudDraftEnabled } from '../remoteConfig.js'
 import { SAMPLE_BILL, SAMPLE_NOTICE, SAMPLE_DEBT_COLLECTION, SAMPLE_EVICTION, SAMPLE_IRS_NOTICE } from '../samples.js'
 import { SPEAKER_ICON, VOICE_LANGUAGES, wireListenButton } from '../voice.js'
 import { state } from '../state.js'
+import { downloadDeadlineIcs, parseDeadlineDate } from '../utils/calendar.js'
+import { watchOfflineStatus } from '../utils/offline.js'
+import { extractTextFromPdf } from '../utils/pdf.js'
+import { scrubPii } from '../utils/pii.js'
 
 let historyUnsubscribe = null
+let offlineUnsubscribe = null
 
 export function renderHome(container) {
   container.innerHTML = `
@@ -46,11 +51,15 @@ export function renderHome(container) {
 
             <div class="actions">
               <button id="decodeBtn" class="primary">Decode instantly (on-device)</button>
-              <label class="upload" for="photoInput">Or upload a photo
-                <input type="file" id="photoInput" accept="image/png,image/jpeg" hidden />
+              <label class="upload" for="photoInput">Or upload photo / PDF
+                <input type="file" id="photoInput" accept="image/png,image/jpeg,application/pdf" hidden />
               </label>
             </div>
             <p id="photoName" class="muted hidden"></p>
+
+            <div id="offlineBanner" class="offline-banner hidden">
+              Offline mode: On-device decoding &amp; RAG remain available when Gemini Nano is enabled; cloud drafting requires internet.
+            </div>
 
             <div id="decodeSkeleton" class="skeleton hidden">
               <div class="skeleton-line skeleton-title"></div>
@@ -60,10 +69,18 @@ export function renderHome(container) {
             </div>
 
             <section id="result" class="result hidden">
+              <div id="telemetryBar" class="telemetry-bar hidden"></div>
               <h2 id="resultType"></h2>
               <p id="resultSummary"></p>
               <ul id="resultFlags"></ul>
-              <p id="resultDeadline" class="deadline hidden"></p>
+              <div id="ragCitations" class="rag-citations hidden">
+                <span class="rag-citations-label">Grounded in on-device reference facts</span>
+                <div id="ragChipList" class="rag-chip-list"></div>
+              </div>
+              <div id="deadlineRow" class="deadline-row hidden">
+                <p id="resultDeadline" class="deadline"></p>
+                <button id="icsBtn" class="ics-btn" type="button">Add deadline to calendar (.ics)</button>
+              </div>
 
               <div class="voice-row">
                 <select id="voiceLang" class="voice-lang">
@@ -72,10 +89,16 @@ export function renderHome(container) {
                 <button id="listenSummaryBtn" class="secondary" type="button">${SPEAKER_ICON} Listen to summary</button>
               </div>
 
+              <label class="pii-toggle">
+                <input type="checkbox" id="piiScrubToggle" checked />
+                <span>Auto-redact SSNs, emails, phones &amp; account IDs on-device before cloud drafting</span>
+              </label>
+
               <button id="draftBtn" class="secondary">Draft a response letter (cloud)</button>
               <div id="draftFolder" class="draft-folder hidden">
                 <div class="draft-folder-tab">
                   <span>Drafted letter</span>
+                  <span id="draftTelemetry" class="telemetry-pill is-cloud hidden"></span>
                   <span class="draft-folder-actions">
                     <button id="listenDraftBtn" class="copy-btn" type="button">${SPEAKER_ICON} Listen</button>
                     <button id="copyDraftBtn" class="copy-btn" type="button">Copy</button>
@@ -163,10 +186,15 @@ function wireHome() {
       currentDecoded = decoded
       currentRawText = decoded.rawText || currentRawText
       renderResult(decoded)
-      setStatus('Decoded locally. Nothing was sent to the cloud for this step.')
+      setStatus(
+        decoded.telemetry?.isLocal
+          ? 'Decoded on-device via Gemini Nano. Nothing was sent to the cloud for this step.'
+          : 'Decoded via cloud fallback (Gemini Nano not enabled on this browser).',
+      )
 
       if (state.uid) {
-        await saveEntry(state.uid, { ...decoded, draft: null })
+        const { docType, summary, redFlags, deadline, rawText } = decoded
+        await saveEntry(state.uid, { docType, summary, redFlags, deadline, rawText, draft: null })
       }
     } catch (err) {
       console.error(err)
@@ -184,17 +212,37 @@ function wireHome() {
     runDecode(() => decodeDocument(text), 'Decoding… (instant on-device, or up to ~15s on cloud fallback)')
   })
 
-  el('photoInput').addEventListener('change', () => {
+  el('photoInput').addEventListener('change', async () => {
     const file = el('photoInput').files[0]
     if (!file) return
     const nameEl = el('photoName')
     nameEl.textContent = `Selected: ${file.name}`
     nameEl.classList.remove('hidden')
+
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
+    if (isPdf) {
+      setStatus('Extracting text from PDF locally in your browser…')
+      try {
+        const text = await extractTextFromPdf(file)
+        el('docInput').value = text
+        currentRawText = text
+        await runDecode(() => decodeDocument(text), 'Decoding extracted PDF text… (on-device first)')
+      } catch (err) {
+        console.error(err)
+        setStatus(err.message || 'Could not read PDF.')
+      }
+      return
+    }
+
     runDecode(() => decodeDocumentImage(file), 'Reading photo and decoding… (up to ~15s on cloud fallback)')
   })
 
   el('draftBtn').addEventListener('click', async () => {
     if (!currentDecoded) return
+    if (!navigator.onLine) {
+      setStatus('You are offline. Cloud drafting requires an internet connection.')
+      return
+    }
 
     const enabled = await isCloudDraftEnabled()
     if (!enabled) {
@@ -202,18 +250,37 @@ function wireHome() {
       return
     }
 
-    setStatus('Drafting response in the cloud…')
+    const shouldScrub = el('piiScrubToggle').checked
+    const { scrubbedText, count } = shouldScrub
+      ? scrubPii(currentRawText)
+      : { scrubbedText: currentRawText, count: 0 }
+
+    setStatus(
+      count > 0
+        ? `Masked ${count} sensitive identifier(s) locally. Drafting response in the cloud…`
+        : 'Drafting response in the cloud…',
+    )
     el('draftBtn').disabled = true
 
     try {
       await warmUpOnDeviceModel()
-      const draft = await draftResponse(currentRawText, currentDecoded)
-      el('draftOutput').textContent = draft
+      const draftResult = await draftResponse(scrubbedText, currentDecoded)
+      el('draftOutput').textContent = draftResult.text
+      const draftTelemetryEl = el('draftTelemetry')
+      if (draftResult.telemetry) {
+        draftTelemetryEl.textContent = `${draftResult.telemetry.model} · ${draftResult.telemetry.latencyMs}ms`
+        draftTelemetryEl.classList.remove('hidden')
+      }
       el('draftFolder').classList.remove('hidden')
-      setStatus('Draft ready. This step used the cloud model for deeper reasoning.')
+      setStatus(
+        count > 0
+          ? `Draft ready via ${draftResult.telemetry?.model || 'cloud'}. Masked ${count} identifier(s) locally before sending.`
+          : 'Draft ready. This step used the cloud model for deeper reasoning.',
+      )
 
       if (state.uid) {
-        await saveEntry(state.uid, { ...currentDecoded, draft })
+        const { docType, summary, redFlags, deadline, rawText } = currentDecoded
+        await saveEntry(state.uid, { docType, summary, redFlags, deadline, rawText, draft: draftResult.text })
       }
     } catch (err) {
       console.error(err)
@@ -225,18 +292,68 @@ function wireHome() {
 
   function renderResult(decoded) {
     el('result').classList.remove('hidden')
+
+    const telemetryBar = el('telemetryBar')
+    if (decoded.telemetry) {
+      const { isLocal, model, latencyMs, mode } = decoded.telemetry
+      const ragCount = decoded.ragMatches?.length || 0
+      telemetryBar.innerHTML = `
+        <span class="telemetry-pill ${isLocal ? 'is-local' : 'is-cloud'}">${isLocal ? 'On-Device' : 'Cloud Fallback'}: ${escapeHtml(model)}</span>
+        <span class="telemetry-pill">${latencyMs}ms · ${escapeHtml(mode)}</span>
+        <span class="telemetry-pill">On-Device RAG: ${ragCount} fact${ragCount === 1 ? '' : 's'}</span>
+      `
+      telemetryBar.classList.remove('hidden')
+    } else {
+      telemetryBar.classList.add('hidden')
+    }
+
     el('resultType').textContent = describeDocType(decoded.docType)
     el('resultSummary').textContent = decoded.summary
-    el('resultFlags').innerHTML = decoded.redFlags.map((f) => `<li>${f}</li>`).join('')
+    el('resultFlags').innerHTML = decoded.redFlags.map((f) => `<li>${escapeHtml(f)}</li>`).join('')
+
+    const ragEl = el('ragCitations')
+    const ragList = el('ragChipList')
+    if (decoded.ragMatches?.length) {
+      ragList.innerHTML = decoded.ragMatches
+        .map(
+          (m) =>
+            `<span class="rag-chip" title="${escapeHtml(m.text)}"><strong>${escapeHtml(m.id || m.source || 'Ref')}</strong>${m.title ? ` · ${escapeHtml(m.title)}` : ''}</span>`,
+        )
+        .join('')
+      ragEl.classList.remove('hidden')
+    } else {
+      ragEl.classList.add('hidden')
+    }
+
+    const deadlineRow = el('deadlineRow')
     const deadlineEl = el('resultDeadline')
+    const icsBtn = el('icsBtn')
     if (decoded.deadline) {
       deadlineEl.textContent = `Deadline found: ${decoded.deadline}`
-      deadlineEl.classList.remove('hidden')
+      deadlineRow.classList.remove('hidden')
+      icsBtn.classList.toggle('hidden', !parseDeadlineDate(decoded.deadline))
     } else {
-      deadlineEl.classList.add('hidden')
+      deadlineRow.classList.add('hidden')
     }
     el('draftFolder').classList.add('hidden')
+    el('draftTelemetry').classList.add('hidden')
   }
+
+  el('icsBtn').addEventListener('click', () => {
+    if (!currentDecoded?.deadline) return
+    const ok = downloadDeadlineIcs({
+      title: `${describeDocType(currentDecoded.docType)} Deadline`,
+      deadlineText: currentDecoded.deadline,
+      summary: currentDecoded.summary,
+    })
+    setStatus(ok ? 'Downloaded calendar reminder (.ics).' : 'Could not parse an exact calendar date.')
+  })
+
+  if (offlineUnsubscribe) offlineUnsubscribe()
+  offlineUnsubscribe = watchOfflineStatus((isOffline) => {
+    el('offlineBanner').classList.toggle('hidden', !isOffline)
+    el('draftBtn').disabled = isOffline
+  })
 
   wireListenButton('listenSummaryBtn', () => currentDecoded?.summary, { translateText, setStatus })
   wireListenButton('listenDraftBtn', () => el('draftOutput').textContent, { translateText, setStatus })

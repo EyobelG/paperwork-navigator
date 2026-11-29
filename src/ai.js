@@ -1,4 +1,4 @@
-import { getGenerativeModel, InferenceMode, Schema } from 'firebase/ai'
+import { getGenerativeModel, InferenceMode, InferenceSource, Schema } from 'firebase/ai'
 import { ai } from './firebase.js'
 import { retrieveContext, formatReferenceBlock } from './rag/retrieve.js'
 
@@ -101,8 +101,22 @@ const imageDecodeModel = getGenerativeModel(ai, {
   },
 })
 
+function buildTelemetry(response, fallbackModel, mode, startedAt) {
+  const source = response?.inferenceSource || InferenceSource.IN_CLOUD
+  const isLocal = source === InferenceSource.ON_DEVICE
+  return {
+    source,
+    isLocal,
+    mode,
+    model: isLocal ? 'Gemini Nano (on-device)' : fallbackModel,
+    latencyMs: Math.round(performance.now() - startedAt),
+  }
+}
+
 export async function decodeDocument(rawText) {
-  const referenceBlock = formatReferenceBlock(retrieveContext(rawText))
+  const startedAt = performance.now()
+  const ragMatches = retrieveContext(rawText)
+  const referenceBlock = formatReferenceBlock(ragMatches)
   const prompt = `${referenceBlock}${DECODE_TASK.replace(' Also transcribe the full original document text you can read, verbatim, as "rawText" in the JSON.', '')}
 
 Document text:
@@ -113,7 +127,12 @@ ${rawText}
 ${DECODE_JSON_INSTRUCTIONS}`
 
   const result = await decodeModel.generateContent(prompt)
-  return { ...parseDecodedJson(result.response.text()), rawText }
+  return {
+    ...parseDecodedJson(result.response.text()),
+    rawText,
+    ragMatches,
+    telemetry: buildTelemetry(result.response, CLOUD_DECODE_MODEL, 'PREFER_ON_DEVICE', startedAt),
+  }
 }
 
 async function fileToGenerativePart(file) {
@@ -127,6 +146,7 @@ async function fileToGenerativePart(file) {
 }
 
 export async function decodeDocumentImage(imageFile) {
+  const startedAt = performance.now()
   const imagePart = await fileToGenerativePart(imageFile)
   const prompt = `${DECODE_TASK}
 
@@ -135,7 +155,14 @@ Respond with ONLY a single JSON object, no markdown fences, no extra text, match
 
   const result = await imageDecodeModel.generateContent([prompt, imagePart])
   const parsed = parseDecodedJson(result.response.text())
-  return { ...parsed, rawText: parsed.rawText || parsed.summary }
+  const rawText = parsed.rawText || parsed.summary
+  const ragMatches = retrieveContext(rawText)
+  return {
+    ...parsed,
+    rawText,
+    ragMatches,
+    telemetry: buildTelemetry(result.response, CLOUD_DECODE_MODEL, 'PREFER_ON_DEVICE', startedAt),
+  }
 }
 
 // Step 2: user-initiated, cloud-only — drafting a formal letter needs deeper
@@ -161,13 +188,13 @@ const DRAFT_INSTRUCTIONS = {
 }
 
 export async function draftResponse(rawText, decoded) {
+  const startedAt = performance.now()
   const instructions =
     DRAFT_INSTRUCTIONS[decoded.docType] ||
     'Draft a formal, polite response letter addressing the document, acknowledging any deadline and what the recipient intends to do next.'
 
-  const referenceBlock = formatReferenceBlock(
-    retrieveContext(`${rawText} ${decoded.summary} ${decoded.redFlags.join(' ')}`),
-  )
+  const ragMatches = retrieveContext(`${rawText} ${decoded.summary} ${decoded.redFlags.join(' ')}`)
+  const referenceBlock = formatReferenceBlock(ragMatches)
 
   const prompt = `${referenceBlock}Original document:
 """
@@ -182,7 +209,11 @@ ${instructions}
 Keep it under 300 words. Leave [Your Name] and [Date] as placeholders for the user to fill in.`
 
   const result = await draftModel.generateContent(prompt)
-  return result.response.text()
+  return {
+    text: result.response.text(),
+    telemetry: buildTelemetry(result.response, CLOUD_DRAFT_MODEL, 'ONLY_IN_CLOUD', startedAt),
+    ragMatches,
+  }
 }
 
 // Used only for the "listen in another language" feature: on-device first
