@@ -8,6 +8,10 @@ export function renderLegalPage(container) {
         <p class="tag">Last updated: November 2026</p>
       </header>
 
+      <p style="color: var(--danger); background: var(--danger-soft); border: 1px solid var(--danger-border); border-radius: 10px; padding: 12px 16px; font-weight: 700;">
+        ⚠ Not legal, medical, financial, or immigration advice. Nothing this app generates is a substitute for a licensed professional. AI outputs can be wrong or incomplete — always verify against your original document.
+      </p>
+
       <section class="doc-section">
         <h2>What's stored, and where</h2>
         <p>When you decode a document, the summary, red flags, deadline, document type, original document text, and any drafted letter are saved to <strong>Cloud Firestore</strong>. Before anything is written to Cloud Firestore, our local PII scrubber automatically masks sensitive identifiers (such as Social Security numbers, EINs, emails, phone numbers, and account IDs) on-device so raw SSNs are never collected or stored in the database.</p>

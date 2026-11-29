@@ -118,6 +118,9 @@ export function renderHome(container) {
             </div>
 
             <section id="result" class="result hidden">
+              <p class="not-legal-advice-banner" style="color: var(--danger); background: var(--danger-soft); border: 1px solid var(--danger-border); border-radius: 10px; padding: 10px 14px; font-weight: 700; margin-bottom: 10px;">
+                ⚠ Not legal, medical, financial, or immigration advice. This is AI-generated and can be wrong — verify everything against your original document and consult a qualified professional before acting.
+              </p>
               <div id="telemetryBar" class="telemetry-bar hidden"></div>
               <h2 id="resultType"></h2>
               <p id="resultSummary"></p>

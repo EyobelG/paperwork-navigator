@@ -390,6 +390,18 @@ private struct DecodeView: View {
     @ViewBuilder
     private func resultCard(_ result: DecodedResult) -> some View {
         VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                Text("Not legal, medical, financial, or immigration advice. This is AI-generated and can be wrong — verify everything against your original document and consult a qualified professional before acting.")
+                    .font(.footnote.weight(.bold))
+            }
+            .foregroundStyle(DesignTokens.danger)
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(DesignTokens.dangerSoft)
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(DesignTokens.dangerBorder, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+
             // Live Hybrid Telemetry Pills
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
