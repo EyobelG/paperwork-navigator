@@ -1,0 +1,124 @@
+import Foundation
+
+enum DocType: String, Codable, CaseIterable {
+    case medicalBill = "medical_bill"
+    case immigrationNotice = "immigration_notice"
+    case debtCollection = "debt_collection"
+    case evictionNotice = "eviction_notice"
+    case irsNotice = "irs_notice"
+    case unknown = "unknown"
+
+    var displayName: String {
+        switch self {
+        case .medicalBill: return "Medical bill / EOB"
+        case .immigrationNotice: return "Immigration notice"
+        case .debtCollection: return "Debt collection letter"
+        case .evictionNotice: return "Eviction notice"
+        case .irsNotice: return "IRS notice"
+        case .unknown: return "Unrecognized document"
+        }
+    }
+}
+
+struct RagFact: Codable, Identifiable, Hashable {
+    let id: String
+    let title: String?
+    let text: String
+    let source: String
+}
+
+struct InferenceTelemetry: Hashable {
+    let isLocal: Bool
+    let modelName: String
+    let modeLabel: String
+    let latencyMs: Int
+}
+
+struct DecodedResult: Hashable {
+    let docType: DocType
+    let summary: String
+    let redFlags: [String]
+    let deadline: String
+    let rawText: String
+    let ragMatches: [RagFact]
+    let telemetry: InferenceTelemetry
+}
+
+struct HistoryEntry: Identifiable, Hashable {
+    let id: String
+    let docType: DocType
+    let summary: String
+    let redFlags: [String]
+    let deadline: String
+    let rawText: String
+    let draft: String?
+    let createdAt: Date?
+}
+
+enum SampleDocuments {
+    struct Item: Identifiable {
+        let id: String
+        let label: String
+        let text: String
+    }
+
+    static let all: [Item] = [
+        Item(
+            id: "bill",
+            label: "Medical bill",
+            text: """
+            EXPLANATION OF BENEFITS — MERCY GENERAL HOSPITAL
+            Patient: Jordan Rivera | Claim #: MGH-882410 | Date of Service: 10/14/2026
+            Line 1: 99284 Emergency Dept Visit Level 4 — Billed: $1,840.00 | Plan Paid: $1,200.00 | You Owe: $640.00
+            Line 2: J3490 Unclassified Drugs — Billed: $1,970.00 | Denied (Duplicate Line) | You Owe: $1,970.00
+            Line 3: J3490 Unclassified Drugs — Billed: $1,970.00 | Plan Paid: $0.00 | You Owe: $1,970.00
+            TOTAL PATIENT RESPONSIBILITY: $4,580.00
+            Payment or written appeal due by December 15, 2026 to avoid collections referral.
+            """
+        ),
+        Item(
+            id: "notice",
+            label: "Immigration notice",
+            text: """
+            U.S. CITIZENSHIP AND IMMIGRATION SERVICES — FORM I-797E
+            REQUEST FOR EVIDENCE (RFE) | Receipt #: IOE-09-24819204
+            Application: I-485 Application to Register Permanent Residence
+            USCIS cannot make a decision without additional evidence:
+            1. Submit Form I-864 Affidavit of Support signed by sponsor with 2025 IRS Tax Return Transcript.
+            2. Submit certified English translation of birth certificate.
+            DEADLINE: Your response must be received by USCIS no later than January 12, 2027. Failure to respond may result in denial.
+            """
+        ),
+        Item(
+            id: "debt",
+            label: "Debt collection",
+            text: """
+            APEX RECOVERY ASSOCIATES LLC — INITIAL COLLECTION NOTICE
+            Account #: 449102883 | Original Creditor: Summit Wireless | Amount Due: $842.19
+            Unless you notify this office within 30 days after receiving this notice that you dispute the validity of this debt, we will assume this debt is valid. Immediate wage garnishment will begin in 10 days if unpaid.
+            Respond by December 20, 2026.
+            """
+        ),
+        Item(
+            id: "eviction",
+            label: "Eviction notice",
+            text: """
+            THREE-DAY NOTICE TO PAY RENT OR QUIT
+            Property: 412 Oakwood Ave, Apt 4B | Past Due Rent: $2,150.00 (November 2026)
+            Late Fee Assessed: $450.00 | Total Demanded: $2,600.00
+            You must pay in full or vacate the premises within 3 days (by December 2, 2026) or unlawful detainer proceedings will be filed.
+            """
+        ),
+        Item(
+            id: "irs",
+            label: "IRS notice",
+            text: """
+            DEPARTMENT OF THE TREASURY — INTERNAL REVENUE SERVICE
+            Notice: CP2000 | Tax Year: 2025 | Notice Date: November 10, 2026
+            Proposed Amount Due: $3,412.00 (includes $480.00 substantial understatement penalty)
+            Information reported by third parties (Form 1099-B) does not match your return.
+            If you do not agree, send your signed Response Form and supporting documentation by December 10, 2026.
+            """
+        )
+    ]
+}

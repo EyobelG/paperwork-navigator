@@ -1,6 +1,6 @@
 # Paperwork Navigator
 
-Paperwork Navigator is a web application built for the **#BuildHybridAI 2026** Firebase hackathon on Devpost. It decodes confusing, high-stakes official documents—**medical bills / EOBs**, **immigration notices (USCIS Form I-797)**, **debt collection letters**, **eviction notices**, and **IRS notices (CP14/CP2000/CP504/CP91)**—and helps users draft formal responses.
+Paperwork Navigator is a multi-platform (**Web + iOS**) application built for the **#BuildHybridAI 2026** Firebase hackathon on Devpost. It decodes confusing, high-stakes official documents—**medical bills / EOBs**, **immigration notices (USCIS Form I-797)**, **debt collection letters**, **eviction notices**, and **IRS notices (CP14/CP2000/CP504/CP91)**—and helps users draft formal responses.
 
 Powered by **Firebase AI Logic hybrid inference** and an **on-device TF-IDF RAG layer**, the app splits document analysis into an on-device-first triage pass and an opt-in cloud drafting pass.
 
@@ -71,6 +71,17 @@ Powered by **Firebase AI Logic hybrid inference** and an **on-device TF-IDF RAG 
    ```bash
    npm run build
    ```
+
+---
+
+## Running the iOS App (`ios/PaperworkNavigator`)
+
+1. Open `ios/PaperworkNavigator/PaperworkNavigator.xcodeproj` in **Xcode 26+** (iOS 26 SDK required for Apple Foundation Models).
+2. Register an iOS app in your Firebase project (`com.paperworknavigator.app`) and drop your `GoogleService-Info.plist` into `ios/PaperworkNavigator/` (it is gitignored so secrets are never committed).
+3. Build and run on an iOS 26 Simulator or Apple Intelligence–capable iPhone/iPad:
+   - Step 1 runs locally via **Apple Foundation Models** (`SystemLanguageModel.default`) when available, falling back to `gemini-3.5-flash-lite` via `FirebaseAILogic`.
+   - Step 2 drafts formal letters via `gemini-3.8-flash` (`ONLY_IN_CLOUD`), gated by Remote Config and scrubbed locally by `PiiScrubber.swift`.
+   - Uses `PDFKit` + on-device `Vision` OCR, shared BM25 RAG JSON corpora, `EventKit` calendar reminders, and `AVSpeechSynthesizer`.
 
 ---
 
