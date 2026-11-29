@@ -7,7 +7,21 @@ import debtCollection from './debt-collection.json'
 import eviction from './eviction.json'
 import irsNotices from './irs-notices.json'
 
-const CORPUS = [...hcpcs, ...uscis, ...debtCollection, ...eviction, ...irsNotices]
+// Tag each entry with the docType it belongs to, so retrieval can be scoped
+// to the right corpus once a docType is known — otherwise BM25's exact-code
+// boost can let an unrelated corpus (e.g. IRS notice codes) outscore the
+// actually-relevant one for a document that doesn't use many code-like tokens.
+function tag(entries, docType) {
+  return entries.map((e) => ({ ...e, docType }))
+}
+
+const CORPUS = [
+  ...tag(hcpcs, 'medical_bill'),
+  ...tag(uscis, 'immigration_notice'),
+  ...tag(debtCollection, 'debt_collection'),
+  ...tag(eviction, 'eviction_notice'),
+  ...tag(irsNotices, 'irs_notice'),
+]
 
 const STOPWORDS = new Set([
   'the', 'a', 'an', 'and', 'or', 'of', 'to', 'in', 'for', 'is', 'on', 'that',
@@ -86,14 +100,14 @@ const queryCache = new Map()
  * Retrieve the topK most relevant reference facts from the curated
  * knowledge base using inverted-index BM25 + exact code boosting + LRU cache.
  */
-export function retrieveContext(queryText, topK = 3) {
+export function retrieveContext(queryText, topK = 3, docTypeFilter = null) {
   if (!queryText || topK <= 0) return []
   const queryTokens = tokenize(queryText)
   if (queryTokens.length === 0) return []
 
   // Deduplicate query terms while preserving order for cache key stability.
   const uniqueTerms = [...new Set(queryTokens)]
-  const cacheKey = `${topK}:${uniqueTerms.join(' ')}`
+  const cacheKey = `${topK}:${docTypeFilter || 'all'}:${uniqueTerms.join(' ')}`
   const cached = queryCache.get(cacheKey)
   if (cached) {
     queryCache.delete(cacheKey)
@@ -107,6 +121,7 @@ export function retrieveContext(queryText, topK = 3) {
     if (!postings) continue
     for (let j = 0; j < postings.length; j++) {
       const { docIndex, weight } = postings[j]
+      if (docTypeFilter && CORPUS[docIndex].docType !== docTypeFilter) continue
       if (scoreBuffer[docIndex] === 0) touched.push(docIndex)
       scoreBuffer[docIndex] += weight
     }

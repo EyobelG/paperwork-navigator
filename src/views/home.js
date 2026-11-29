@@ -1,5 +1,5 @@
 import aboutIllustration from '../assets/about-illustration.jpg'
-import { decodeDocument, decodeDocumentImage, draftResponse, translateText, warmUpOnDeviceModel } from '../ai.js'
+import { DECODE_MODES, decodeDocument, decodeDocumentImage, draftResponse, explainDeeper, translateText, warmUpOnDeviceModel } from '../ai.js'
 import { saveEntry, watchHistory } from '../history.js'
 import { isCloudDraftEnabled } from '../remoteConfig.js'
 import { SAMPLE_BILL, SAMPLE_NOTICE, SAMPLE_DEBT_COLLECTION, SAMPLE_EVICTION, SAMPLE_IRS_NOTICE } from '../samples.js'
@@ -49,10 +49,22 @@ export function renderHome(container) {
 
             <textarea id="docInput" placeholder="Paste the text of your medical bill, EOB, or immigration notice here..."></textarea>
 
+            <section class="mode-select">
+              <span>Explain this as:</span>
+              <div id="modeChips" class="mode-chips" role="radiogroup" aria-label="Explanation mode">
+                ${Object.entries(DECODE_MODES)
+                  .map(
+                    ([key, m], i) =>
+                      `<button type="button" class="mode-chip${i === 0 ? ' is-active' : ''}" data-mode="${key}" aria-pressed="${i === 0}">${m.label}</button>`,
+                  )
+                  .join('')}
+              </div>
+            </section>
+
             <div class="actions">
               <button id="decodeBtn" class="primary">Decode instantly (on-device)</button>
-              <label class="upload" for="photoInput">Or upload photo / PDF
-                <input type="file" id="photoInput" accept="image/png,image/jpeg,application/pdf" hidden />
+              <label class="upload" for="photoInput">Scan a document (camera, photo, or PDF)
+                <input type="file" id="photoInput" accept="image/png,image/jpeg,application/pdf" capture="environment" hidden />
               </label>
             </div>
             <p id="photoName" class="muted hidden"></p>
@@ -94,7 +106,21 @@ export function renderHome(container) {
                 <span>Auto-redact SSNs, emails, phones &amp; account IDs on-device before cloud drafting</span>
               </label>
 
-              <button id="draftBtn" class="secondary">Draft a response letter (cloud)</button>
+              <div class="cloud-actions">
+                <button id="explainBtn" class="secondary">Explain this deeper (cloud)</button>
+                <button id="draftBtn" class="secondary">Draft a response letter (cloud)</button>
+              </div>
+              <div id="explainFolder" class="draft-folder hidden">
+                <div class="draft-folder-tab">
+                  <span>Full breakdown</span>
+                  <span id="explainTelemetry" class="telemetry-pill is-cloud hidden"></span>
+                  <span class="draft-folder-actions">
+                    <button id="listenExplainBtn" class="copy-btn" type="button">${SPEAKER_ICON} Listen</button>
+                    <button id="copyExplainBtn" class="copy-btn" type="button">Copy</button>
+                  </span>
+                </div>
+                <pre id="explainOutput"></pre>
+              </div>
               <div id="draftFolder" class="draft-folder hidden">
                 <div class="draft-folder-tab">
                   <span>Drafted letter</span>
@@ -149,10 +175,22 @@ function wireHome() {
   const statusEl = el('status')
   let currentDecoded = null
   let currentRawText = ''
+  let currentMode = 'auto'
 
   function setStatus(msg) {
     statusEl.textContent = msg
   }
+
+  el('modeChips').addEventListener('click', (event) => {
+    const btn = event.target.closest('.mode-chip')
+    if (!btn) return
+    currentMode = btn.dataset.mode
+    el('modeChips').querySelectorAll('.mode-chip').forEach((chip) => {
+      const active = chip === btn
+      chip.classList.toggle('is-active', active)
+      chip.setAttribute('aria-pressed', String(active))
+    })
+  })
 
   const SAMPLES_BY_KEY = {
     bill: SAMPLE_BILL,
@@ -209,7 +247,7 @@ function wireHome() {
     const text = el('docInput').value.trim()
     if (!text) return setStatus('Paste a document or upload a photo first.')
     currentRawText = text
-    runDecode(() => decodeDocument(text), 'Decoding… (instant on-device, or up to ~15s on cloud fallback)')
+    runDecode(() => decodeDocument(text, currentMode), 'Decoding… (instant on-device, or up to ~15s on cloud fallback)')
   })
 
   el('photoInput').addEventListener('change', async () => {
@@ -226,7 +264,7 @@ function wireHome() {
         const text = await extractTextFromPdf(file)
         el('docInput').value = text
         currentRawText = text
-        await runDecode(() => decodeDocument(text), 'Decoding extracted PDF text… (on-device first)')
+        await runDecode(() => decodeDocument(text, currentMode), 'Decoding extracted PDF text… (on-device first)')
       } catch (err) {
         console.error(err)
         setStatus(err.message || 'Could not read PDF.')
@@ -234,7 +272,51 @@ function wireHome() {
       return
     }
 
-    runDecode(() => decodeDocumentImage(file), 'Reading photo and decoding… (up to ~15s on cloud fallback)')
+    runDecode(() => decodeDocumentImage(file, currentMode), 'Reading photo and decoding… (up to ~15s on cloud fallback)')
+  })
+
+  el('explainBtn').addEventListener('click', async () => {
+    if (!currentDecoded) return
+    if (!navigator.onLine) {
+      setStatus('You are offline. The deeper cloud explanation requires an internet connection.')
+      return
+    }
+
+    const enabled = await isCloudDraftEnabled()
+    if (!enabled) {
+      setStatus('Cloud features are currently disabled via Remote Config.')
+      return
+    }
+
+    const shouldScrub = el('piiScrubToggle').checked
+    const { scrubbedText, count } = shouldScrub
+      ? scrubPii(currentRawText)
+      : { scrubbedText: currentRawText, count: 0 }
+
+    setStatus(
+      count > 0
+        ? `Masked ${count} sensitive identifier(s) locally. Getting a deeper explanation from the cloud…`
+        : 'Getting a deeper explanation from the cloud…',
+    )
+    el('explainBtn').disabled = true
+
+    try {
+      await warmUpOnDeviceModel()
+      const explainResult = await explainDeeper(scrubbedText, currentDecoded)
+      el('explainOutput').textContent = explainResult.text
+      const explainTelemetryEl = el('explainTelemetry')
+      if (explainResult.telemetry) {
+        explainTelemetryEl.textContent = `${explainResult.telemetry.model} · ${explainResult.telemetry.latencyMs}ms`
+        explainTelemetryEl.classList.remove('hidden')
+      }
+      el('explainFolder').classList.remove('hidden')
+      setStatus('Full breakdown ready. This step used the cloud model for deeper reasoning.')
+    } catch (err) {
+      console.error(err)
+      setStatus(`Could not get a deeper explanation: ${err.message}`)
+    } finally {
+      el('explainBtn').disabled = false
+    }
   })
 
   el('draftBtn').addEventListener('click', async () => {
@@ -337,6 +419,8 @@ function wireHome() {
     }
     el('draftFolder').classList.add('hidden')
     el('draftTelemetry').classList.add('hidden')
+    el('explainFolder').classList.add('hidden')
+    el('explainTelemetry').classList.add('hidden')
   }
 
   el('icsBtn').addEventListener('click', () => {
@@ -353,15 +437,31 @@ function wireHome() {
   offlineUnsubscribe = watchOfflineStatus((isOffline) => {
     el('offlineBanner').classList.toggle('hidden', !isOffline)
     el('draftBtn').disabled = isOffline
+    el('explainBtn').disabled = isOffline
   })
 
   wireListenButton('listenSummaryBtn', () => currentDecoded?.summary, { translateText, setStatus })
   wireListenButton('listenDraftBtn', () => el('draftOutput').textContent, { translateText, setStatus })
+  wireListenButton('listenExplainBtn', () => el('explainOutput').textContent, { translateText, setStatus })
 
   el('copyDraftBtn').addEventListener('click', async () => {
     const btn = el('copyDraftBtn')
     try {
       await navigator.clipboard.writeText(el('draftOutput').textContent)
+      btn.textContent = 'Copied'
+      setTimeout(() => {
+        btn.textContent = 'Copy'
+      }, 1500)
+    } catch (err) {
+      console.error(err)
+      setStatus('Could not copy to clipboard.')
+    }
+  })
+
+  el('copyExplainBtn').addEventListener('click', async () => {
+    const btn = el('copyExplainBtn')
+    try {
+      await navigator.clipboard.writeText(el('explainOutput').textContent)
       btn.textContent = 'Copied'
       setTimeout(() => {
         btn.textContent = 'Copy'
