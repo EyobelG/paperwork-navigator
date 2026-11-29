@@ -13,6 +13,7 @@
 		2BF36C4416B2CB5DAA98C6EA /* SpeechService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F809974E923535185CDD237D /* SpeechService.swift */; };
 		30481DFFCDA54FDC5E02CDEB /* PdfExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF66435F67526BAA0C13905B /* PdfExtractor.swift */; };
 		3FCDD2B4970BE7D95E3E1EFC /* HybridAIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543B32588E0445364875D0D4 /* HybridAIService.swift */; };
+		4EA5375D1DEB468300B4871B /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3157FE895A5D9C82BD981E4E /* DesignTokens.swift */; };
 		4FD04072CB27C4DCE5F99684 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = EB037D041C929D3E5355C8FB /* FirebaseAppCheck */; };
 		751A4BE3B8A1BE0390EE418F /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = BF13293D5C6A1BA75E48DA55 /* FirebaseCore */; };
 		7BDB4B55AEFB2539288A37CD /* PaperworkNavigatorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A47D8618F609D5B90054726C /* PaperworkNavigatorApp.swift */; };
@@ -25,6 +26,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		3157FE895A5D9C82BD981E4E /* DesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTokens.swift; sourceTree = "<group>"; };
 		43951EC13718B7977F5B08FB /* PiiScrubber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PiiScrubber.swift; sourceTree = "<group>"; };
 		451C4DD80B4F639FA2A08A82 /* PaperworkModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperworkModels.swift; sourceTree = "<group>"; };
 		543B32588E0445364875D0D4 /* HybridAIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HybridAIService.swift; sourceTree = "<group>"; };
@@ -54,6 +56,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		22D12357847921954E56662A /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				3157FE895A5D9C82BD981E4E /* DesignTokens.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
 		4ECAE7C6392930F6E176163E = {
 			isa = PBXGroup;
 			children = (
@@ -68,6 +78,7 @@
 				A47D8618F609D5B90054726C /* PaperworkNavigatorApp.swift */,
 				A2704EEE37651153F09B6D11 /* Models */,
 				B7C36CCDFDA9AAF7CC591997 /* Services */,
+				22D12357847921954E56662A /* Theme */,
 				B1E18416BC7549A9BCEFD50D /* Views */,
 			);
 			path = Sources;
@@ -180,6 +191,7 @@
 			files = (
 				F6F5FC39EBEF2AF4F63CBFAF /* CalendarHelper.swift in Sources */,
 				205A34837EA022EBE6581B8A /* ContentView.swift in Sources */,
+				4EA5375D1DEB468300B4871B /* DesignTokens.swift in Sources */,
 				3FCDD2B4970BE7D95E3E1EFC /* HybridAIService.swift in Sources */,
 				C17595B9F99A4B3BEACD38FD /* PaperworkModels.swift in Sources */,
 				7BDB4B55AEFB2539288A37CD /* PaperworkNavigatorApp.swift in Sources */,

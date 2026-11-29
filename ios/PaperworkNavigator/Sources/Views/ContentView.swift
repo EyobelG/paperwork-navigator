@@ -25,12 +25,12 @@ struct ContentView: View {
 
             HowItWorksView()
                 .tabItem {
-                    Label("How It Works", systemImage: "cpu")
+                    Label("How It Works", systemImage: "questionmark.circle")
                 }
                 .tag(2)
         }
         .preferredColorScheme(.dark)
-        .tint(Color(red: 0.36, green: 0.72, blue: 0.98))
+        .tint(DesignTokens.accent)
     }
 }
 
@@ -55,15 +55,20 @@ private struct DecodeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: DesignTokens.spaceL) {
+                    Text("Paperwork Navigator")
+                        .font(AppFont.display)
+                        .foregroundStyle(DesignTokens.textPrimary)
+                        .padding(.top, DesignTokens.spaceS)
+
                     sampleChips
                     inputSection
                     actionButtons
 
                     if !statusText.isEmpty || !aiService.statusMessage.isEmpty {
                         Text(statusText.isEmpty ? aiService.statusMessage : statusText)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .font(AppFont.caption)
+                            .foregroundStyle(DesignTokens.muted)
                     }
 
                     if let decoded {
@@ -72,7 +77,8 @@ private struct DecodeView: View {
                 }
                 .padding()
             }
-            .navigationTitle("Paperwork Navigator")
+            .background(DesignTokens.bg)
+            .navigationBarTitleDisplayMode(.inline)
             .fileImporter(
                 isPresented: $showPdfImporter,
                 allowedContentTypes: [.pdf],
@@ -110,13 +116,15 @@ private struct DecodeView: View {
     private var inputSection: some View {
         ZStack(alignment: .topLeading) {
             TextEditor(text: $documentText)
+                .scrollContentBackground(.hidden)
+                .foregroundStyle(DesignTokens.textPrimary)
                 .frame(minHeight: 150)
                 .padding(8)
-                .background(Color(.secondarySystemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .background(DesignTokens.surfaceDeep)
+                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.radiusM))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 14)
-                        .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: DesignTokens.radiusM)
+                        .stroke(DesignTokens.border, lineWidth: 1)
                 )
 
             if documentText.isEmpty {
@@ -191,11 +199,12 @@ private struct DecodeView: View {
             }
 
             Text(result.docType.displayName)
-                .font(.title2.bold())
+                .font(AppFont.displaySmall)
+                .foregroundStyle(DesignTokens.textPrimary)
 
             Text(result.summary)
-                .font(.body)
-                .foregroundStyle(.secondary)
+                .font(AppFont.body)
+                .foregroundStyle(DesignTokens.textSecondary)
 
             if !result.redFlags.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
@@ -220,15 +229,16 @@ private struct DecodeView: View {
             if !result.ragMatches.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("GROUNDED IN ON-DEVICE REFERENCE FACTS")
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(.secondary)
+                        .font(AppFont.mono)
+                        .foregroundStyle(DesignTokens.muted)
                     ForEach(result.ragMatches) { fact in
                         Text("\(fact.id)\(fact.title.map { " · \($0)" } ?? "")")
-                            .font(.caption)
+                            .font(AppFont.mono)
+                            .foregroundStyle(DesignTokens.textSecondary)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
-                            .background(Color.white.opacity(0.06))
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .background(DesignTokens.surfaceDeep)
+                            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.radiusS))
                     }
                 }
             }
@@ -236,8 +246,8 @@ private struct DecodeView: View {
             if !result.deadline.isEmpty {
                 HStack {
                     Label("Deadline: \(result.deadline)", systemImage: "calendar.badge.exclamationmark")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.cyan)
+                        .font(AppFont.heading)
+                        .foregroundStyle(DesignTokens.accentBright)
                     Spacer()
                     if let parsedDate = CalendarHelper.parseDate(from: result.deadline) {
                         Button("Add to Calendar") {
@@ -256,11 +266,16 @@ private struct DecodeView: View {
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
+                        .tint(DesignTokens.accent)
                     }
                 }
                 .padding(12)
-                .background(Color.cyan.opacity(0.1))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .background(DesignTokens.accentSoft)
+                .overlay(
+                    RoundedRectangle(cornerRadius: DesignTokens.radiusM)
+                        .stroke(DesignTokens.accentBorder, lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.radiusM))
             }
 
             HStack {
@@ -338,27 +353,37 @@ private struct DecodeView: View {
             }
         }
         .padding(16)
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .background(DesignTokens.panel)
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.radiusL))
         .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(Color.white.opacity(0.12), lineWidth: 1)
+            RoundedRectangle(cornerRadius: DesignTokens.radiusL)
+                .stroke(DesignTokens.border, lineWidth: 1)
         )
     }
 
+    // Signature detail: a live readout of exactly where inference ran and
+    // how long it took -- most hackathon submissions don't expose this, and
+    // it's honest, substantive information, so it gets real visual care
+    // instead of a generic Capsule chip.
     private func telemetryPill(text: String, isLocal: Bool?) -> some View {
         let tint: Color = switch isLocal {
-        case true: .green
-        case false: .blue
-        case nil: .secondary
+        case true: DesignTokens.onDevice
+        case false: DesignTokens.accentBright
+        case nil: DesignTokens.muted
         }
-        return Text(text)
-            .font(.caption2.monospaced())
-            .foregroundStyle(tint)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(tint.opacity(0.14))
-            .clipShape(Capsule())
+        return HStack(spacing: 5) {
+            Circle()
+                .fill(tint)
+                .frame(width: 5, height: 5)
+            Text(text)
+                .font(AppFont.mono)
+                .foregroundStyle(tint)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(tint.opacity(0.12))
+        .overlay(Capsule().stroke(tint.opacity(0.3), lineWidth: 1))
+        .clipShape(Capsule())
     }
 
     private func runDecode() {
