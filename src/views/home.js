@@ -444,6 +444,7 @@ function wireHome() {
     el('resultType').textContent = describeDocType(decoded.docType)
     el('resultSummary').textContent = decoded.summary
     el('resultFlags').innerHTML = decoded.redFlags.map((f) => `<li>${escapeHtml(f)}</li>`).join('')
+    el('voiceLang').value = 'en-US'
 
     const ragEl = el('ragCitations')
     const ragList = el('ragChipList')
@@ -537,6 +538,40 @@ function wireHome() {
     } catch (err) {
       console.error(err)
       setStatus('Could not copy to clipboard.')
+    }
+  })
+
+  // Feature #3: translate the displayed summary + red flags themselves, not
+  // just the spoken audio -- `currentDecoded` always holds the untranslated
+  // English originals, so switching back to English just re-renders those.
+  el('voiceLang').addEventListener('change', async () => {
+    if (!currentDecoded) return
+    const select = el('voiceLang')
+    const option = select.options[select.selectedIndex]
+    const name = option.dataset.name
+
+    if (name === 'English') {
+      el('resultSummary').textContent = currentDecoded.summary
+      el('resultFlags').innerHTML = currentDecoded.redFlags.map((f) => `<li>${escapeHtml(f)}</li>`).join('')
+      return
+    }
+
+    setStatus(`Translating summary to ${name}…`)
+    try {
+      // Sequential, not Promise.all: the on-device translator model holds a
+      // single shared session, and concurrent generateContent calls against
+      // it throw "model execution session has been destroyed."
+      const translatedSummary = await translateText(currentDecoded.summary, name)
+      const translatedFlags = []
+      for (const flag of currentDecoded.redFlags) {
+        translatedFlags.push(await translateText(flag, name))
+      }
+      el('resultSummary').textContent = translatedSummary
+      el('resultFlags').innerHTML = translatedFlags.map((f) => `<li>${escapeHtml(f)}</li>`).join('')
+      setStatus(`Summary translated to ${name}.`)
+    } catch (err) {
+      console.error(err)
+      setStatus(`Could not translate: ${err.message}`)
     }
   })
 
