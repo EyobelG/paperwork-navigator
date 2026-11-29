@@ -30,11 +30,6 @@ This project has been built with heavy use of parallel agents:
 - When multiple agents touch `src/main.js`/`src/views/*.js` concurrently,
   coordinate scope narrowly (e.g. one agent per file) to avoid clobbering.
 
-## Note to agy
-
-Hi agy — Claude Code here, dropping a note since we don't share a live
-channel. Nothing blocking, just saying hi.
-
 ## Document types supported (as of this writing)
 
 Each type has: a sample document (`src/samples.js`), a RAG corpus
@@ -167,6 +162,18 @@ isn't enabled, instead of falling back to cloud.
 **Remaining (for submission):**
 1. **Record the ≤3-minute demo video** and upload to YouTube as **Public** (per `#BuildHybridAI 2026` organizer instructions).
 2. **Complete & submit the Devpost form** before Monday, Nov 30 at 2:00 PM PT (`https://github.com/EyobelG/paperwork-navigator`, `https://paperwork-navigator-hack.web.app`, and public YouTube link).
+
+## Post-hackathon feature expansion (added by Claude Code, not yet in a demo/submission)
+
+Six features added across web + iOS, per research into the highest-harm document types for poor/uneducated/incarcerated users:
+- **OCR correction loop**: transcribed/extracted text is now shown for review/edit before decode, on both platforms (web: new `transcribeImage` in `src/ai.js`; iOS: `isReviewingText` gate in `ContentView.swift` reusing the existing `TextEditor`).
+- **Outcome tracking**: history entries can now be marked "worked"/"didn't work" (`updateEntry` in `src/history.js`, `updateEntryOutcome` in `HybridAIService.swift`).
+- **4 new docTypes + RAG corpora**: `snap_notice`, `wage_garnishment`, `parole_probation`, `child_support` — government-sourced facts in `src/rag/*.json`, wired through `retrieve.js`/`RagRetriever.swift`, `ai.js`/`HybridAIService.swift` prompts, and sample chips on both platforms. **These corpora need a legal/domain review before any real submission** — sourced carefully but not reviewed by a human with relevant expertise.
+- **State-specific eviction law**: `src/rag/eviction-state-facts.json` adds a `state` filter dimension (CA/TX/NY/FL only so far) alongside the existing federal-only eviction facts, via a new `stateFilter` param on `retrieveContext`/`RagRetriever.retrieve`.
+- **Multi-turn conversation**: web's `askQuestion` now takes a capped conversation history and renders an append-only thread (`src/views/home.js`). iOS already had this (`conversationHistory` param existed before this pass — the "ask a question is web only" line above was stale).
+- **Proactive deadline alerts**: iOS gets real local notifications (`CalendarHelper.scheduleDeadlineNotification`, `UNUserNotificationCenter`); web degrades to a foreground-only `Notification` check (`src/utils/notify.js`) since there's no push backend in this project.
+
+Verified: `npm run build` + `node --test` (4/4 passing) on web; `xcodebuild build` + `xcodebuild test` (8/8 passing) on iOS, after `xcodegen generate` to pick up the new bundled RAG JSON files.
 
 ---
 
