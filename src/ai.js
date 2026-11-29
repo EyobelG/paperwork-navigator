@@ -317,6 +317,48 @@ Give the recipient a full plain-English breakdown of this document, going deeper
   }
 }
 
+// Step 2c: user-initiated, cloud-only — ask a specific question about the
+// document in plain words (feature #6, "ask a question" mode).
+const askModel = getGenerativeModel(ai, {
+  mode: InferenceMode.ONLY_IN_CLOUD,
+  inCloudParams: {
+    model: CLOUD_DRAFT_MODEL,
+    generationConfig: {
+      maxOutputTokens: 500,
+    },
+  },
+})
+
+export async function askQuestion(rawText, decoded, question) {
+  const startedAt = performance.now()
+  const ragMatches = retrieveContext(
+    `${question} ${decoded.summary}`,
+    3,
+    decoded.docType !== 'unknown' ? decoded.docType : null,
+  )
+  const referenceBlock = formatReferenceBlock(ragMatches)
+
+  const prompt = `${referenceBlock}Original document:
+"""
+${rawText}
+"""
+
+Decoded summary: ${decoded.summary}
+Red flags: ${decoded.redFlags.join('; ') || 'none'}
+Deadline: ${decoded.deadline || 'none found'}
+
+The recipient has a specific question about this document: "${question}"
+
+Answer it directly, in plain words, using only what is in the document and the reference facts above. If the document doesn't contain enough information to answer, say so plainly rather than guessing. Keep it under 150 words.`
+
+  const result = await askModel.generateContent(prompt)
+  return {
+    text: result.response.text(),
+    telemetry: buildTelemetry(result.response, CLOUD_DRAFT_MODEL, 'ONLY_IN_CLOUD', startedAt),
+    ragMatches,
+  }
+}
+
 // Used only for the "listen in another language" feature:
 // 1. Bounded LRU memoization cache (instant repeat playback)
 // 2. Chrome's dedicated on-device Translator API when available

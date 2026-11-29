@@ -1,5 +1,5 @@
 import aboutIllustration from '../assets/about-illustration.jpg'
-import { DECODE_MODES, decodeDocument, decodeDocumentImage, draftResponse, explainDeeper, translateText, warmUpOnDeviceModel } from '../ai.js'
+import { DECODE_MODES, askQuestion, decodeDocument, decodeDocumentImage, draftResponse, explainDeeper, translateText, warmUpOnDeviceModel } from '../ai.js'
 import { saveEntry, watchHistory } from '../history.js'
 import { isCloudDraftEnabled } from '../remoteConfig.js'
 import { SAMPLE_BILL, SAMPLE_NOTICE, SAMPLE_DEBT_COLLECTION, SAMPLE_EVICTION, SAMPLE_IRS_NOTICE } from '../samples.js'
@@ -133,6 +133,15 @@ export function renderHome(container) {
                   </span>
                 </div>
                 <pre id="draftOutput"></pre>
+              </div>
+
+              <div class="ask-row">
+                <input id="askInput" type="text" placeholder="Ask a question about this document (cloud)…" />
+                <button id="askBtn" class="secondary" type="button">Ask</button>
+              </div>
+              <div id="askAnswer" class="ask-answer hidden">
+                <span id="askTelemetry" class="telemetry-pill is-cloud hidden"></span>
+                <p id="askAnswerText"></p>
               </div>
             </section>
 
@@ -374,6 +383,47 @@ function wireHome() {
     }
   })
 
+  el('askBtn').addEventListener('click', async () => {
+    const question = el('askInput').value.trim()
+    if (!currentDecoded || !question) return
+    if (!navigator.onLine) {
+      setStatus('You are offline. Asking a question requires an internet connection.')
+      return
+    }
+
+    const enabled = await isCloudDraftEnabled()
+    if (!enabled) {
+      setStatus('Cloud features are currently disabled via Remote Config.')
+      return
+    }
+
+    const shouldScrub = el('piiScrubToggle').checked
+    const { scrubbedText, count } = shouldScrub
+      ? scrubPii(currentRawText)
+      : { scrubbedText: currentRawText, count: 0 }
+
+    setStatus(count > 0 ? `Masked ${count} sensitive identifier(s) locally. Asking…` : 'Asking…')
+    el('askBtn').disabled = true
+
+    try {
+      await warmUpOnDeviceModel()
+      const askResult = await askQuestion(scrubbedText, currentDecoded, question)
+      el('askAnswerText').textContent = askResult.text
+      const askTelemetryEl = el('askTelemetry')
+      if (askResult.telemetry) {
+        askTelemetryEl.textContent = `${askResult.telemetry.model} · ${askResult.telemetry.latencyMs}ms`
+        askTelemetryEl.classList.remove('hidden')
+      }
+      el('askAnswer').classList.remove('hidden')
+      setStatus('Answered.')
+    } catch (err) {
+      console.error(err)
+      setStatus(`Could not get an answer: ${err.message}`)
+    } finally {
+      el('askBtn').disabled = false
+    }
+  })
+
   function renderResult(decoded) {
     el('result').classList.remove('hidden')
 
@@ -423,6 +473,9 @@ function wireHome() {
     el('draftTelemetry').classList.add('hidden')
     el('explainFolder').classList.add('hidden')
     el('explainTelemetry').classList.add('hidden')
+    el('askAnswer').classList.add('hidden')
+    el('askTelemetry').classList.add('hidden')
+    el('askInput').value = ''
   }
 
   el('icsBtn').addEventListener('click', () => {
@@ -440,6 +493,7 @@ function wireHome() {
     el('offlineBanner').classList.toggle('hidden', !isOffline)
     el('draftBtn').disabled = isOffline
     el('explainBtn').disabled = isOffline
+    el('askBtn').disabled = isOffline
   })
 
   el('shareSummaryBtn').addEventListener('click', async () => {
