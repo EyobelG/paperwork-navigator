@@ -239,21 +239,22 @@ button.secondary:focus-visible,
 
 /* ---------- Editorial Header ---------- */
 
-header {
+.shell header {
   margin-bottom: 26px;
 }
 
-header::before {
-  content: 'ON-DEVICE DECODER · PRIVATE BY DEFAULT';
+.shell header::before {
+  content: 'On-device decoder — private by default';
   display: inline-flex;
   align-items: center;
-  padding: 5px 12px;
+  padding: 6px 16px;
   margin-bottom: 16px;
   border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.92rem;
   font-weight: 500;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.01em;
   color: var(--accent-bright);
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
