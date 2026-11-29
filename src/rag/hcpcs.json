@@ -1,0 +1,914 @@
+[
+  {
+    "id": "A0021",
+    "text": "A0021: Ambulance service, outside state per mile, transport (medicaid only)",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0080",
+    "text": "A0080: Non-emergency transportation, per mile - vehicle provided by volunteer",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0090",
+    "text": "A0090: Non-emergency transportation, per mile - vehicle provided by individual (family",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0100",
+    "text": "A0100: Non-emergency transportation; taxi",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0110",
+    "text": "A0110: Non-emergency transportation and bus, intra or inter state carrier",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0120",
+    "text": "A0120: Non-emergency transportation: mini-bus, mountain area transports, or other",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0130",
+    "text": "A0130: Non-emergency transportation: wheelchair van",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0140",
+    "text": "A0140: Non-emergency transportation and air travel (private or commercial) intra or",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0160",
+    "text": "A0160: Non-emergency transportation: per mile - case worker or social worker",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0180",
+    "text": "A0180: Non-emergency transportation: ancillary: lodging-recipient",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0190",
+    "text": "A0190: Non-emergency transportation: ancillary: meals-recipient",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0200",
+    "text": "A0200: Non-emergency transportation: ancillary: lodging escort",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0210",
+    "text": "A0210: Non-emergency transportation: ancillary: meals-escort",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0225",
+    "text": "A0225: Ambulance service, neonatal transport, base rate, emergency transport, one way",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0380",
+    "text": "A0380: Bls mileage (per mile)",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0390",
+    "text": "A0390: Als mileage (per mile)",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0420",
+    "text": "A0420: Ambulance waiting time (als or bls), one half (1/2) hour increments",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0422",
+    "text": "A0422: Ambulance (als or bls) oxygen and oxygen supplies, life sustaining situation",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0424",
+    "text": "A0424: Extra ambulance attendant, ground (als or bls) or air (fixed or rotary winged);",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0425",
+    "text": "A0425: Ground mileage, per statute mile",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0426",
+    "text": "A0426: Ambulance service, advanced life support, non-emergency transport, level 1 (als",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0427",
+    "text": "A0427: Ambulance service, advanced life support, emergency transport, level 1 (als 1 -",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0428",
+    "text": "A0428: Ambulance service, basic life support, non-emergency transport, (bls)",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0429",
+    "text": "A0429: Ambulance service, basic life support, emergency transport (bls-emergency)",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0430",
+    "text": "A0430: Ambulance service, conventional air services, transport, one way (fixed wing)",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0431",
+    "text": "A0431: Ambulance service, conventional air services, transport, one way (rotary wing)",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0432",
+    "text": "A0432: Paramedic intercept (pi), rural area, transport furnished by a volunteer",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0435",
+    "text": "A0435: Fixed wing air mileage, per statute mile",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0436",
+    "text": "A0436: Rotary wing air mileage, per statute mile",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0888",
+    "text": "A0888: Noncovered ambulance mileage, per mile (e.g., for miles traveled beyond closest",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0998",
+    "text": "A0998: Ambulance response and treatment, no transport",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A0999",
+    "text": "A0999: Unlisted ambulance service",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A4575",
+    "text": "A4575: Topical hyperbaric oxygen chamber, disposable",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A4606",
+    "text": "A4606: Oxygen probe for use with oximeter device, replacement",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A4608",
+    "text": "A4608: Transtracheal oxygen catheter, each",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A4616",
+    "text": "A4616: Tubing (oxygen), per foot",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "A7017",
+    "text": "A7017: Nebulizer, durable, glass or autoclavable plastic, bottle type, not used with",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G0316",
+    "text": "G0316: Prolonged hospital inpatient or observation care evaluation and management",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G0378",
+    "text": "G0378: Hospital observation service, per hour",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G0379",
+    "text": "G0379: Direct admission of patient for hospital observation care",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G0380",
+    "text": "G0380: Level 1 hospital emergency department visit provided in a type b emergency",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G0381",
+    "text": "G0381: Level 2 hospital emergency department visit provided in a type b emergency",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G0382",
+    "text": "G0382: Level 3 hospital emergency department visit provided in a type b emergency",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G0383",
+    "text": "G0383: Level 4 hospital emergency department visit provided in a type b emergency",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G0384",
+    "text": "G0384: Level 5 hospital emergency department visit provided in a type b emergency",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G0390",
+    "text": "G0390: Trauma response team associated with hospital critical care service",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G0403",
+    "text": "G0403: Electrocardiogram, routine ecg with 12 leads; performed as a screening for the",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G0425",
+    "text": "G0425: Telehealth consultation, emergency department or initial inpatient, typically",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G0426",
+    "text": "G0426: Telehealth consultation, emergency department or initial inpatient, typically",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G0427",
+    "text": "G0427: Telehealth consultation, emergency department or initial inpatient, typically",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G0463",
+    "text": "G0463: Hospital outpatient clinic visit for assessment and management of a patient",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G0545",
+    "text": "G0545: Visit complexity inherent to hospital inpatient or observation care associated",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "G2176",
+    "text": "G2176: Outpatient, ed, or observation visits that result in an inpatient admission",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J0163",
+    "text": "J0163: Injection, epinephrine in sodium chloride (endo), 0.1 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J0165",
+    "text": "J0165: Injection, epinephrine, not otherwise specified, 0.1 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J0171",
+    "text": "J0171: Injection, adrenalin, epinephrine, 0.1 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J0572",
+    "text": "J0572: Buprenorphine/naloxone, oral, less than or equal to 3 mg buprenorphine",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J0573",
+    "text": "J0573: Buprenorphine/naloxone, oral, greater than 3 mg, but less than or equal to 6 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J0574",
+    "text": "J0574: Buprenorphine/naloxone, oral, greater than 6 mg, but less than or equal to 10",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J0575",
+    "text": "J0575: Buprenorphine/naloxone, oral, greater than 10 mg buprenorphine",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J0690",
+    "text": "J0690: Injection, cefazolin sodium, 500 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J0696",
+    "text": "J0696: Injection, ceftriaxone sodium, per 250 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J0911",
+    "text": "J0911: Instillation, taurolidine 1.35 mg and heparin sodium 100 units (central venous",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J1094",
+    "text": "J1094: Injection, dexamethasone acetate, 1 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J1095",
+    "text": "J1095: Injection, dexamethasone 9 percent, intraocular, 1 microgram",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J1096",
+    "text": "J1096: Dexamethasone, lacrimal ophthalmic insert, 0.1 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J1097",
+    "text": "J1097: Phenylephrine 10.16 mg/ml and ketorolac 2.88 mg/ml ophthalmic irrigation",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J1100",
+    "text": "J1100: Injection, dexamethasone sodium phosphate, 1 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J1164",
+    "text": "J1164: Injection, diltiazem hydrochloride in 0.72% sodium chloride, 0.5 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J1200",
+    "text": "J1200: Injection, diphenhydramine hcl, up to 50 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J1642",
+    "text": "J1642: Injection, heparin sodium, (heparin lock flush), per 10 units",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J1644",
+    "text": "J1644: Injection, heparin sodium, per 1000 units",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J1885",
+    "text": "J1885: Injection, ketorolac tromethamine, per 15 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J1938",
+    "text": "J1938: Injection, furosemide, 1 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J1940",
+    "text": "J1940: Injection, furosemide, up to 20 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J1958",
+    "text": "J1958: Injection, levetiracetam in sodium chloride, 5 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J2001",
+    "text": "J2001: Injection, lidocaine hcl for intravenous infusion, 10 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J2002",
+    "text": "J2002: Injection, lidocaine hcl in 5% dextrose, 1 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J2003",
+    "text": "J2003: Injection, lidocaine hydrochloride, 1 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J2004",
+    "text": "J2004: Injection, lidocaine hcl with epinephrine, 1 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J2251",
+    "text": "J2251: Injection, midazolam in 0.9% sodium chloride, intravenous, not therapeutically",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J2252",
+    "text": "J2252: Injection, midazolam in 0.8% sodium chloride, intravenous, not therapeutically",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J2270",
+    "text": "J2270: Injection, morphine sulfate, up to 10 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J2271",
+    "text": "J2271: Injection, morphine sulfate, 100mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J2272",
+    "text": "J2272: Injection, morphine sulfate (fresenius kabi), not therapeutically equivalent to",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J2274",
+    "text": "J2274: Injection, morphine sulfate, preservative-free for epidural or intrathecal use,",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J2275",
+    "text": "J2275: Injection, morphine sulfate (preservative-free sterile solution), per 10 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J2310",
+    "text": "J2310: Injection, naloxone hydrochloride, per 1 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J2312",
+    "text": "J2312: Injection, naloxone hydrochloride, not otherwise specified, 0.01 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J2405",
+    "text": "J2405: Injection, ondansetron hydrochloride, per 1 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J2765",
+    "text": "J2765: Injection, metoclopramide hcl, up to 10 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J3291",
+    "text": "J3291: Injection, tranexamic acid in sodium chloride, 5 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7030",
+    "text": "J7030: Infusion, normal saline solution , 1000 cc",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7040",
+    "text": "J7040: Infusion, normal saline solution, sterile (500 ml = 1 unit)",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7042",
+    "text": "J7042: 5% dextrose/normal saline (500 ml = 1 unit)",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7050",
+    "text": "J7050: Infusion, normal saline solution, 250 cc",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7312",
+    "text": "J7312: Injection, dexamethasone, intravitreal implant, 0.1 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7607",
+    "text": "J7607: Levalbuterol, inhalation solution, compounded product, administered through",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7609",
+    "text": "J7609: Albuterol, inhalation solution, compounded product, administered through dme,",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7610",
+    "text": "J7610: Albuterol, inhalation solution, compounded product, administered through dme,",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7611",
+    "text": "J7611: Albuterol, inhalation solution, fda-approved final product, non-compounded,",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7612",
+    "text": "J7612: Levalbuterol, inhalation solution, fda-approved final product, non-compounded,",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7613",
+    "text": "J7613: Albuterol, inhalation solution, fda-approved final product, non-compounded,",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7614",
+    "text": "J7614: Levalbuterol, inhalation solution, fda-approved final product, non-compounded,",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7615",
+    "text": "J7615: Levalbuterol, inhalation solution, compounded product, administered through",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7620",
+    "text": "J7620: Albuterol, up to 2.5 mg and ipratropium bromide, up to 0.5 mg, fda-approved",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7637",
+    "text": "J7637: Dexamethasone, inhalation solution, compounded product, administered through",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J7638",
+    "text": "J7638: Dexamethasone, inhalation solution, compounded product, administered through",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "J8540",
+    "text": "J8540: Dexamethasone, oral, 0.25 mg",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P2028",
+    "text": "P2028: Cephalin floculation, blood",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P2029",
+    "text": "P2029: Congo red, blood",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P2033",
+    "text": "P2033: Thymol turbidity, blood",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P2038",
+    "text": "P2038: Mucoprotein, blood (seromucoid) (medical necessity procedure)",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P3000",
+    "text": "P3000: Screening papanicolaou smear, cervical or vaginal, up to three smears, by",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P3001",
+    "text": "P3001: Screening papanicolaou smear, cervical or vaginal, up to three smears,",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P7001",
+    "text": "P7001: Culture, bacterial, urine; quantitative, sensitivity study",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9010",
+    "text": "P9010: Blood (whole), for transfusion, per unit",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9011",
+    "text": "P9011: Blood, split unit",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9016",
+    "text": "P9016: Red blood cells, leukocytes reduced, each unit",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9021",
+    "text": "P9021: Red blood cells, each unit",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9022",
+    "text": "P9022: Red blood cells, washed, each unit",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9027",
+    "text": "P9027: Red blood cells, leukocytes reduced, oxygen/ carbon dioxide reduced, each unit",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9038",
+    "text": "P9038: Red blood cells, irradiated, each unit",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9039",
+    "text": "P9039: Red blood cells, deglycerolized, each unit",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9040",
+    "text": "P9040: Red blood cells, leukocytes reduced, irradiated, each unit",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9051",
+    "text": "P9051: Whole blood or red blood cells, leukocytes reduced, cmv-negative, each unit",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9054",
+    "text": "P9054: Whole blood or red blood cells, leukocytes reduced, frozen, deglycerol, washed,",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9056",
+    "text": "P9056: Whole blood, leukocytes reduced, irradiated, each unit",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9057",
+    "text": "P9057: Red blood cells, frozen/deglycerolized/washed, leukocytes reduced, irradiated,",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9058",
+    "text": "P9058: Red blood cells, leukocytes reduced, cmv-negative, irradiated, each unit",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9099",
+    "text": "P9099: Blood component or product not otherwise classified",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9603",
+    "text": "P9603: Travel allowance one way in connection with medically necessary laboratory",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9604",
+    "text": "P9604: Travel allowance one way in connection with medically necessary laboratory",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9612",
+    "text": "P9612: Catheterization for collection of specimen, single patient, all places of",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "P9615",
+    "text": "P9615: Catheterization for collection of specimen(s) (multiple patients)",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "Q9951",
+    "text": "Q9951: Low osmolar contrast material, 400 or greater mg/ml iodine concentration, per ml",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "Q9953",
+    "text": "Q9953: Injection, iron-based magnetic resonance contrast agent, per ml",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "Q9954",
+    "text": "Q9954: Oral magnetic resonance contrast agent, per 100 ml",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "Q9958",
+    "text": "Q9958: High osmolar contrast material, up to 149 mg/ml iodine concentration, per ml",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "Q9959",
+    "text": "Q9959: High osmolar contrast material, 150-199 mg/ml iodine concentration, per ml",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "Q9960",
+    "text": "Q9960: High osmolar contrast material, 200-249 mg/ml iodine concentration, per ml",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "Q9961",
+    "text": "Q9961: High osmolar contrast material, 250-299 mg/ml iodine concentration, per ml",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "Q9962",
+    "text": "Q9962: High osmolar contrast material, 300-349 mg/ml iodine concentration, per ml",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "Q9963",
+    "text": "Q9963: High osmolar contrast material, 350-399 mg/ml iodine concentration, per ml",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "Q9964",
+    "text": "Q9964: High osmolar contrast material, 400 or greater mg/ml iodine concentration, per",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "Q9965",
+    "text": "Q9965: Low osmolar contrast material, 100-199 mg/ml iodine concentration, per ml",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "Q9966",
+    "text": "Q9966: Low osmolar contrast material, 200-299 mg/ml iodine concentration, per ml",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "Q9967",
+    "text": "Q9967: Low osmolar contrast material, 300-399 mg/ml iodine concentration, per ml",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "Q9968",
+    "text": "Q9968: Injection, non-radioactive, non-contrast, visualization adjunct (e.g.,",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "R0070",
+    "text": "R0070: Transportation of portable x-ray equipment and personnel to home or nursing",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "R0075",
+    "text": "R0075: Transportation of portable x-ray equipment and personnel to home or nursing",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  },
+  {
+    "id": "R0076",
+    "text": "R0076: Transportation of portable ekg to facility or location, per patient",
+    "source": "CMS HCPCS Level II (Oct 2026 quarterly file)",
+    "url": "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
+  }
+]
