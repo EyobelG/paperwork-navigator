@@ -3,8 +3,8 @@
 
 :root {
   color-scheme: dark;
-  --font-sans: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'Public Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
   --bg: #0b0d12;
