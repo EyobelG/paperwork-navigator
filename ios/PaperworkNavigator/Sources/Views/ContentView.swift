@@ -64,10 +64,12 @@ private struct DecodeView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DesignTokens.spaceL) {
+            ZStack {
+                AmbientBackgroundView()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: DesignTokens.spaceL) {
                     HStack(spacing: 10) {
-                        BrandMarkView()
+                        BrandMarkView(isActive: isDecoding || isDrafting || isExplaining)
                         Text("Paperwork Navigator")
                             .font(AppFont.display)
                             .foregroundStyle(DesignTokens.textPrimary)
@@ -90,6 +92,7 @@ private struct DecodeView: View {
                             Label("Streaming on-device…", systemImage: "iphone")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(DesignTokens.onDevice)
+                                .symbolEffect(.pulse, isActive: isDecoding)
                             if !aiService.streamingSummary.isEmpty {
                                 Text(aiService.streamingSummary)
                                     .font(AppFont.body)
@@ -108,13 +111,19 @@ private struct DecodeView: View {
                         .background(DesignTokens.panel)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                         .overlay(RoundedRectangle(cornerRadius: 14).stroke(DesignTokens.border, lineWidth: 1))
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
                     } else if let decoded {
                         resultCard(decoded)
+                            .transition(.opacity.combined(with: .move(edge: .bottom)))
                     }
                 }
-                .padding()
+                    .padding()
+                .animation(.spring(response: 0.4, dampingFraction: 0.86), value: decoded != nil)
+                .animation(.spring(response: 0.35, dampingFraction: 0.88), value: draftText != nil)
+                .animation(.spring(response: 0.35, dampingFraction: 0.88), value: explainText != nil)
+                }
+                .scrollContentBackground(.hidden)
             }
-            .background(DesignTokens.bg)
             .navigationBarTitleDisplayMode(.inline)
             .fileImporter(
                 isPresented: $showPdfImporter,
@@ -943,6 +952,9 @@ private struct PrivacyTermsView: View {
 }
 
 private struct BrandMarkView: View {
+    var isActive: Bool = false
+    @State private var pulse = false
+
     var body: some View {
         Canvas { context, size in
             let sx = size.width / 24.0
@@ -984,5 +996,50 @@ private struct BrandMarkView: View {
         .background(DesignTokens.accentSoft)
         .overlay(RoundedRectangle(cornerRadius: 9).stroke(DesignTokens.accentBorder, lineWidth: 1))
         .clipShape(RoundedRectangle(cornerRadius: 9))
+        .scaleEffect(isActive && pulse ? 1.07 : 1.0)
+        .opacity(isActive && pulse ? 0.8 : 1.0)
+        .animation(
+            isActive ? .easeInOut(duration: 0.75).repeatForever(autoreverses: true) : .easeOut(duration: 0.2),
+            value: pulse
+        )
+        .onChange(of: isActive) { _, active in
+            pulse = active
+        }
+    }
+}
+
+private struct AmbientBackgroundView: View {
+    @State private var drift = false
+
+    var body: some View {
+        ZStack {
+            DesignTokens.bg.ignoresSafeArea()
+            RadialGradient(
+                colors: [DesignTokens.accent.opacity(0.14), .clear],
+                center: .center,
+                startRadius: 10,
+                endRadius: 260
+            )
+            .frame(width: 480, height: 480)
+            .offset(x: drift ? 70 : -70, y: drift ? -120 : -40)
+            .blur(radius: 30)
+
+            RadialGradient(
+                colors: [DesignTokens.onDevice.opacity(0.08), .clear],
+                center: .center,
+                startRadius: 10,
+                endRadius: 220
+            )
+            .frame(width: 400, height: 400)
+            .offset(x: drift ? -80 : 60, y: drift ? 180 : 100)
+            .blur(radius: 35)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .onAppear {
+            withAnimation(.easeInOut(duration: 9).repeatForever(autoreverses: true)) {
+                drift = true
+            }
+        }
     }
 }
