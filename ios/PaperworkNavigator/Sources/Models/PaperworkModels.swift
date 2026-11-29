@@ -1,5 +1,24 @@
 import Foundation
 
+struct VoiceLanguage: Identifiable, Hashable, Sendable {
+    let name: String
+    let langCode: String
+    var id: String { langCode }
+
+    static let all: [VoiceLanguage] = [
+        VoiceLanguage(name: "English", langCode: "en-US"),
+        VoiceLanguage(name: "Spanish", langCode: "es-ES"),
+        VoiceLanguage(name: "Mandarin Chinese", langCode: "zh-CN"),
+        VoiceLanguage(name: "Vietnamese", langCode: "vi-VN"),
+        VoiceLanguage(name: "Arabic", langCode: "ar-SA"),
+        VoiceLanguage(name: "Portuguese", langCode: "pt-BR"),
+        VoiceLanguage(name: "Russian", langCode: "ru-RU"),
+        VoiceLanguage(name: "Hindi", langCode: "hi-IN"),
+        VoiceLanguage(name: "Korean", langCode: "ko-KR"),
+        VoiceLanguage(name: "French", langCode: "fr-FR")
+    ]
+}
+
 enum DocType: String, Codable, CaseIterable {
     case medicalBill = "medical_bill"
     case immigrationNotice = "immigration_notice"

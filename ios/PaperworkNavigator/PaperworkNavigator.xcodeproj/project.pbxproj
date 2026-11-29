@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		167A176D59418405624B57F9 /* eviction.json in Resources */ = {isa = PBXBuildFile; fileRef = 852FA4D8ADB88A8E4E39975C /* eviction.json */; };
 		205A34837EA022EBE6581B8A /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978262093946010B03A974A9 /* ContentView.swift */; };
 		21EEE973A86F14035772D7F8 /* PiiScrubber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43951EC13718B7977F5B08FB /* PiiScrubber.swift */; };
 		2AC8DBDB4450A1E1D65A0184 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 765DF0E38BEEE1D929D73D62 /* FirebaseRemoteConfig */; };
@@ -15,27 +16,57 @@
 		323699BFC1980F3CC1F7A55B /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 4C8661DE1B892F3266014F2B /* GoogleService-Info.plist */; };
 		3FCDD2B4970BE7D95E3E1EFC /* HybridAIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543B32588E0445364875D0D4 /* HybridAIService.swift */; };
 		4EA5375D1DEB468300B4871B /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3157FE895A5D9C82BD981E4E /* DesignTokens.swift */; };
+		4F22DBDC0C820F3818377FD6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 441D1A20C7296CE26DC4BC4F /* Assets.xcassets */; };
 		4FD04072CB27C4DCE5F99684 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = EB037D041C929D3E5355C8FB /* FirebaseAppCheck */; };
+		52224153CDF580F028CCB273 /* PaperworkNavigatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21FA90D2B2674DF7C2B5BAF8 /* PaperworkNavigatorTests.swift */; };
+		5B00A1B64081B5A3CABCC032 /* DocumentScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E750A867D8EF75CF0D4608B /* DocumentScannerView.swift */; };
+		633D1DA7B729FB3280B928F1 /* hcpcs.json in Resources */ = {isa = PBXBuildFile; fileRef = BAC2F8094E7E2884497F2210 /* hcpcs.json */; };
 		751A4BE3B8A1BE0390EE418F /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = BF13293D5C6A1BA75E48DA55 /* FirebaseCore */; };
 		7BDB4B55AEFB2539288A37CD /* PaperworkNavigatorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A47D8618F609D5B90054726C /* PaperworkNavigatorApp.swift */; };
+		89FE4AE272C1691C14E730FD /* irs-notices.json in Resources */ = {isa = PBXBuildFile; fileRef = 70745264E28AF3561BD42EF3 /* irs-notices.json */; };
 		8BE791D9A71A267BEA0FFB63 /* FirebaseAILogic in Frameworks */ = {isa = PBXBuildFile; productRef = 0109D4A85D97301920E1CD1B /* FirebaseAILogic */; };
 		929CFAC927DC1046C3D0E3ED /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 1C30FF2C4201A04FEA024312 /* FirebaseFirestore */; };
+		9B1256200D7CBC128EEF5311 /* uscis.json in Resources */ = {isa = PBXBuildFile; fileRef = 91AB29C58F9215DDD7C94CB3 /* uscis.json */; };
 		9B20334F9B2EFBFF897343E9 /* RagRetriever.swift in Sources */ = {isa = PBXBuildFile; fileRef = D716A80BD02BB5AEDD2DD091 /* RagRetriever.swift */; };
+		B2416AB02F1DB5B330609EDE /* debt-collection.json in Resources */ = {isa = PBXBuildFile; fileRef = 078291F22F796C412BEB6A88 /* debt-collection.json */; };
 		C17595B9F99A4B3BEACD38FD /* PaperworkModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 451C4DD80B4F639FA2A08A82 /* PaperworkModels.swift */; };
 		C1D38C950AA8D67E3A009F66 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 1FE8B54B84FB566575AFE70C /* FirebaseAuth */; };
+		D8B9FDB01D2772FB8A4127CE /* DecodeDocumentIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 466A854E6787993A185E4FD8 /* DecodeDocumentIntent.swift */; };
+		F499A83772ED1E6402818B6B /* LetterExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B111F8C24629B003D8639C5 /* LetterExporter.swift */; };
 		F6F5FC39EBEF2AF4F63CBFAF /* CalendarHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65981B0F84C51C0B3A7ED1FC /* CalendarHelper.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		2954DB051E1C4DDA73967D8C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A03E3B423AD645BFB5144F9D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9F7C7F55AA46841178CA1B3E;
+			remoteInfo = PaperworkNavigator;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		078291F22F796C412BEB6A88 /* debt-collection.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "debt-collection.json"; sourceTree = "<group>"; };
+		21FA90D2B2674DF7C2B5BAF8 /* PaperworkNavigatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperworkNavigatorTests.swift; sourceTree = "<group>"; };
 		3157FE895A5D9C82BD981E4E /* DesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTokens.swift; sourceTree = "<group>"; };
+		3E750A867D8EF75CF0D4608B /* DocumentScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentScannerView.swift; sourceTree = "<group>"; };
 		43951EC13718B7977F5B08FB /* PiiScrubber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PiiScrubber.swift; sourceTree = "<group>"; };
+		441D1A20C7296CE26DC4BC4F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		451C4DD80B4F639FA2A08A82 /* PaperworkModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperworkModels.swift; sourceTree = "<group>"; };
+		466A854E6787993A185E4FD8 /* DecodeDocumentIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecodeDocumentIntent.swift; sourceTree = "<group>"; };
 		4C8661DE1B892F3266014F2B /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		543B32588E0445364875D0D4 /* HybridAIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HybridAIService.swift; sourceTree = "<group>"; };
+		5B111F8C24629B003D8639C5 /* LetterExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterExporter.swift; sourceTree = "<group>"; };
 		65981B0F84C51C0B3A7ED1FC /* CalendarHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarHelper.swift; sourceTree = "<group>"; };
+		70745264E28AF3561BD42EF3 /* irs-notices.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "irs-notices.json"; sourceTree = "<group>"; };
+		852FA4D8ADB88A8E4E39975C /* eviction.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = eviction.json; sourceTree = "<group>"; };
+		91AB29C58F9215DDD7C94CB3 /* uscis.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = uscis.json; sourceTree = "<group>"; };
 		978262093946010B03A974A9 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		9ACB3DD16F2E5D78812E64D5 /* PaperworkNavigatorTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PaperworkNavigatorTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A47D8618F609D5B90054726C /* PaperworkNavigatorApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperworkNavigatorApp.swift; sourceTree = "<group>"; };
 		AF66435F67526BAA0C13905B /* PdfExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfExtractor.swift; sourceTree = "<group>"; };
+		BAC2F8094E7E2884497F2210 /* hcpcs.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = hcpcs.json; sourceTree = "<group>"; };
 		D6A7A13BB829D294E625C8DD /* PaperworkNavigator.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PaperworkNavigator.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D716A80BD02BB5AEDD2DD091 /* RagRetriever.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RagRetriever.swift; sourceTree = "<group>"; };
 		F809974E923535185CDD237D /* SpeechService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechService.swift; sourceTree = "<group>"; };
@@ -58,6 +89,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		08E84546A56E011D599D4438 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				21FA90D2B2674DF7C2B5BAF8 /* PaperworkNavigatorTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
 		22D12357847921954E56662A /* Theme */ = {
 			isa = PBXGroup;
 			children = (
@@ -69,8 +108,11 @@
 		4ECAE7C6392930F6E176163E = {
 			isa = PBXGroup;
 			children = (
+				441D1A20C7296CE26DC4BC4F /* Assets.xcassets */,
 				4C8661DE1B892F3266014F2B /* GoogleService-Info.plist */,
+				D241A6C0DAE5FD31F9F22EA4 /* rag */,
 				9CEC2AA4733015DA2761831E /* Sources */,
+				08E84546A56E011D599D4438 /* Tests */,
 				E83E22DE48CFE4ACF2F44C2E /* Products */,
 			);
 			sourceTree = "<group>";
@@ -79,6 +121,7 @@
 			isa = PBXGroup;
 			children = (
 				A47D8618F609D5B90054726C /* PaperworkNavigatorApp.swift */,
+				E16B0710F4746D6356CA4F78 /* Intents */,
 				A2704EEE37651153F09B6D11 /* Models */,
 				B7C36CCDFDA9AAF7CC591997 /* Services */,
 				22D12357847921954E56662A /* Theme */,
@@ -99,6 +142,7 @@
 			isa = PBXGroup;
 			children = (
 				978262093946010B03A974A9 /* ContentView.swift */,
+				3E750A867D8EF75CF0D4608B /* DocumentScannerView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -108,6 +152,7 @@
 			children = (
 				65981B0F84C51C0B3A7ED1FC /* CalendarHelper.swift */,
 				543B32588E0445364875D0D4 /* HybridAIService.swift */,
+				5B111F8C24629B003D8639C5 /* LetterExporter.swift */,
 				AF66435F67526BAA0C13905B /* PdfExtractor.swift */,
 				43951EC13718B7977F5B08FB /* PiiScrubber.swift */,
 				D716A80BD02BB5AEDD2DD091 /* RagRetriever.swift */,
@@ -116,10 +161,32 @@
 			path = Services;
 			sourceTree = "<group>";
 		};
+		D241A6C0DAE5FD31F9F22EA4 /* rag */ = {
+			isa = PBXGroup;
+			children = (
+				078291F22F796C412BEB6A88 /* debt-collection.json */,
+				852FA4D8ADB88A8E4E39975C /* eviction.json */,
+				BAC2F8094E7E2884497F2210 /* hcpcs.json */,
+				70745264E28AF3561BD42EF3 /* irs-notices.json */,
+				91AB29C58F9215DDD7C94CB3 /* uscis.json */,
+			);
+			name = rag;
+			path = ../../src/rag;
+			sourceTree = "<group>";
+		};
+		E16B0710F4746D6356CA4F78 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				466A854E6787993A185E4FD8 /* DecodeDocumentIntent.swift */,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
 		E83E22DE48CFE4ACF2F44C2E /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				D6A7A13BB829D294E625C8DD /* PaperworkNavigator.app */,
+				9ACB3DD16F2E5D78812E64D5 /* PaperworkNavigatorTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -127,6 +194,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		00F33899C307319970F9711C /* PaperworkNavigatorTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 569B0EAE27D1AC7017C70BBD /* Build configuration list for PBXNativeTarget "PaperworkNavigatorTests" */;
+			buildPhases = (
+				6A82F05FA4A71F0ACBD337A3 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				29487E5763D8F2660BCB2D10 /* PBXTargetDependency */,
+			);
+			name = PaperworkNavigatorTests;
+			packageProductDependencies = (
+			);
+			productName = PaperworkNavigatorTests;
+			productReference = 9ACB3DD16F2E5D78812E64D5 /* PaperworkNavigatorTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		9F7C7F55AA46841178CA1B3E /* PaperworkNavigator */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = F201BE9EE2623D76620F879B /* Build configuration list for PBXNativeTarget "PaperworkNavigator" */;
@@ -161,6 +246,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 2600;
 				TargetAttributes = {
+					00F33899C307319970F9711C = {
+						DevelopmentTeam = T28GP3KRA8;
+						ProvisioningStyle = Automatic;
+					};
 					9F7C7F55AA46841178CA1B3E = {
 						DevelopmentTeam = T28GP3KRA8;
 						ProvisioningStyle = Automatic;
@@ -185,6 +274,7 @@
 			projectRoot = "";
 			targets = (
 				9F7C7F55AA46841178CA1B3E /* PaperworkNavigator */,
+				00F33899C307319970F9711C /* PaperworkNavigatorTests */,
 			);
 		};
 /* End PBXProject section */
@@ -194,21 +284,38 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4F22DBDC0C820F3818377FD6 /* Assets.xcassets in Resources */,
 				323699BFC1980F3CC1F7A55B /* GoogleService-Info.plist in Resources */,
+				B2416AB02F1DB5B330609EDE /* debt-collection.json in Resources */,
+				167A176D59418405624B57F9 /* eviction.json in Resources */,
+				633D1DA7B729FB3280B928F1 /* hcpcs.json in Resources */,
+				89FE4AE272C1691C14E730FD /* irs-notices.json in Resources */,
+				9B1256200D7CBC128EEF5311 /* uscis.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		6A82F05FA4A71F0ACBD337A3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				52224153CDF580F028CCB273 /* PaperworkNavigatorTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		94B3F3898CCF102F20744468 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				F6F5FC39EBEF2AF4F63CBFAF /* CalendarHelper.swift in Sources */,
 				205A34837EA022EBE6581B8A /* ContentView.swift in Sources */,
+				D8B9FDB01D2772FB8A4127CE /* DecodeDocumentIntent.swift in Sources */,
 				4EA5375D1DEB468300B4871B /* DesignTokens.swift in Sources */,
+				5B00A1B64081B5A3CABCC032 /* DocumentScannerView.swift in Sources */,
 				3FCDD2B4970BE7D95E3E1EFC /* HybridAIService.swift in Sources */,
+				F499A83772ED1E6402818B6B /* LetterExporter.swift in Sources */,
 				C17595B9F99A4B3BEACD38FD /* PaperworkModels.swift in Sources */,
 				7BDB4B55AEFB2539288A37CD /* PaperworkNavigatorApp.swift in Sources */,
 				30481DFFCDA54FDC5E02CDEB /* PdfExtractor.swift in Sources */,
@@ -219,6 +326,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		29487E5763D8F2660BCB2D10 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9F7C7F55AA46841178CA1B3E /* PaperworkNavigator */;
+			targetProxy = 2954DB051E1C4DDA73967D8C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		49F585A94928B0AE727B5271 /* Debug */ = {
@@ -240,6 +355,26 @@
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5C80831176B1371087190866 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = T28GP3KRA8;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.paperworknavigator.PaperworkNavigatorTests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PaperworkNavigator.app/PaperworkNavigator";
 			};
 			name = Debug;
 		};
@@ -384,6 +519,26 @@
 			};
 			name = Release;
 		};
+		F3C481B63FE8FF1786A8BB7C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = T28GP3KRA8;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.paperworknavigator.PaperworkNavigatorTests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PaperworkNavigator.app/PaperworkNavigator";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -392,6 +547,15 @@
 			buildConfigurations = (
 				AE2BEBFEC1F206B3AE52E964 /* Debug */,
 				9777D6A90F775D3A991271AE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		569B0EAE27D1AC7017C70BBD /* Build configuration list for PBXNativeTarget "PaperworkNavigatorTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5C80831176B1371087190866 /* Debug */,
+				F3C481B63FE8FF1786A8BB7C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

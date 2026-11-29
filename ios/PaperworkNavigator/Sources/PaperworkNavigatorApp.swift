@@ -20,6 +20,9 @@ struct PaperworkNavigatorApp: App {
                 .task {
                     await aiService.bootstrap()
                 }
+                .onOpenURL { url in
+                    aiService.pendingIncomingURL = url
+                }
         }
     }
 }

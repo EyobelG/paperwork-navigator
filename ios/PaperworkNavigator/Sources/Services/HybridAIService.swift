@@ -5,14 +5,19 @@ import FirebaseAuth
 import FirebaseCore
 import FirebaseFirestore
 import FirebaseRemoteConfig
+import UIKit
 
 @MainActor
 final class HybridAIService: ObservableObject {
     @Published var uid: String?
     @Published var history: [HistoryEntry] = []
     @Published var statusMessage: String = ""
+    @Published var streamingSummary: String = ""
+    @Published var streamingRedFlags: [String] = []
+    @Published var pendingIncomingURL: URL?
 
     private var listener: ListenerRegistration?
+    private var translationCache: [String: String] = [:]
     private let cloudDecodeModelName = "gemini-3.5-flash-lite"
     private let cloudDraftModelName = "gemini-3.8-flash"
 
@@ -42,12 +47,33 @@ final class HybridAIService: ObservableObject {
 
     // MARK: - Step 1: On-Device-First Decode (Apple Foundation Models -> Gemini Cloud Fallback)
 
+    @Generable
+    struct OnDeviceDecodedOutput {
+        @Guide(
+            description: "Document category",
+            .anyOf(["medical_bill", "immigration_notice", "debt_collection", "eviction_notice", "irs_notice", "unknown"])
+        )
+        var docType: String
+
+        @Guide(description: "Plain-English summary in 2-3 concise sentences")
+        var summary: String
+
+        @Guide(
+            description: "At most 3 specific red flags actually found in this document, never bare category names",
+            .maximumCount(3)
+        )
+        var redFlags: [String]
+
+        @Guide(description: "Any deadline date mentioned, or empty string if none")
+        var deadline: String
+    }
+
     func decodeDocument(rawText: String, mode: DecodeMode = .auto) async throws -> DecodedResult {
         let start = CFAbsoluteTimeGetCurrent()
         let ragMatches = RagRetriever.shared.retrieve(query: rawText, topK: 3, docTypeFilter: mode.docTypeHint)
         let refBlock = RagRetriever.shared.formatReferenceBlock(ragMatches)
 
-        let prompt = """
+        let baseInstructions = """
         \(refBlock)You are decoding a confusing official document for someone who isn't an expert in medical billing, immigration paperwork, debt collection, eviction notices, or IRS notices.
 
         Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
@@ -58,20 +84,51 @@ final class HybridAIService: ObservableObject {
         \"\"\"
         \(rawText)
         \"\"\"
-
-        Respond with ONLY a single valid JSON object, no markdown fences, matching:
-        {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "unknown", "summary": string, "redFlags": string[], "deadline": string}
-        Do not use double-quote characters inside string values -- rephrase without quotes instead, since an unescaped quote breaks JSON parsing.
         """
 
-        let responseText: String
+        let parsed: (docType: DocType, summary: String, redFlags: [String], deadline: String)
         let isLocal: Bool
         let modelName: String
 
+        streamingSummary = ""
+        streamingRedFlags = []
+        defer {
+            streamingSummary = ""
+            streamingRedFlags = []
+        }
+
+        var onDeviceParsed: (docType: DocType, summary: String, redFlags: [String], deadline: String)?
         if SystemLanguageModel.default.isAvailable {
-            let session = LanguageModelSession(model: SystemLanguageModel.default)
-            let response = try await session.respond(to: prompt)
-            responseText = response.content
+            do {
+                let session = LanguageModelSession(model: SystemLanguageModel.default)
+                let stream = session.streamResponse(to: baseInstructions, generating: OnDeviceDecodedOutput.self)
+                for try await snapshot in stream {
+                    let partial = snapshot.content
+                    if let partialSummary = partial.summary {
+                        streamingSummary = partialSummary
+                    }
+                    if let partialFlags = partial.redFlags {
+                        streamingRedFlags = partialFlags
+                    }
+                }
+                let finalResponse = try await stream.collect()
+                let content = finalResponse.content
+                onDeviceParsed = (
+                    DocType(rawValue: content.docType) ?? .unknown,
+                    content.summary,
+                    content.redFlags,
+                    content.deadline
+                )
+            } catch {
+                // Fall through to cloud fallback if Firebase is configured; otherwise rethrow.
+                if !isFirebaseConfigured {
+                    throw error
+                }
+            }
+        }
+
+        if let onDeviceParsed {
+            parsed = onDeviceParsed
             isLocal = true
             modelName = "Apple Foundation Models (on-device)"
         } else {
@@ -82,6 +139,13 @@ final class HybridAIService: ObservableObject {
                     userInfo: [NSLocalizedDescriptionKey: "Apple Foundation Models unavailable on this simulator/device and GoogleService-Info.plist is not configured for cloud fallback."]
                 )
             }
+            let cloudPrompt = """
+            \(baseInstructions)
+
+            Respond with ONLY a single valid JSON object, no markdown fences, matching:
+            {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "unknown", "summary": string, "redFlags": string[], "deadline": string}
+            Do not use double-quote characters inside string values -- rephrase without quotes instead, since an unescaped quote breaks JSON parsing.
+            """
             let ai = FirebaseAI.firebaseAI(backend: .googleAI())
             let cloudModel = ai.generativeModel(
                 modelName: cloudDecodeModelName,
@@ -91,14 +155,14 @@ final class HybridAIService: ObservableObject {
                     responseSchema: Self.decodeSchema
                 )
             )
-            let response = try await cloudModel.generateContent(prompt)
-            responseText = response.text ?? ""
+            let response = try await cloudModel.generateContent(cloudPrompt)
+            let responseText = response.text ?? ""
+            parsed = try Self.parseDecodedJson(responseText)
             isLocal = false
             modelName = cloudDecodeModelName
         }
 
         let latencyMs = Int((CFAbsoluteTimeGetCurrent() - start) * 1000)
-        let parsed = try Self.parseDecodedJson(responseText)
         let telemetry = InferenceTelemetry(
             isLocal: isLocal,
             modelName: modelName,
@@ -116,8 +180,77 @@ final class HybridAIService: ObservableObject {
             telemetry: telemetry
         )
 
-        await saveHistory(decoded: result, draft: nil)
+        Task {
+            await saveHistory(decoded: result, draft: nil)
+        }
         return result
+    }
+
+    // MARK: - Step 1b: Multimodal Confidence Routing (Vision OCR -> Cloud Multimodal Fallback)
+
+    func decodeImageWithConfidence(image: UIImage, mode: DecodeMode = .auto) async throws -> (result: DecodedResult, extractedText: String, usedMultimodalFallback: Bool) {
+        let ocr = try? await PdfExtractor.recognizeTextWithConfidence(in: image)
+        if let ocr, !ocr.text.isEmpty, ocr.averageConfidence >= 0.72 || !isFirebaseConfigured {
+            let decoded = try await decodeDocument(rawText: ocr.text, mode: mode)
+            return (decoded, ocr.text, false)
+        }
+
+        guard isFirebaseConfigured, let jpegData = image.jpegData(compressionQuality: 0.82) else {
+            if let ocr, !ocr.text.isEmpty {
+                let decoded = try await decodeDocument(rawText: ocr.text, mode: mode)
+                return (decoded, ocr.text, false)
+            }
+            throw PdfExtractor.ExtractError.noTextFound
+        }
+
+        let start = CFAbsoluteTimeGetCurrent()
+        let ragMatches = ocr.map { RagRetriever.shared.retrieve(query: $0.text, topK: 3, docTypeFilter: mode.docTypeHint) } ?? []
+        let refBlock = RagRetriever.shared.formatReferenceBlock(ragMatches)
+
+        let promptText = """
+        \(refBlock)You are decoding a confusing official document from an image for someone who isn't an expert in medical billing, immigration paperwork, debt collection, eviction notices, or IRS notices.
+
+        Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
+
+        For red flags, list at most the 3 most concerning issues you actually find IN THIS SPECIFIC DOCUMENT -- each one must describe the specific detail you found, never a bare category name.
+
+        Respond with ONLY a single valid JSON object matching:
+        {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "unknown", "summary": string, "redFlags": string[], "deadline": string}
+        """
+
+        let ai = FirebaseAI.firebaseAI(backend: .googleAI())
+        let cloudModel = ai.generativeModel(
+            modelName: cloudDecodeModelName,
+            generationConfig: GenerationConfig(
+                maxOutputTokens: 2048,
+                responseMIMEType: "application/json",
+                responseSchema: Self.decodeSchema
+            )
+        )
+        let imagePart = InlineDataPart(data: jpegData, mimeType: "image/jpeg")
+        let response = try await cloudModel.generateContent(promptText, imagePart)
+        let parsed = try Self.parseDecodedJson(response.text ?? "")
+        let latencyMs = Int((CFAbsoluteTimeGetCurrent() - start) * 1000)
+
+        let rawText = ocr?.text ?? "[Decoded via multimodal image]"
+        let result = DecodedResult(
+            docType: parsed.docType,
+            summary: parsed.summary,
+            redFlags: parsed.redFlags,
+            deadline: parsed.deadline,
+            rawText: rawText,
+            ragMatches: ragMatches,
+            telemetry: InferenceTelemetry(
+                isLocal: false,
+                modelName: "\(cloudDecodeModelName) (multimodal)",
+                modeLabel: "CONFIDENCE_FALLBACK",
+                latencyMs: latencyMs
+            )
+        )
+        Task {
+            await saveHistory(decoded: result, draft: nil)
+        }
+        return (result, rawText, true)
     }
 
     // MARK: - Step 2: Opt-In Cloud Drafting (ONLY_IN_CLOUD via FirebaseAILogic)
@@ -233,6 +366,62 @@ final class HybridAIService: ObservableObject {
         )
 
         return (explainOutput, telemetry, scrub.count)
+    }
+
+    // MARK: - Step 2c: Hybrid Summary Translation (On-Device First -> Cloud Fallback)
+
+    func translateText(_ text: String, to language: VoiceLanguage) async throws -> (text: String, isLocal: Bool) {
+        if language.langCode == "en-US" {
+            return (text, true)
+        }
+        let cacheKey = "\(language.langCode)::\(text)"
+        if let cached = translationCache[cacheKey] {
+            return (cached, true)
+        }
+
+        let prompt = """
+        Translate the following plain-English document summary into \(language.name). Preserve dates, dollar amounts, form numbers, and urgency accurately. Respond with ONLY the translated text, no commentary.
+
+        Text:
+        \"\"\"
+        \(text)
+        \"\"\"
+        """
+
+        if SystemLanguageModel.default.isAvailable {
+            do {
+                let session = LanguageModelSession(model: SystemLanguageModel.default)
+                let response = try await session.respond(to: prompt)
+                let translated = response.content.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !translated.isEmpty {
+                    translationCache[cacheKey] = translated
+                    return (translated, true)
+                }
+            } catch {
+                if !isFirebaseConfigured { throw error }
+            }
+        }
+
+        guard isFirebaseConfigured else {
+            throw NSError(
+                domain: "HybridAIService",
+                code: 7,
+                userInfo: [NSLocalizedDescriptionKey: "On-device translation unavailable and Firebase is not configured for cloud fallback."]
+            )
+        }
+
+        let ai = FirebaseAI.firebaseAI(backend: .googleAI())
+        let cloudModel = ai.generativeModel(
+            modelName: cloudDecodeModelName,
+            generationConfig: GenerationConfig(maxOutputTokens: 500)
+        )
+        let response = try await cloudModel.generateContent(prompt)
+        let translated = (response.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !translated.isEmpty else {
+            throw NSError(domain: "HybridAIService", code: 8, userInfo: [NSLocalizedDescriptionKey: "Translation returned empty text."])
+        }
+        translationCache[cacheKey] = translated
+        return (translated, false)
     }
 
     // MARK: - Remote Config & Firestore History

@@ -1,4 +1,5 @@
 import Foundation
+import ImageIO
 import PDFKit
 import UIKit
 import Vision
@@ -62,9 +63,23 @@ enum PdfExtractor {
         return combined
     }
 
-    /// Runs on-device Apple Vision OCR on an image.
+    struct OcrResult: Sendable {
+        let text: String
+        let averageConfidence: Float
+        let observationCount: Int
+    }
+
+    /// Runs on-device Apple Vision OCR on an image, preserving camera orientation
+    /// and grouping multi-column / table cells by horizontal row.
     static func recognizeText(in image: UIImage) async throws -> String {
+        try await recognizeTextWithConfidence(in: image).text
+    }
+
+    /// Runs on-device Apple Vision OCR and returns both formatted text and
+    /// mean recognition confidence so callers can route low-confidence scans.
+    static func recognizeTextWithConfidence(in image: UIImage) async throws -> OcrResult {
         guard let cgImage = image.cgImage else { throw ExtractError.noTextFound }
+        let orientation = cgImageOrientation(for: image.imageOrientation)
         return try await withCheckedThrowingContinuation { continuation in
             let request = VNRecognizeTextRequest { req, error in
                 if let error {
@@ -72,18 +87,80 @@ enum PdfExtractor {
                     return
                 }
                 let observations = req.results as? [VNRecognizedTextObservation] ?? []
-                let lines = observations.compactMap { $0.topCandidates(1).first?.string }
-                continuation.resume(returning: lines.joined(separator: "\n"))
+                let formatted = formatObservationsByRow(observations)
+                if formatted.isEmpty {
+                    continuation.resume(throwing: ExtractError.noTextFound)
+                } else {
+                    let confidences = observations.compactMap { $0.topCandidates(1).first?.confidence }
+                    let avg = confidences.isEmpty ? 0 : confidences.reduce(0, +) / Float(confidences.count)
+                    continuation.resume(returning: OcrResult(
+                        text: formatted,
+                        averageConfidence: avg,
+                        observationCount: observations.count
+                    ))
+                }
             }
             request.recognitionLevel = .accurate
             request.usesLanguageCorrection = true
 
-            let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
+            let handler = VNImageRequestHandler(cgImage: cgImage, orientation: orientation, options: [:])
             do {
                 try handler.perform([request])
             } catch {
                 continuation.resume(throwing: error)
             }
+        }
+    }
+
+    private static func formatObservationsByRow(_ observations: [VNRecognizedTextObservation]) -> String {
+        struct BoxedLine {
+            let text: String
+            let box: CGRect
+        }
+
+        let items: [BoxedLine] = observations.compactMap { obs in
+            guard let text = obs.topCandidates(1).first?.string.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !text.isEmpty else { return nil }
+            return BoxedLine(text: text, box: obs.boundingBox)
+        }
+        guard !items.isEmpty else { return "" }
+
+        // Vision boundingBox uses bottom-left origin, so higher midY is higher on the page.
+        let sortedTopToBottom = items.sorted { $0.box.midY > $1.box.midY }
+        var rows: [[BoxedLine]] = []
+
+        for item in sortedTopToBottom {
+            let rowTolerance = max(0.012, item.box.height * 0.55)
+            if var lastRow = rows.last,
+               let anchor = lastRow.first,
+               abs(anchor.box.midY - item.box.midY) <= rowTolerance {
+                lastRow.append(item)
+                rows[rows.count - 1] = lastRow
+            } else {
+                rows.append([item])
+            }
+        }
+
+        return rows
+            .map { row in
+                row.sorted { $0.box.minX < $1.box.minX }
+                    .map(\.text)
+                    .joined(separator: " | ")
+            }
+            .joined(separator: "\n")
+    }
+
+    private static func cgImageOrientation(for uiOrientation: UIImage.Orientation) -> CGImagePropertyOrientation {
+        switch uiOrientation {
+        case .up: return .up
+        case .down: return .down
+        case .left: return .left
+        case .right: return .right
+        case .upMirrored: return .upMirrored
+        case .downMirrored: return .downMirrored
+        case .leftMirrored: return .leftMirrored
+        case .rightMirrored: return .rightMirrored
+        @unknown default: return .up
         }
     }
 }

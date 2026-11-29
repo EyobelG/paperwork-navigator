@@ -74,6 +74,13 @@ export function renderHowItWorks(container) {
         </ul>
       </section>
 
+      <section class="doc-section">
+        <h2>About &amp; contact</h2>
+        <p>Paperwork Navigator is built by Eyobel Gebre for Google and Firebase's #BuildHybridAI 2026 hackathon to help people make sense of high-stakes official notices without giving up privacy by default.</p>
+        <p>Questions, feedback, or bug reports: email <a href="mailto:eyobelassefa@gmail.com">eyobelassefa@gmail.com</a> or open an issue on <a href="https://github.com/EyobelG/paperwork-navigator/issues" target="_blank" rel="noopener">GitHub</a>.</p>
+        <p class="tag"><span style="font-family: 'Snell Roundhand', 'Brush Script MT', cursive; font-size: 1.15em;">Eyobel Gebre</span> &copy; 2026. Open source under the Apache License.</p>
+      </section>
+
       <p class="page-back"><a href="#/">← Back to the decoder</a></p>
     </main>
   `

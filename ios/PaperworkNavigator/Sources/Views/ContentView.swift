@@ -1,6 +1,7 @@
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
+import VisionKit
 
 struct ContentView: View {
     @State private var selectedTab = 0
@@ -52,17 +53,24 @@ private struct DecodeView: View {
     @State private var scrubPii = true
     @State private var statusText = ""
     @State private var selectedMode: DecodeMode = .auto
+    @State private var selectedLanguage: VoiceLanguage = VoiceLanguage.all[0]
+    @State private var translatedSummary: String?
+    @State private var isTranslating = false
 
     @State private var showPdfImporter = false
+    @State private var showCameraScanner = false
     @State private var selectedPhoto: PhotosPickerItem?
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DesignTokens.spaceL) {
-                    Text("Paperwork Navigator")
-                        .font(AppFont.display)
-                        .foregroundStyle(DesignTokens.textPrimary)
+                    HStack(spacing: 10) {
+                        BrandMarkView()
+                        Text("Paperwork Navigator")
+                            .font(AppFont.display)
+                            .foregroundStyle(DesignTokens.textPrimary)
+                    }
                         .padding(.top, DesignTokens.spaceS)
 
                     sampleChips
@@ -76,7 +84,30 @@ private struct DecodeView: View {
                             .foregroundStyle(DesignTokens.muted)
                     }
 
-                    if let decoded {
+                    if isDecoding && (!aiService.streamingSummary.isEmpty || !aiService.streamingRedFlags.isEmpty) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Label("Streaming on-device…", systemImage: "iphone")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(DesignTokens.onDevice)
+                            if !aiService.streamingSummary.isEmpty {
+                                Text(aiService.streamingSummary)
+                                    .font(AppFont.body)
+                                    .foregroundStyle(DesignTokens.textPrimary)
+                            }
+                            if !aiService.streamingRedFlags.isEmpty {
+                                ForEach(aiService.streamingRedFlags, id: \.self) { flag in
+                                    Text("• \(flag)")
+                                        .font(AppFont.caption)
+                                        .foregroundStyle(DesignTokens.accent)
+                                }
+                            }
+                        }
+                        .padding()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(DesignTokens.panel)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(DesignTokens.border, lineWidth: 1))
+                    } else if let decoded {
                         resultCard(decoded)
                     }
                 }
@@ -94,6 +125,16 @@ private struct DecodeView: View {
             .onChange(of: selectedPhoto) { _, item in
                 guard let item else { return }
                 handlePhotoSelection(item)
+            }
+            .sheet(isPresented: $showCameraScanner) {
+                DocumentScannerView { images in
+                    handleScannedPages(images)
+                }
+            }
+            .onChange(of: aiService.pendingIncomingURL) { _, url in
+                guard let url else { return }
+                aiService.pendingIncomingURL = nil
+                handleIncomingURL(url)
             }
         }
     }
@@ -185,20 +226,39 @@ private struct DecodeView: View {
             .controlSize(.large)
             .disabled(isDecoding || documentText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Button {
                     showPdfImporter = true
                 } label: {
                     Label("Import PDF", systemImage: "doc.fill")
+                        .font(.subheadline.weight(.medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
 
                 PhotosPicker(selection: $selectedPhoto, matching: .images) {
                     Label("Scan Photo", systemImage: "photo")
+                        .font(.subheadline.weight(.medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
+
+                if VNDocumentCameraViewController.isSupported {
+                    Button {
+                        showCameraScanner = true
+                    } label: {
+                        Label("Camera", systemImage: "camera.viewfinder")
+                            .font(.subheadline.weight(.medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                }
             }
         }
     }
@@ -228,7 +288,7 @@ private struct DecodeView: View {
                 .font(AppFont.displaySmall)
                 .foregroundStyle(DesignTokens.textPrimary)
 
-            Text(result.summary)
+            Text(translatedSummary ?? result.summary)
                 .font(AppFont.body)
                 .foregroundStyle(DesignTokens.textSecondary)
 
@@ -304,13 +364,29 @@ private struct DecodeView: View {
                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.radiusM))
             }
 
-            HStack {
+            HStack(spacing: 10) {
                 Button {
-                    speech.speak(result.summary)
+                    speech.speak(translatedSummary ?? result.summary, languageCode: selectedLanguage.langCode)
                 } label: {
                     Label(speech.isSpeaking ? "Stop" : "Listen", systemImage: speech.isSpeaking ? "stop.fill" : "speaker.wave.2.fill")
                 }
                 .buttonStyle(.bordered)
+                .disabled(isTranslating)
+
+                Picker("Language", selection: $selectedLanguage) {
+                    ForEach(VoiceLanguage.all) { lang in
+                        Text(lang.name).tag(lang)
+                    }
+                }
+                .pickerStyle(.menu)
+                .tint(DesignTokens.accent)
+                .onChange(of: selectedLanguage) { _, newLang in
+                    runTranslation(result.summary, to: newLang)
+                }
+
+                if isTranslating {
+                    ProgressView().controlSize(.small)
+                }
             }
 
             Divider()
@@ -414,6 +490,25 @@ private struct DecodeView: View {
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
+
+                        if let pdfURL = LetterExporter.exportPDF(text: draftText, title: "\(result.docType.rawValue)_letter") {
+                            ShareLink(item: pdfURL) {
+                                Label("PDF", systemImage: "doc.richtext")
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                        }
+
+                        if let mailURL = LetterExporter.mailtoURL(
+                            subject: "Response regarding \(result.docType.displayName)",
+                            body: draftText
+                        ) {
+                            Link(destination: mailURL) {
+                                Label("Email", systemImage: "envelope")
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                        }
                     }
                 }
             }
@@ -458,6 +553,8 @@ private struct DecodeView: View {
         isDecoding = true
         draftText = nil
         explainText = nil
+        translatedSummary = nil
+        selectedLanguage = VoiceLanguage.all[0]
         statusText = "Running on-device BM25 RAG + hybrid decode…"
 
         Task {
@@ -528,15 +625,91 @@ private struct DecodeView: View {
 
     private func handlePhotoSelection(_ item: PhotosPickerItem) {
         statusText = "Running on-device Apple Vision OCR…"
+        isDecoding = true
         Task {
+            defer { isDecoding = false }
             do {
                 guard let data = try await item.loadTransferable(type: Data.self),
                       let image = UIImage(data: data) else { return }
-                let text = try await PdfExtractor.recognizeText(in: image)
-                documentText = text
-                runDecode()
+                let outcome = try await aiService.decodeImageWithConfidence(image: image, mode: selectedMode)
+                documentText = outcome.extractedText
+                decoded = outcome.result
+                statusText = outcome.usedMultimodalFallback
+                    ? "Low OCR confidence — decoded via cloud multimodal fallback."
+                    : (outcome.result.telemetry.isLocal
+                        ? "Decoded on-device via Vision OCR + Apple Foundation Models."
+                        : "Decoded via Vision OCR + Firebase AI Logic.")
             } catch {
                 statusText = "Could not read photo: \(error.localizedDescription)"
+            }
+        }
+    }
+
+    private func handleIncomingURL(_ url: URL) {
+        statusText = "Opening shared document…"
+        Task {
+            let didAccess = url.startAccessingSecurityScopedResource()
+            defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
+            do {
+                if url.pathExtension.lowercased() == "pdf" {
+                    let text = try await PdfExtractor.extractText(from: url)
+                    documentText = text
+                    runDecode()
+                } else if let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
+                    isDecoding = true
+                    defer { isDecoding = false }
+                    let outcome = try await aiService.decodeImageWithConfidence(image: image, mode: selectedMode)
+                    documentText = outcome.extractedText
+                    decoded = outcome.result
+                    statusText = "Decoded shared image."
+                }
+            } catch {
+                statusText = "Could not open shared file: \(error.localizedDescription)"
+            }
+        }
+    }
+
+    private func runTranslation(_ summary: String, to language: VoiceLanguage) {
+        speech.stop()
+        if language.langCode == "en-US" {
+            translatedSummary = nil
+            return
+        }
+        isTranslating = true
+        statusText = "Translating summary to \(language.name)…"
+        Task {
+            defer { isTranslating = false }
+            do {
+                let outcome = try await aiService.translateText(summary, to: language)
+                translatedSummary = outcome.text
+                statusText = outcome.isLocal
+                    ? "Translated on-device to \(language.name)."
+                    : "Translated via Firebase AI Logic to \(language.name)."
+            } catch {
+                statusText = "Translation failed: \(error.localizedDescription)"
+            }
+        }
+    }
+
+    private func handleScannedPages(_ images: [UIImage]) {
+        guard !images.isEmpty else { return }
+        statusText = "Running on-device Apple Vision OCR on \(images.count) scanned page(s)…"
+        Task {
+            do {
+                var pageTexts: [String] = []
+                for image in images {
+                    if let text = try? await PdfExtractor.recognizeText(in: image), !text.isEmpty {
+                        pageTexts.append(text)
+                    }
+                }
+                let combined = pageTexts.joined(separator: "\n\n").trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !combined.isEmpty else {
+                    throw PdfExtractor.ExtractError.noTextFound
+                }
+                documentText = combined
+                runDecode()
+            } catch {
+                statusText = "Could not read scan: \(error.localizedDescription)"
             }
         }
     }
@@ -627,7 +800,7 @@ private struct HowItWorksView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Label("Step 2 · Opt-In Cloud Draft (ONLY_IN_CLOUD)", systemImage: "cloud")
                             .font(.headline)
-                        Text("Only when you request a formal letter does gemini-3.8-flash run—gated by Remote Config and scrubbed by our local PII redactor first.")
+                        Text("Only when you request a formal letter does gemini-3.8-flash run, gated by Remote Config and scrubbed by our local PII redactor first.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -649,13 +822,134 @@ private struct HowItWorksView: View {
                     }
                 }
 
-                Section("Privacy & Disclaimer") {
+                Section("Privacy & Terms") {
+                    NavigationLink("Privacy & Terms") {
+                        PrivacyTermsView()
+                    }
                     Text("Not legal, medical, tax, or immigration advice. Always verify deadlines against your original notice.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+
+                Section("About & Contact") {
+                    Text("Built by Eyobel Gebre for Google & Firebase's #BuildHybridAI 2026 hackathon to help people decode high-stakes notices without giving up privacy by default.")
+                        .font(.subheadline)
+                    if let mailURL = URL(string: "mailto:eyobelassefa@gmail.com") {
+                        Link("Email: eyobelassefa@gmail.com", destination: mailURL)
+                    }
+                    if let repoURL = URL(string: "https://github.com/EyobelG/paperwork-navigator") {
+                        Link("GitHub Repository", destination: repoURL)
+                    }
+                    HStack(spacing: 6) {
+                        Text("Eyobel Gebre")
+                            .font(.custom("Snell Roundhand", size: 17))
+                            .foregroundStyle(DesignTokens.accentBright)
+                        Text("© 2026 · Open source under the Apache License.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
             }
             .navigationTitle("How It Works")
         }
+    }
+}
+
+private struct PrivacyTermsView: View {
+    var body: some View {
+        List {
+            Section {
+                Text("What happens to your data, where it goes, and how long it stays.")
+                    .font(.subheadline)
+                Text("Last updated: November 2026")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section("What's stored, and where") {
+                Text("When you decode a document, the summary, red flags, deadline, document type, original document text, and any drafted letter are saved to Cloud Firestore. Even when decoding runs on-device, saving an entry sends the document text and results to Cloud Firestore so your history persists across launches.")
+                    .font(.subheadline)
+                Text("We do not collect your name, email, or sign-up details. Your history is scoped to an anonymous session ID created by Firebase Anonymous Auth and stored in the iOS Keychain. Reinstalling the app or resetting simulator/device Keychain storage creates a new session with no access to previous history.")
+                    .font(.subheadline)
+                Text("Records remain in Cloud Firestore until you delete them in the History tab or until the hackathon demo database is reset. Third-party services that handle data are Google Cloud / Firebase (for Cloud Firestore hosting, Anonymous Auth, and app infrastructure) and the Google Gemini API (for cloud inference).")
+                    .font(.subheadline)
+            }
+
+            Section("What actually leaves your device") {
+                Text("The decode step prefers to run on-device using Apple Foundation Models, and BM25 reference retrieval (RAG), PDFKit extraction, and Vision OCR always run 100% locally. When Apple Foundation Models is unavailable or fails, decoding falls back to the Google Gemini API via Firebase AI Logic.")
+                    .font(.subheadline)
+                Text("Drafting formal response letters and generating deeper cloud explanations are cloud-only features and only run when you explicitly request them (with optional local PII scrubbing enabled by default).")
+                    .font(.subheadline)
+            }
+
+            Section("Your controls") {
+                Text("You can delete any entry from the History tab at any time. Deletions take effect immediately. We do not sell, rent, or use your document contents for anything other than displaying your history back to you.")
+                    .font(.subheadline)
+            }
+
+            Section("This is a hackathon project") {
+                Text("Paperwork Navigator was built for Google and Firebase's #BuildHybridAI 2026 hackathon. It is a demo, not a production service with enterprise security guarantees or SOC 2 compliance. Avoid pasting sensitive personal information (such as full account numbers or Social Security numbers) and use redacted or sample text whenever possible.")
+                    .font(.subheadline)
+            }
+
+            Section("Terms of use") {
+                Text("Paperwork Navigator is not a law firm, accounting firm, medical provider, immigration consultancy, or financial advisor. Nothing it generates (summaries, red flags, or drafted letters) is legal, financial, medical, or immigration advice. Always verify everything against your original document.")
+                    .font(.subheadline)
+                HStack(spacing: 6) {
+                    Text("Eyobel Gebre")
+                        .font(.custom("Snell Roundhand", size: 17))
+                        .foregroundStyle(DesignTokens.accentBright)
+                    Text("© 2026 · Open source under the Apache License.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .navigationTitle("Privacy & Terms")
+    }
+}
+
+private struct BrandMarkView: View {
+    var body: some View {
+        Canvas { context, size in
+            let sx = size.width / 24.0
+            let sy = size.height / 24.0
+
+            var top = Path()
+            top.move(to: CGPoint(x: 3.5 * sx, y: 6.5 * sy))
+            for (x, y) in [(6.0, 5.0), (8.0, 7.5), (10.5, 4.5), (13.0, 7.0), (15.5, 5.0), (18.0, 6.5), (20.5, 6.0)] {
+                top.addLine(to: CGPoint(x: x * sx, y: y * sy))
+            }
+            context.stroke(
+                top,
+                with: .color(DesignTokens.accent.opacity(0.55)),
+                style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
+            )
+
+            var mid = Path()
+            mid.move(to: CGPoint(x: 3.5 * sx, y: 12.0 * sy))
+            for (x, y) in [(7.0, 11.0), (11.0, 12.5), (14.5, 11.0), (18.0, 12.0), (20.5, 11.5)] {
+                mid.addLine(to: CGPoint(x: x * sx, y: y * sy))
+            }
+            context.stroke(
+                mid,
+                with: .color(DesignTokens.accent.opacity(0.8)),
+                style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round)
+            )
+
+            var bottom = Path()
+            bottom.move(to: CGPoint(x: 3.5 * sx, y: 17.5 * sy))
+            bottom.addLine(to: CGPoint(x: 20.5 * sx, y: 17.5 * sy))
+            context.stroke(
+                bottom,
+                with: .color(DesignTokens.accentBright),
+                style: StrokeStyle(lineWidth: 2.25, lineCap: .round)
+            )
+        }
+        .frame(width: 22, height: 22)
+        .padding(7)
+        .background(DesignTokens.accentSoft)
+        .overlay(RoundedRectangle(cornerRadius: 9).stroke(DesignTokens.accentBorder, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 9))
     }
 }

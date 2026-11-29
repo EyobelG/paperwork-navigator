@@ -16,15 +16,20 @@ targets:
     platform: iOS
     sources:
       - path: Sources
+      - path: Assets.xcassets
+        buildPhase: resources
       - path: GoogleService-Info.plist
         buildPhase: resources
-    resources:
-      - path: Assets.xcassets
       - path: ../../src/rag/hcpcs.json
+        buildPhase: resources
       - path: ../../src/rag/uscis.json
+        buildPhase: resources
       - path: ../../src/rag/debt-collection.json
+        buildPhase: resources
       - path: ../../src/rag/eviction.json
+        buildPhase: resources
       - path: ../../src/rag/irs-notices.json
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.paperworknavigator.app
@@ -51,3 +56,17 @@ targets:
         product: FirebaseAppCheck
       - package: Firebase
         product: FirebaseRemoteConfig
+
+  PaperworkNavigatorTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: PaperworkNavigator
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: "YES"
+        DEVELOPMENT_TEAM: T28GP3KRA8
+        CODE_SIGN_STYLE: Automatic
