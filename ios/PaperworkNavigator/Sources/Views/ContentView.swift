@@ -43,11 +43,15 @@ private struct DecodeView: View {
     @Binding var documentText: String
     @State private var isDecoding = false
     @State private var isDrafting = false
+    @State private var isExplaining = false
     @State private var decoded: DecodedResult?
     @State private var draftText: String?
     @State private var draftTelemetry: InferenceTelemetry?
+    @State private var explainText: String?
+    @State private var explainTelemetry: InferenceTelemetry?
     @State private var scrubPii = true
     @State private var statusText = ""
+    @State private var selectedMode: DecodeMode = .auto
 
     @State private var showPdfImporter = false
     @State private var selectedPhoto: PhotosPickerItem?
@@ -62,6 +66,7 @@ private struct DecodeView: View {
                         .padding(.top, DesignTokens.spaceS)
 
                     sampleChips
+                    modeChips
                     inputSection
                     actionButtons
 
@@ -107,6 +112,27 @@ private struct DecodeView: View {
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
+                    }
+                }
+            }
+        }
+    }
+
+    private var modeChips: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Explain this as")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(DecodeMode.allCases) { mode in
+                        Button(mode.label) {
+                            selectedMode = mode
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .tint(mode == selectedMode ? DesignTokens.accent : nil)
                     }
                 }
             }
@@ -296,6 +322,46 @@ private struct DecodeView: View {
             }
 
             Button {
+                runExplain(result)
+            } label: {
+                HStack {
+                    if isExplaining {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Image(systemName: "text.magnifyingglass")
+                    }
+                    Text(isExplaining ? "Explaining in cloud…" : "Explain this deeper (cloud opt-in)")
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .disabled(isExplaining)
+
+            if let explainText {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("Full Breakdown")
+                            .font(.subheadline.weight(.semibold))
+                        Spacer()
+                        if let explainTelemetry {
+                            telemetryPill(
+                                text: "\(explainTelemetry.modelName) · \(explainTelemetry.latencyMs)ms",
+                                isLocal: false
+                            )
+                        }
+                    }
+
+                    Text(explainText)
+                        .font(.callout)
+                        .textSelection(.enabled)
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color(.tertiarySystemBackground))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+            }
+
+            Button {
                 runDraft(result)
             } label: {
                 HStack {
@@ -391,18 +457,38 @@ private struct DecodeView: View {
         guard !trimmed.isEmpty else { return }
         isDecoding = true
         draftText = nil
+        explainText = nil
         statusText = "Running on-device BM25 RAG + hybrid decode…"
 
         Task {
             defer { isDecoding = false }
             do {
-                let res = try await aiService.decodeDocument(rawText: trimmed)
+                let res = try await aiService.decodeDocument(rawText: trimmed, mode: selectedMode)
                 decoded = res
                 statusText = res.telemetry.isLocal
                     ? "Decoded on-device via Apple Foundation Models."
                     : "Decoded via Firebase AI Logic cloud fallback."
             } catch {
                 statusText = "Decode failed: \(error.localizedDescription)"
+            }
+        }
+    }
+
+    private func runExplain(_ result: DecodedResult) {
+        isExplaining = true
+        statusText = scrubPii ? "Scrubbing PII locally before cloud explanation…" : "Getting a deeper explanation from the cloud…"
+
+        Task {
+            defer { isExplaining = false }
+            do {
+                let output = try await aiService.explainDeeper(rawText: result.rawText, decoded: result, scrubPii: scrubPii)
+                explainText = output.text
+                explainTelemetry = output.telemetry
+                statusText = output.redactedCount > 0
+                    ? "Full breakdown ready. Masked \(output.redactedCount) identifier(s) locally before sending."
+                    : "Full breakdown ready via \(output.telemetry.modelName)."
+            } catch {
+                statusText = "Explain failed: \(error.localizedDescription)"
             }
         }
     }

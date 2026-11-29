@@ -42,23 +42,26 @@ final class HybridAIService: ObservableObject {
 
     // MARK: - Step 1: On-Device-First Decode (Apple Foundation Models -> Gemini Cloud Fallback)
 
-    func decodeDocument(rawText: String) async throws -> DecodedResult {
+    func decodeDocument(rawText: String, mode: DecodeMode = .auto) async throws -> DecodedResult {
         let start = CFAbsoluteTimeGetCurrent()
-        let ragMatches = RagRetriever.shared.retrieve(query: rawText, topK: 3)
+        let ragMatches = RagRetriever.shared.retrieve(query: rawText, topK: 3, docTypeFilter: mode.docTypeHint)
         let refBlock = RagRetriever.shared.formatReferenceBlock(ragMatches)
 
         let prompt = """
         \(refBlock)You are decoding a confusing official document for someone who isn't an expert in medical billing, immigration paperwork, debt collection, eviction notices, or IRS notices.
 
-        Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, or unknown), write a plain-English summary in 2-3 sentences (no more), list at most the 3 most concerning red flags, and extract any deadline date mentioned (empty string if none).
+        Identify the document type (medical_bill, immigration_notice, debt_collection, eviction_notice, irs_notice, or unknown), write a plain-English summary in 2-3 sentences (no more), and extract any deadline date mentioned (empty string if none).\(mode.framing)
+
+        For red flags, list at most the 3 most concerning issues you actually find IN THIS SPECIFIC DOCUMENT -- each one must describe the specific detail you found, never a bare category name. If you find fewer than 3 real issues, return fewer.
 
         Document text:
         \"\"\"
         \(rawText)
         \"\"\"
 
-        Respond with ONLY a single JSON object, no markdown fences, matching:
+        Respond with ONLY a single valid JSON object, no markdown fences, matching:
         {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "unknown", "summary": string, "redFlags": string[], "deadline": string}
+        Do not use double-quote characters inside string values -- rephrase without quotes instead, since an unescaped quote breaks JSON parsing.
         """
 
         let responseText: String
@@ -140,7 +143,8 @@ final class HybridAIService: ObservableObject {
         let scrub = scrubPii ? PiiScrubber.scrub(rawText) : PiiScrubResult(scrubbedText: rawText, count: 0)
         let ragMatches = RagRetriever.shared.retrieve(
             query: "\(scrub.scrubbedText) \(decoded.summary) \(decoded.redFlags.joined(separator: " "))",
-            topK: 3
+            topK: 3,
+            docTypeFilter: decoded.docType != .unknown ? decoded.docType : nil
         )
         let refBlock = RagRetriever.shared.formatReferenceBlock(ragMatches)
 
@@ -177,6 +181,58 @@ final class HybridAIService: ObservableObject {
 
         await saveHistory(decoded: decoded, draft: draftOutput)
         return (draftOutput, telemetry, scrub.count)
+    }
+
+    // MARK: - Step 2b: Opt-In Cloud Deep-Explain (general breakdown, not a letter)
+
+    func explainDeeper(rawText: String, decoded: DecodedResult, scrubPii: Bool) async throws -> (text: String, telemetry: InferenceTelemetry, redactedCount: Int) {
+        guard isFirebaseConfigured else {
+            throw NSError(
+                domain: "HybridAIService",
+                code: 6,
+                userInfo: [NSLocalizedDescriptionKey: "Add GoogleService-Info.plist to enable the deeper cloud explanation."]
+            )
+        }
+
+        let scrub = scrubPii ? PiiScrubber.scrub(rawText) : PiiScrubResult(scrubbedText: rawText, count: 0)
+        let ragMatches = RagRetriever.shared.retrieve(
+            query: "\(scrub.scrubbedText) \(decoded.summary) \(decoded.redFlags.joined(separator: " "))",
+            topK: 3,
+            docTypeFilter: decoded.docType != .unknown ? decoded.docType : nil
+        )
+        let refBlock = RagRetriever.shared.formatReferenceBlock(ragMatches)
+
+        let prompt = """
+        \(refBlock)Original document:
+        \"\"\"
+        \(scrub.scrubbedText)
+        \"\"\"
+
+        Decoded summary: \(decoded.summary)
+        Red flags: \(decoded.redFlags.isEmpty ? "none" : decoded.redFlags.joined(separator: "; "))
+        Deadline: \(decoded.deadline.isEmpty ? "none found" : decoded.deadline)
+
+        Give the recipient a full plain-English breakdown of this document, going deeper than the summary above: explain exactly what it means for them, why each red flag matters, and a numbered list of concrete next steps they should take and in what order (including who to contact and any deadline to respect). This is not a letter to send -- it is an explanation for the recipient themselves. Keep it under 400 words.
+        """
+
+        let start = CFAbsoluteTimeGetCurrent()
+        let ai = FirebaseAI.firebaseAI(backend: .googleAI())
+        let explainModel = ai.generativeModel(
+            modelName: cloudDraftModelName,
+            generationConfig: GenerationConfig(maxOutputTokens: 1024)
+        )
+        let response = try await explainModel.generateContent(prompt)
+        let explainOutput = response.text ?? ""
+        let latencyMs = Int((CFAbsoluteTimeGetCurrent() - start) * 1000)
+
+        let telemetry = InferenceTelemetry(
+            isLocal: false,
+            modelName: cloudDraftModelName,
+            modeLabel: "ONLY_IN_CLOUD",
+            latencyMs: latencyMs
+        )
+
+        return (explainOutput, telemetry, scrub.count)
     }
 
     // MARK: - Remote Config & Firestore History

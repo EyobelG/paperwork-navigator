@@ -11,6 +11,11 @@ final class RagRetriever: @unchecked Sendable {
     }
 
     private let corpus: [RagFact]
+    // Parallel to `corpus`: the DocType each entry belongs to, so retrieval
+    // can be scoped once a docType is known. Without this, BM25's exact-code
+    // boost can let an unrelated corpus (e.g. IRS notice codes) outscore the
+    // genuinely relevant one for a document with few code-like tokens.
+    private let corpusDocTypes: [DocType]
     private var weightedPostings: [String: [Posting]] = [:]
     private var cache: [String: [RagFact]] = [:]
     private var cacheOrder: [String] = []
@@ -24,17 +29,26 @@ final class RagRetriever: @unchecked Sendable {
     ]
 
     private init() {
-        let names = ["hcpcs", "uscis", "debt-collection", "eviction", "irs-notices"]
+        let files: [(name: String, docType: DocType)] = [
+            ("hcpcs", .medicalBill),
+            ("uscis", .immigrationNotice),
+            ("debt-collection", .debtCollection),
+            ("eviction", .evictionNotice),
+            ("irs-notices", .irsNotice),
+        ]
         var loaded: [RagFact] = []
+        var loadedDocTypes: [DocType] = []
         let decoder = JSONDecoder()
-        for name in names {
-            if let url = Bundle.main.url(forResource: name, withExtension: "json"),
+        for file in files {
+            if let url = Bundle.main.url(forResource: file.name, withExtension: "json"),
                let data = try? Data(contentsOf: url),
                let items = try? decoder.decode([RagFact].self, from: data) {
                 loaded.append(contentsOf: items)
+                loadedDocTypes.append(contentsOf: Array(repeating: file.docType, count: items.count))
             }
         }
         self.corpus = loaded
+        self.corpusDocTypes = loadedDocTypes
         buildIndex()
     }
 
@@ -79,14 +93,14 @@ final class RagRetriever: @unchecked Sendable {
         }
     }
 
-    func retrieve(query: String, topK: Int = 3) -> [RagFact] {
+    func retrieve(query: String, topK: Int = 3, docTypeFilter: DocType? = nil) -> [RagFact] {
         guard topK > 0, !corpus.isEmpty else { return [] }
         let tokens = Self.tokenize(query)
         guard !tokens.isEmpty else { return [] }
 
         var seen = Set<String>()
         let uniqueTerms = tokens.filter { seen.insert($0).inserted }
-        let cacheKey = "\(topK):\(uniqueTerms.joined(separator: " "))"
+        let cacheKey = "\(topK):\(docTypeFilter?.rawValue ?? "all"):\(uniqueTerms.joined(separator: " "))"
 
         lock.lock()
         if let cached = cache[cacheKey] {
@@ -99,6 +113,7 @@ final class RagRetriever: @unchecked Sendable {
         for term in uniqueTerms {
             guard let postings = weightedPostings[term] else { continue }
             for posting in postings {
+                if let docTypeFilter, corpusDocTypes[posting.docIndex] != docTypeFilter { continue }
                 scores[posting.docIndex, default: 0] += posting.weight
             }
         }

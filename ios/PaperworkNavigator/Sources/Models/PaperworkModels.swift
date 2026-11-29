@@ -20,6 +20,52 @@ enum DocType: String, Codable, CaseIterable {
     }
 }
 
+// Explicit user-facing framing modes (feature #5): the model already infers
+// docType silently, but letting the user pick a lens changes which details
+// it leads with and flags as urgent, instead of one generic tone for everyone.
+enum DecodeMode: String, CaseIterable, Identifiable {
+    case auto, tenant, immigrant, student, health
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .auto: return "Auto-detect"
+        case .tenant: return "Tenant rights"
+        case .immigrant: return "Immigration"
+        case .student: return "Student finance"
+        case .health: return "Medical / health"
+        }
+    }
+
+    var framing: String {
+        switch self {
+        case .auto:
+            return ""
+        case .tenant:
+            return " Read this specifically as someone facing a possible eviction or landlord dispute: lead with any eviction/notice-to-vacate language, deadlines to respond or move out, and any landlord conduct that may violate tenant protections."
+        case .immigrant:
+            return " Read this specifically as someone navigating an immigration case: lead with what the government notice is requesting, the response/filing deadline, and the consequence of missing it."
+        case .student:
+            return " Read this specifically as a student or family handling financial aid or loan paperwork: lead with what is owed or offered, enrollment/payment deadlines, and anything that looks like a change in aid status."
+        case .health:
+            return " Read this specifically as a patient handling a medical bill or insurance notice: lead with what is actually owed vs. billed, possible overcharges or duplicate charges, and appeal deadlines."
+        }
+    }
+
+    // No dedicated corpus/docType exists yet for student finance (see
+    // AGENTS.md) -- leave retrieval unfiltered rather than silently pulling
+    // unrelated facts into the prompt.
+    var docTypeHint: DocType? {
+        switch self {
+        case .tenant: return .evictionNotice
+        case .immigrant: return .immigrationNotice
+        case .health: return .medicalBill
+        case .auto, .student: return nil
+        }
+    }
+}
+
 struct RagFact: Codable, Identifiable, Hashable {
     let id: String
     let title: String?
