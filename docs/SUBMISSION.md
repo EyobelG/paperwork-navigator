@@ -25,8 +25,8 @@ Paperwork Navigator is a **multi-platform (Web + iOS)** application built around
    - **Web (Chrome):** Runs Gemini Nano locally via `firebase/ai` (`InferenceMode.PREFER_ON_DEVICE`), with automatic cloud fallback to `gemini-3.5-flash-lite`.
    - **iOS (`ios/PaperworkNavigator`):** Integrates **Apple Foundation Models** (`SystemLanguageModel.default` + `LanguageModelSession`) for on-device execution when available, seamlessly falling back to `gemini-3.5-flash-lite` via `FirebaseAILogic` (`ai.geminiLanguageModel(name:)`).
    - **On-Device RAG & Parsing:** Both platforms share the same 12 public-domain/government-sourced JSON corpora (`src/rag/*.json`, each fact verified against its cited primary source) scored locally via an inverted-index Okapi BM25 retriever with an optional state-jurisdiction filter (eviction law), plus client-side PDF parsing (`pdfjs-dist` on Web; `PDFKit` + `Vision` OCR on iOS). The UI surfaces live telemetry showing which path ran.
-2. **Step 2 — Opt-In Cloud Drafting (`ONLY_IN_CLOUD` with `gemini-3.8-flash`):**
-   Drafting a formal insurance appeal, FDCPA debt validation letter, IRS CP2000 response, or USCIS RFE response requires deeper reasoning and stricter structural adherence. Only when the user explicitly opts in—and when enabled by a **Firebase Remote Config** feature flag—does the app invoke `gemini-3.8-flash` in `ONLY_IN_CLOUD` mode, after masking sensitive IDs (SSNs, EINs, phone numbers, account numbers) locally on-device.
+2. **Step 2 — Opt-In Cloud Drafting (`ONLY_IN_CLOUD` with `gemini-3.5-flash-lite`):**
+   Drafting a formal insurance appeal, FDCPA debt validation letter, IRS CP2000 response, or USCIS RFE response requires deeper reasoning and stricter structural adherence. Only when the user explicitly opts in—and when enabled by a **Firebase Remote Config** feature flag—does the app invoke `gemini-3.5-flash-lite` in `ONLY_IN_CLOUD` mode, after masking sensitive IDs (SSNs, EINs, phone numbers, account numbers) locally on-device.
 
 Around the AI pipeline:
 - **Firebase Anonymous Authentication** creates a zero-friction per-browser session.

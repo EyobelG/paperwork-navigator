@@ -19,7 +19,7 @@ Powered by **Firebase AI Logic hybrid inference** and an **on-device TF-IDF RAG 
    - Ask-a-question and deep-explain responses are written in a warm, plain-spoken tone — like a friend who's helped with paperwork before, never jargon-heavy or condescending.
 
 2. **Step 2 — Opt-In Cloud Letter Drafting (`ONLY_IN_CLOUD`)**
-   - When the user chooses to generate a formal response, an on-device **PII scrubber** masks SSNs, EINs, emails, phone numbers, and account/case IDs locally before calling **`gemini-3.8-flash`** in `ONLY_IN_CLOUD` mode.
+   - When the user chooses to generate a formal response, an on-device **PII scrubber** masks SSNs, EINs, emails, phone numbers, and account/case IDs locally before calling **`gemini-3.5-flash-lite`** in `ONLY_IN_CLOUD` mode.
    - Gated by a **Firebase Remote Config** feature flag.
    - **Zero-Collection Privacy Guardrails:** High-risk PII (SSNs, EINs, sensitive IDs) is scrubbed on-device **before** saving history to Cloud Firestore and **before** any cloud fallback (`gemini-3.5-flash-lite`); on iOS, OCR-detected sensitive ID regions are also automatically redacted on scanned images prior to multimodal fallback.
 
@@ -84,7 +84,7 @@ Powered by **Firebase AI Logic hybrid inference** and an **on-device TF-IDF RAG 
 2. Register an iOS app in your Firebase project (`com.paperworknavigator.app`) and drop your `GoogleService-Info.plist` into `ios/PaperworkNavigator/` (it is gitignored so secrets are never committed).
 3. Build and run on an iOS 26 Simulator or Apple Intelligence–capable iPhone/iPad:
    - Step 1 runs locally via **Apple Foundation Models** (`SystemLanguageModel.default`) when available, falling back to `gemini-3.5-flash-lite` via `FirebaseAILogic`.
-   - Step 2 drafts formal letters via `gemini-3.8-flash` (`ONLY_IN_CLOUD`), gated by Remote Config and scrubbed locally by `PiiScrubber.swift`.
+   - Step 2 drafts formal letters via `gemini-3.5-flash-lite` (`ONLY_IN_CLOUD`), gated by Remote Config and scrubbed locally by `PiiScrubber.swift`.
    - Uses `PDFKit` + on-device `Vision` OCR, shared BM25 RAG JSON corpora, `EventKit` calendar reminders, and `AVSpeechSynthesizer`.
 
 ---

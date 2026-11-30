@@ -46,7 +46,7 @@ final class HybridAIService: ObservableObject {
     private var authHandle: AuthStateDidChangeListenerHandle?
     private var translationCache: [String: String] = [:]
     private let cloudDecodeModelName = "gemini-3.5-flash-lite"
-    private let cloudDraftModelName = "gemini-3.8-flash"
+    private let cloudDraftModelName = "gemini-3.5-flash-lite"
 
     var isFirebaseConfigured: Bool {
         FirebaseApp.app() != nil
