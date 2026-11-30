@@ -77,6 +77,13 @@ private struct DecodeView: View {
     // the instant text is read off a photo or PDF.
     @State private var isReviewingText = false
 
+    // Voice input is shared by the ask-a-question field and the main
+    // document editor (one VoiceConversationService instance, so only one
+    // can ever be listening); this tracks which field a live session
+    // belongs to, so liveTranscript/isListening UI routes to the right spot.
+    private enum VoiceTarget { case ask, document }
+    @State private var voiceTarget: VoiceTarget = .ask
+
     private static let usStates = [
         "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA",
         "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
@@ -305,26 +312,63 @@ private struct DecodeView: View {
     }
 
     private var inputSection: some View {
-        ZStack(alignment: .topLeading) {
-            TextEditor(text: $documentText)
-                .scrollContentBackground(.hidden)
-                .foregroundStyle(DesignTokens.textPrimary)
-                .frame(minHeight: 150)
-                .padding(8)
-                .background(DesignTokens.surfaceDeep)
-                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.radiusM))
-                .overlay(
-                    RoundedRectangle(cornerRadius: DesignTokens.radiusM)
-                        .stroke(DesignTokens.border, lineWidth: 1)
-                )
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Describe the problem (type or voice)")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                if voiceConv.isListening && voiceTarget == .document {
+                    Text("Listening…")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(DesignTokens.onDevice)
+                }
+                Button {
+                    speech.stop()
+                    if voiceConv.isListening && voiceTarget != .document {
+                        // Another field is mid-session; drop its partial
+                        // transcript rather than misrouting it here.
+                        voiceConv.stopListening()
+                    }
+                    voiceTarget = .document
+                    voiceConv.toggleListening(localeIdentifier: selectedLanguage.langCode) { spoken in
+                        let trimmed = documentText.trimmingCharacters(in: .whitespacesAndNewlines)
+                        documentText = trimmed.isEmpty ? spoken : trimmed + " " + spoken
+                    }
+                } label: {
+                    Image(systemName: (voiceConv.isListening && voiceTarget == .document) ? "waveform.circle.fill" : "mic.fill")
+                }
+                .buttonStyle(.bordered)
+                .tint((voiceConv.isListening && voiceTarget == .document) ? DesignTokens.onDevice : DesignTokens.accent)
+            }
 
-            if documentText.isEmpty {
-                Text("Paste a medical bill, USCIS notice, debt letter, eviction notice, or IRS notice…")
-                    .font(.callout)
-                    .foregroundStyle(.tertiary)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 16)
-                    .allowsHitTesting(false)
+            ZStack(alignment: .topLeading) {
+                TextEditor(text: $documentText)
+                    .scrollContentBackground(.hidden)
+                    .foregroundStyle(DesignTokens.textPrimary)
+                    .frame(minHeight: 150)
+                    .padding(8)
+                    .background(DesignTokens.surfaceDeep)
+                    .clipShape(RoundedRectangle(cornerRadius: DesignTokens.radiusM))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: DesignTokens.radiusM)
+                            .stroke(DesignTokens.border, lineWidth: 1)
+                    )
+
+                if documentText.isEmpty {
+                    Text("Paste a medical bill, USCIS notice, debt letter, eviction notice, or IRS notice…")
+                        .font(.callout)
+                        .foregroundStyle(.tertiary)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 16)
+                        .allowsHitTesting(false)
+                }
+            }
+
+            if !voiceConv.errorMessage.isEmpty && voiceTarget == .document {
+                Text(voiceConv.errorMessage)
+                    .font(.caption)
+                    .foregroundStyle(DesignTokens.danger)
             }
         }
     }
@@ -720,7 +764,7 @@ private struct DecodeView: View {
                     Text("Ask a question (type or voice)")
                         .font(.subheadline.weight(.semibold))
                     Spacer()
-                    if voiceConv.isListening {
+                    if voiceConv.isListening && voiceTarget == .ask {
                         Text("Listening…")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(DesignTokens.onDevice)
@@ -731,15 +775,19 @@ private struct DecodeView: View {
                         .textFieldStyle(.roundedBorder)
                     Button {
                         speech.stop()
+                        if voiceConv.isListening && voiceTarget != .ask {
+                            voiceConv.stopListening()
+                        }
+                        voiceTarget = .ask
                         voiceConv.toggleListening(localeIdentifier: selectedLanguage.langCode) { spoken in
                             askInput = spoken
                             runAsk(result, speakReply: true)
                         }
                     } label: {
-                        Image(systemName: voiceConv.isListening ? "waveform.circle.fill" : "mic.fill")
+                        Image(systemName: (voiceConv.isListening && voiceTarget == .ask) ? "waveform.circle.fill" : "mic.fill")
                     }
                     .buttonStyle(.bordered)
-                    .tint(voiceConv.isListening ? DesignTokens.onDevice : DesignTokens.accent)
+                    .tint((voiceConv.isListening && voiceTarget == .ask) ? DesignTokens.onDevice : DesignTokens.accent)
                     Button {
                         runAsk(result, speakReply: false)
                     } label: {
@@ -754,12 +802,12 @@ private struct DecodeView: View {
                     .disabled(isAsking || askInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
                 .onChange(of: voiceConv.liveTranscript) { _, newText in
-                    if voiceConv.isListening && !newText.isEmpty {
+                    if voiceConv.isListening && !newText.isEmpty && voiceTarget == .ask {
                         askInput = newText
                     }
                 }
 
-                if !voiceConv.errorMessage.isEmpty {
+                if !voiceConv.errorMessage.isEmpty && voiceTarget == .ask {
                     Text(voiceConv.errorMessage)
                         .font(.caption)
                         .foregroundStyle(DesignTokens.danger)
