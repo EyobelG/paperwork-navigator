@@ -682,7 +682,7 @@ private struct DecodeView: View {
                         }
                     }
 
-                    Text(explainText)
+                    Text(.init(explainText))
                         .font(.callout)
                         .textSelection(.enabled)
                         .padding(12)
@@ -728,7 +728,7 @@ private struct DecodeView: View {
                         }
                     }
 
-                    Text(draftText)
+                    Text(.init(draftText))
                         .font(.callout)
                         .textSelection(.enabled)
                         .padding(12)
@@ -843,7 +843,7 @@ private struct DecodeView: View {
                                 Text(turn.role)
                                     .font(.caption2.weight(.semibold))
                                     .foregroundStyle(turn.role == "You" ? DesignTokens.accentBright : DesignTokens.onDevice)
-                                Text(turn.text)
+                                Text(.init(turn.text))
                                     .font(.callout)
                                     .textSelection(.enabled)
                             }
