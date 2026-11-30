@@ -571,6 +571,104 @@ final class HybridAIService: ObservableObject {
         return (answerOutput, telemetry, scrub.count)
     }
 
+    // MARK: - Step 2e: Compare two saved history entries of the same docType
+
+    private static let compareSchema = Schema.object(properties: [
+        "discrepancies": .array(items: .string()),
+        "note": .string(),
+    ])
+
+    private static func formatCompareBlock(_ label: String, _ entry: HistoryEntry) -> String {
+        """
+        \(label):
+        Summary: \(entry.summary.isEmpty ? "none" : entry.summary)
+        Red flags: \(entry.redFlags.isEmpty ? "none" : entry.redFlags.map(\.text).joined(separator: "; "))
+        Deadline: \(entry.deadline.isEmpty ? "none found" : entry.deadline)
+        Raw text:
+        \"\"\"
+        \(entry.rawText)
+        \"\"\"
+        """
+    }
+
+    // Compares two saved history entries of the SAME docType to find concrete
+    // discrepancies (new/changed charges, a deadline that moved, etc.). Needs
+    // real cross-document reasoning, so this is ONLY_IN_CLOUD like
+    // draftResponse/explainDeeper, never on-device. Callers are responsible
+    // for restricting to the same docType.
+    func compareDocuments(entryA: HistoryEntry, entryB: HistoryEntry) async throws -> (discrepancies: [String], note: String, telemetry: InferenceTelemetry) {
+        guard isFirebaseConfigured else {
+            throw NSError(
+                domain: "HybridAIService",
+                code: 12,
+                userInfo: [NSLocalizedDescriptionKey: "Add GoogleService-Info.plist to enable comparing documents."]
+            )
+        }
+
+        let scrubbedA = HistoryEntry(
+            id: entryA.id, docType: entryA.docType, summary: entryA.summary, redFlags: entryA.redFlags,
+            deadline: entryA.deadline, deadlineDate: entryA.deadlineDate,
+            rawText: PiiScrubber.scrub(entryA.rawText).scrubbedText,
+            draft: entryA.draft, outcome: entryA.outcome, createdAt: entryA.createdAt
+        )
+        let scrubbedB = HistoryEntry(
+            id: entryB.id, docType: entryB.docType, summary: entryB.summary, redFlags: entryB.redFlags,
+            deadline: entryB.deadline, deadlineDate: entryB.deadlineDate,
+            rawText: PiiScrubber.scrub(entryB.rawText).scrubbedText,
+            draft: entryB.draft, outcome: entryB.outcome, createdAt: entryB.createdAt
+        )
+
+        let prompt = """
+        \(Self.responderPersona)
+
+        You are comparing two documents of the same type, belonging to the same person (e.g. this month's bill vs. last month's), to find concrete discrepancies between them. Only report things that are actually different between the two documents -- new or missing charges/line items, amounts that changed, a deadline that moved, or any inconsistency between what the two documents state. Do not give generic advice, and do not repeat things that are the same in both.
+
+        \(Self.formatCompareBlock("Document A", scrubbedA))
+
+        \(Self.formatCompareBlock("Document B", scrubbedB))
+
+        List each concrete discrepancy as a short separate string (e.g. "The $120 lab fee on Document B does not appear on Document A" or "The deadline moved from March 1 to March 15"). If there are no real discrepancies, return an empty array. Respond with ONLY a single valid JSON object matching {"discrepancies": string[], "note": string} -- no markdown fences, no extra text. "note" is one short sentence of overall context (e.g. "Document B appears to be a follow-up bill for the same visit with one new charge.").
+        """
+
+        let start = CFAbsoluteTimeGetCurrent()
+        let ai = FirebaseAI.firebaseAI(backend: .googleAI())
+        let compareModel = ai.generativeModel(
+            modelName: cloudDraftModelName,
+            generationConfig: GenerationConfig(
+                maxOutputTokens: 800,
+                responseMIMEType: "application/json",
+                responseSchema: Self.compareSchema,
+                thinkingConfig: ThinkingConfig(thinkingBudget: 0)
+            )
+        )
+        let response = try await compareModel.generateContent(prompt)
+        let responseText = response.text ?? ""
+        let latencyMs = Int((CFAbsoluteTimeGetCurrent() - start) * 1000)
+
+        struct RawCompareJson: Decodable {
+            let discrepancies: [String]?
+            let note: String?
+        }
+        guard let start2 = responseText.firstIndex(of: "{"), let end2 = responseText.lastIndex(of: "}") else {
+            throw NSError(domain: "HybridAIService", code: 13, userInfo: [NSLocalizedDescriptionKey: "Model returned malformed JSON while comparing -- try again."])
+        }
+        let data = Data(String(responseText[start2...end2]).utf8)
+        let decoded: RawCompareJson
+        do {
+            decoded = try JSONDecoder().decode(RawCompareJson.self, from: data)
+        } catch {
+            throw NSError(domain: "HybridAIService", code: 14, userInfo: [NSLocalizedDescriptionKey: "Model returned malformed JSON while comparing -- try again."])
+        }
+
+        let telemetry = InferenceTelemetry(
+            isLocal: false,
+            modelName: cloudDraftModelName,
+            modeLabel: "ONLY_IN_CLOUD",
+            latencyMs: latencyMs
+        )
+        return (decoded.discrepancies ?? [], decoded.note ?? "", telemetry)
+    }
+
     // MARK: - Step 2c: Hybrid Summary Translation (On-Device First -> Cloud Fallback)
 
     func translateText(_ text: String, to language: VoiceLanguage) async throws -> (text: String, isLocal: Bool) {
