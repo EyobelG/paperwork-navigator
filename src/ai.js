@@ -117,6 +117,24 @@ const decodeModel = getGenerativeModel(ai, {
   },
 })
 
+// Forced-cloud fallback instance: PREFER_ON_DEVICE has no built-in recovery
+// if the on-device model gets stuck mid-generation (the documented gotcha --
+// see warmUpOnDeviceModel below -- covers hangs from a missing warm-up call,
+// not a model that warmed up fine but stalls partway through a real
+// generation). If the hybrid call doesn't resolve within DECODE_RACE_MS, we
+// race it against this plain ONLY_IN_CLOUD model instead of just failing.
+const decodeModelCloudOnly = getGenerativeModel(ai, {
+  mode: InferenceMode.ONLY_IN_CLOUD,
+  inCloudParams: {
+    model: CLOUD_DECODE_MODEL,
+    generationConfig: {
+      responseMimeType: 'application/json',
+      responseSchema: decodeSchema,
+      maxOutputTokens: 2048,
+    },
+  },
+})
+
 function withTimeout(promise, ms) {
   return Promise.race([promise, new Promise((resolve) => setTimeout(resolve, ms))])
 }
@@ -308,12 +326,34 @@ ${truncateForPrompt(rawText)}
 
 ${DECODE_JSON_INSTRUCTIONS}`
 
-  const result = await withDeadline(decodeModel.generateContent(prompt), 'Decoding timed out — check your connection and try again.')
+  const result = await withDeadline(decodeWithForcedFallback(prompt), 'Decoding timed out — check your connection and try again.')
   return {
     ...parseDecodedJson(result.response.text()),
     rawText,
     ragMatches,
     telemetry: buildTelemetry(result.response, CLOUD_DECODE_MODEL, 'PREFER_ON_DEVICE', startedAt),
+  }
+}
+
+// If the hybrid PREFER_ON_DEVICE call hasn't resolved within DECODE_RACE_MS
+// (well under the overall deadline), start a forced ONLY_IN_CLOUD attempt
+// in parallel and take whichever finishes first -- rather than just waiting
+// out the full deadline with nothing to fall back to if on-device stalls
+// mid-generation after already warming up successfully.
+const DECODE_RACE_MS = 12000
+
+async function decodeWithForcedFallback(prompt) {
+  const primary = decodeModel.generateContent(prompt)
+  const delayedForcedCloud = new Promise((resolve) => setTimeout(resolve, DECODE_RACE_MS)).then(() =>
+    decodeModelCloudOnly.generateContent(prompt),
+  )
+  // Promise.any (not .race): takes whichever of the two actually succeeds,
+  // so a late rejection from one branch never clobbers a successful result
+  // from the other -- only rejects if both fail.
+  try {
+    return await Promise.any([primary, delayedForcedCloud])
+  } catch (err) {
+    throw err?.errors?.[0] || err
   }
 }
 
