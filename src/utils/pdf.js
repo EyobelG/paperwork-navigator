@@ -21,18 +21,17 @@ function formatPageText(items) {
 }
 
 /**
- * Extracts selectable text from a PDF File or Blob.
- * Throws if the PDF contains no selectable text (e.g. scanned image-only PDF).
- *
- * @param {File|Blob} file
+ * Extracts plain text from a PDF File or ArrayBuffer.
+ * @param {File | Blob} file
  * @returns {Promise<string>}
  */
 export async function extractTextFromPdf(file) {
   const data = await file.arrayBuffer();
   const loadingTask = getDocument({ data });
-  const pdf = await loadingTask.promise;
+  let pdf = null;
 
   try {
+    pdf = await loadingTask.promise;
     const pages = [];
     for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
       const page = await pdf.getPage(pageNum);
@@ -52,6 +51,14 @@ export async function extractTextFromPdf(file) {
 
     return fullText;
   } finally {
-    await pdf.destroy();
+    if (loadingTask && typeof loadingTask.destroy === 'function') {
+      await loadingTask.destroy();
+    }
+    if (pdf && typeof pdf.destroy === 'function') {
+      await pdf.destroy();
+    }
+    if (pdf && typeof pdf.cleanup === 'function') {
+      await pdf.cleanup();
+    }
   }
 }
