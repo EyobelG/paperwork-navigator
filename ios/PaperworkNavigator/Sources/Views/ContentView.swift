@@ -1178,7 +1178,7 @@ private struct HowItWorksView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Label("Step 2 · Opt-In Cloud Draft (ONLY_IN_CLOUD)", systemImage: "cloud")
                             .font(.headline)
-                        Text("Only when you request a formal letter does gemini-3.8-flash run, gated by Remote Config and scrubbed by our local PII redactor first.")
+                        Text("Only when you request a formal letter does gemini-4-hydrogen run, gated by Remote Config and scrubbed by our local PII redactor first.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }

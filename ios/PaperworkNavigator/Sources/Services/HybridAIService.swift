@@ -43,7 +43,7 @@ final class HybridAIService: ObservableObject {
     private var listener: ListenerRegistration?
     private var translationCache: [String: String] = [:]
     private let cloudDecodeModelName = "gemini-3.5-flash-lite"
-    private let cloudDraftModelName = "gemini-3.8-flash"
+    private let cloudDraftModelName = "gemini-4-hydrogen"
 
     var isFirebaseConfigured: Bool {
         FirebaseApp.app() != nil

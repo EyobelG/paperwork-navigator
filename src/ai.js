@@ -4,7 +4,7 @@ import { retrieveContext, formatReferenceBlock } from './rag/retrieve.js'
 import { parseDeadlineDate } from './utils/calendar.js'
 
 const CLOUD_DECODE_MODEL = 'gemini-3.5-flash-lite'
-const CLOUD_DRAFT_MODEL = 'gemini-3.8-flash'
+const CLOUD_DRAFT_MODEL = 'gemini-4-hydrogen'
 
 const DOC_TYPES =
   '"medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "snap_notice" | "wage_garnishment" | "parole_probation" | "child_support" | "financial_aid_award" | "job_offer_letter" | "unknown"'
