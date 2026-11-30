@@ -153,6 +153,38 @@ struct DecodedResult: Hashable {
     let telemetry: InferenceTelemetry
 }
 
+// Qualitative urgency badge: a plain label, never a fabricated numeric
+// score (that would be exactly the overconfidence the confidence-flagging
+// feature exists to avoid). Mirrors web's `urgencyBand` in `src/ai.js`.
+extension DecodedResult {
+    enum UrgencyLevel {
+        case urgent, soon, routine
+
+        var label: String {
+            switch self {
+            case .urgent: return "Urgent"
+            case .soon: return "Due soon"
+            case .routine: return "Routine"
+            }
+        }
+    }
+
+    // Pure, local, zero AI calls -- computed from data already in hand
+    // (deadline proximity + how many red flags the model was confident
+    // about). Reuses CalendarHelper.parseDate rather than re-parsing dates.
+    var urgencyLevel: UrgencyLevel {
+        if let deadlineDate = CalendarHelper.parseDate(from: deadline) {
+            let daysUntil = Calendar.current.dateComponents([.day], from: Date(), to: deadlineDate).day ?? 0
+            if daysUntil <= 3 { return .urgent }
+            if daysUntil <= 10 { return .soon }
+        }
+        let highConfidenceFlags = redFlags.filter { $0.confidence == "high" }.count
+        if highConfidenceFlags >= 2 { return .urgent }
+        if !redFlags.isEmpty { return .soon }
+        return .routine
+    }
+}
+
 struct HistoryEntry: Identifiable, Hashable {
     let id: String
     let docType: DocType
