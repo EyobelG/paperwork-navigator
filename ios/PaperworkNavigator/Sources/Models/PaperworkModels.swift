@@ -107,6 +107,35 @@ struct RagFact: Codable, Identifiable, Hashable {
     let state: String?
 }
 
+// A decoded red flag with its confidence level ("high"|"medium"|"low",
+// defaulting to "high"). Mirrors web's {text, confidence} shape so both
+// platforms write/read the same Firestore document.
+struct RedFlag: Codable, Hashable {
+    let text: String
+    let confidence: String
+
+    private enum CodingKeys: String, CodingKey { case text, confidence }
+
+    init(text: String, confidence: String) {
+        self.text = text
+        self.confidence = confidence
+    }
+
+    // Tolerates a bare string red flag -- documents saved before this change
+    // have redFlags as plain strings, and a model can in principle still
+    // return one despite the schema.
+    init(from decoder: Decoder) throws {
+        if let single = try? decoder.singleValueContainer(), let str = try? single.decode(String.self) {
+            text = str
+            confidence = "high"
+            return
+        }
+        let obj = try decoder.container(keyedBy: CodingKeys.self)
+        text = try obj.decodeIfPresent(String.self, forKey: .text) ?? ""
+        confidence = try obj.decodeIfPresent(String.self, forKey: .confidence) ?? "high"
+    }
+}
+
 struct InferenceTelemetry: Hashable {
     let isLocal: Bool
     let modelName: String
@@ -117,7 +146,7 @@ struct InferenceTelemetry: Hashable {
 struct DecodedResult: Hashable {
     let docType: DocType
     let summary: String
-    let redFlags: [String]
+    let redFlags: [RedFlag]
     let deadline: String
     let rawText: String
     let ragMatches: [RagFact]
@@ -128,7 +157,7 @@ struct HistoryEntry: Identifiable, Hashable {
     let id: String
     let docType: DocType
     let summary: String
-    let redFlags: [String]
+    let redFlags: [RedFlag]
     let deadline: String
     let deadlineDate: Date?
     let rawText: String

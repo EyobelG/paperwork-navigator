@@ -54,7 +54,7 @@ enum LetterExporter {
         let payload = SharePayload(
             docType: decoded.docType.rawValue,
             summary: decoded.summary,
-            redFlags: decoded.redFlags,
+            redFlags: decoded.redFlags.map(\.text),
             deadline: decoded.deadline
         )
         guard let data = try? JSONEncoder().encode(payload) else { return nil }

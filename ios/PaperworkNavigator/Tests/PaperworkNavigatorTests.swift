@@ -44,7 +44,7 @@ final class PaperworkNavigatorTests: XCTestCase {
         let res = DecodedResult(
             docType: .medicalBill,
             summary: "Hospital bill summary.",
-            redFlags: ["Duplicate facility fee"],
+            redFlags: [RedFlag(text: "Duplicate facility fee", confidence: "high")],
             deadline: "December 15, 2026",
             rawText: "SECRET_SSN_123_45_6789",
             ragMatches: [],

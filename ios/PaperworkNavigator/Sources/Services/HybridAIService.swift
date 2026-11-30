@@ -71,6 +71,20 @@ final class HybridAIService: ObservableObject {
 
     // MARK: - Step 1: On-Device-First Decode (Apple Foundation Models -> Gemini Cloud Fallback)
 
+    // Nested @Generable struct for a single red flag with its confidence
+    // level, mirroring web's {text, confidence} shape.
+    @Generable
+    struct OnDeviceRedFlag {
+        @Guide(description: "The specific red flag text found in the document, never a bare category name")
+        var text: String
+
+        @Guide(
+            description: "Confidence in this red flag: \"high\" by default (the document directly states the fact); \"medium\" or \"low\" only when the wording is genuinely ambiguous or required inference beyond what's literally stated. Do not be falsely humble.",
+            .anyOf(["high", "medium", "low"])
+        )
+        var confidence: String
+    }
+
     @Generable
     struct OnDeviceDecodedOutput {
         @Guide(
@@ -86,7 +100,7 @@ final class HybridAIService: ObservableObject {
             description: "At most 3 specific red flags actually found in this document, never bare category names",
             .maximumCount(3)
         )
-        var redFlags: [String]
+        var redFlags: [OnDeviceRedFlag]
 
         @Guide(description: "Any deadline date mentioned, or empty string if none")
         var deadline: String
@@ -110,7 +124,7 @@ final class HybridAIService: ObservableObject {
         \"\"\"
         """
 
-        let parsed: (docType: DocType, summary: String, redFlags: [String], deadline: String)
+        let parsed: (docType: DocType, summary: String, redFlags: [RedFlag], deadline: String)
         let isLocal: Bool
         let modelName: String
 
@@ -121,7 +135,7 @@ final class HybridAIService: ObservableObject {
             streamingRedFlags = []
         }
 
-        var onDeviceParsed: (docType: DocType, summary: String, redFlags: [String], deadline: String)?
+        var onDeviceParsed: (docType: DocType, summary: String, redFlags: [RedFlag], deadline: String)?
         if SystemLanguageModel.default.isAvailable {
             do {
                 let session = LanguageModelSession(model: SystemLanguageModel.default)
@@ -131,8 +145,10 @@ final class HybridAIService: ObservableObject {
                     if let partialSummary = partial.summary {
                         streamingSummary = partialSummary
                     }
+                    // Mid-stream preview stays plain strings -- confidence
+                    // isn't meaningful on a partial/in-flight result.
                     if let partialFlags = partial.redFlags {
-                        streamingRedFlags = partialFlags
+                        streamingRedFlags = partialFlags.compactMap { $0.text }
                     }
                 }
                 let finalResponse = try await stream.collect()
@@ -140,7 +156,7 @@ final class HybridAIService: ObservableObject {
                 onDeviceParsed = (
                     DocType(rawValue: content.docType) ?? .unknown,
                     content.summary,
-                    content.redFlags,
+                    content.redFlags.map { RedFlag(text: $0.text, confidence: $0.confidence) },
                     content.deadline
                 )
             } catch {
@@ -177,7 +193,8 @@ final class HybridAIService: ObservableObject {
             \"\"\"
 
             Respond with ONLY a single valid JSON object, no markdown fences, matching:
-            {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "snap_notice" | "wage_garnishment" | "parole_probation" | "child_support" | "financial_aid_award" | "job_offer_letter" | "unknown", "summary": string, "redFlags": string[], "deadline": string}
+            {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "snap_notice" | "wage_garnishment" | "parole_probation" | "child_support" | "financial_aid_award" | "job_offer_letter" | "unknown", "summary": string, "redFlags": {"text": string, "confidence": "high" | "medium" | "low"}[], "deadline": string}
+            For each red flag, set "confidence" to "high" by default -- use "high" whenever the document directly states the fact. Only use "medium" or "low" when the document's wording is genuinely ambiguous or the red flag required inference beyond what is literally stated. Do not be falsely humble: most red flags drawn straight from the text should be "high".
             Do not use double-quote characters inside string values -- rephrase without quotes instead, since an unescaped quote breaks JSON parsing.
             """
             let ai = FirebaseAI.firebaseAI(backend: .googleAI())
@@ -250,7 +267,8 @@ final class HybridAIService: ObservableObject {
         For red flags, list at most the 3 most concerning issues you actually find IN THIS SPECIFIC DOCUMENT -- each one must describe the specific detail you found, never a bare category name.
 
         Respond with ONLY a single valid JSON object matching:
-        {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "snap_notice" | "wage_garnishment" | "parole_probation" | "child_support" | "financial_aid_award" | "job_offer_letter" | "unknown", "summary": string, "redFlags": string[], "deadline": string}
+        {"docType": "medical_bill" | "immigration_notice" | "debt_collection" | "eviction_notice" | "irs_notice" | "snap_notice" | "wage_garnishment" | "parole_probation" | "child_support" | "financial_aid_award" | "job_offer_letter" | "unknown", "summary": string, "redFlags": {"text": string, "confidence": "high" | "medium" | "low"}[], "deadline": string}
+        For each red flag, set "confidence" to "high" by default -- use "high" whenever the document directly states the fact. Only use "medium" or "low" when the document's wording is genuinely ambiguous or the red flag required inference beyond what is literally stated. Do not be falsely humble: most red flags drawn straight from the text should be "high".
         """
 
         let ai = FirebaseAI.firebaseAI(backend: .googleAI())
@@ -356,7 +374,7 @@ final class HybridAIService: ObservableObject {
 
         let scrub = scrubPii ? PiiScrubber.scrub(rawText) : PiiScrubResult(scrubbedText: rawText, count: 0)
         let ragMatches = RagRetriever.shared.retrieve(
-            query: "\(scrub.scrubbedText) \(decoded.summary) \(decoded.redFlags.joined(separator: " "))",
+            query: "\(scrub.scrubbedText) \(decoded.summary) \(decoded.redFlags.map(\.text).joined(separator: " "))",
             topK: 3,
             docTypeFilter: decoded.docType != .unknown ? decoded.docType : nil
         )
@@ -369,7 +387,7 @@ final class HybridAIService: ObservableObject {
         \"\"\"
 
         Decoded summary: \(decoded.summary)
-        Red flags: \(decoded.redFlags.isEmpty ? "none" : decoded.redFlags.joined(separator: "; "))
+        Red flags: \(decoded.redFlags.isEmpty ? "none" : decoded.redFlags.map(\.text).joined(separator: "; "))
         Deadline: \(decoded.deadline.isEmpty ? "none found" : decoded.deadline)
 
         \(Self.draftInstructions(for: decoded.docType))
@@ -410,7 +428,7 @@ final class HybridAIService: ObservableObject {
 
         let scrub = scrubPii ? PiiScrubber.scrub(rawText) : PiiScrubResult(scrubbedText: rawText, count: 0)
         let ragMatches = RagRetriever.shared.retrieve(
-            query: "\(scrub.scrubbedText) \(decoded.summary) \(decoded.redFlags.joined(separator: " "))",
+            query: "\(scrub.scrubbedText) \(decoded.summary) \(decoded.redFlags.map(\.text).joined(separator: " "))",
             topK: 3,
             docTypeFilter: decoded.docType != .unknown ? decoded.docType : nil
         )
@@ -425,7 +443,7 @@ final class HybridAIService: ObservableObject {
         \"\"\"
 
         Decoded summary: \(decoded.summary)
-        Red flags: \(decoded.redFlags.isEmpty ? "none" : decoded.redFlags.joined(separator: "; "))
+        Red flags: \(decoded.redFlags.isEmpty ? "none" : decoded.redFlags.map(\.text).joined(separator: "; "))
         Deadline: \(decoded.deadline.isEmpty ? "none found" : decoded.deadline)
 
         Give the recipient a full plain-English breakdown of this document, going deeper than the summary above: explain exactly what it means for them, why each red flag matters, and a numbered list of concrete next steps they should take and in what order (including who to contact and any deadline to respect). This is not a letter to send -- it is an explanation for the recipient themselves. Keep it under 400 words.
@@ -490,7 +508,7 @@ final class HybridAIService: ObservableObject {
         \"\"\"
 
         Decoded summary: \(decoded.summary)
-        Red flags: \(decoded.redFlags.isEmpty ? "none" : decoded.redFlags.joined(separator: "; "))
+        Red flags: \(decoded.redFlags.isEmpty ? "none" : decoded.redFlags.map(\.text).joined(separator: "; "))
         Deadline: \(decoded.deadline.isEmpty ? "none found" : decoded.deadline)
         \(historyBlock.isEmpty ? "" : "\nPrevious conversation:\n\(historyBlock)\n")
         The recipient has a specific question about this document: "\(question)"
@@ -602,7 +620,7 @@ final class HybridAIService: ObservableObject {
                         id: doc.documentID,
                         docType: DocType(rawValue: rawType) ?? .unknown,
                         summary: data["summary"] as? String ?? "",
-                        redFlags: data["redFlags"] as? [String] ?? [],
+                        redFlags: Self.parseStoredRedFlags(data["redFlags"]),
                         deadline: data["deadline"] as? String ?? "",
                         deadlineDate: deadlineTs?.dateValue(),
                         rawText: data["rawText"] as? String ?? "",
@@ -622,7 +640,9 @@ final class HybridAIService: ObservableObject {
         let db = Firestore.firestore()
         let safeRawText = PiiScrubber.scrub(decoded.rawText).scrubbedText
         let safeSummary = PiiScrubber.scrub(decoded.summary).scrubbedText
-        let safeFlags = decoded.redFlags.map { PiiScrubber.scrub($0).scrubbedText }
+        let safeFlags = decoded.redFlags.map { flag in
+            ["text": PiiScrubber.scrub(flag.text).scrubbedText, "confidence": flag.confidence]
+        }
         var payload: [String: Any] = [
             "docType": decoded.docType.rawValue,
             "summary": safeSummary,
@@ -656,10 +676,13 @@ final class HybridAIService: ObservableObject {
 
     // MARK: - Helpers
 
+    // Tolerates either a saved/returned {text, confidence} object or a bare
+    // string (older Firestore documents, or a model that ignores the
+    // schema), mirroring web's flagText/flagConfidence leniency.
     private struct RawDecodedJson: Decodable {
         let docType: String?
         let summary: String?
-        let redFlags: [String]?
+        let redFlags: [RedFlag]?
         let deadline: String?
     }
 
@@ -670,11 +693,26 @@ final class HybridAIService: ObservableObject {
     private static let decodeSchema = Schema.object(properties: [
         "docType": .string(),
         "summary": .string(),
-        "redFlags": .array(items: .string()),
+        "redFlags": .array(items: .object(properties: [
+            "text": .string(),
+            "confidence": .string(),
+        ])),
         "deadline": .string(),
     ])
 
-    private static func parseDecodedJson(_ text: String) throws -> (docType: DocType, summary: String, redFlags: [String], deadline: String) {
+    // Reads a Firestore "redFlags" field saved before this change (plain
+    // string array) or after (array of {text, confidence} objects).
+    private static func parseStoredRedFlags(_ raw: Any?) -> [RedFlag] {
+        guard let array = raw as? [Any] else { return [] }
+        return array.map { element in
+            if let dict = element as? [String: Any] {
+                return RedFlag(text: dict["text"] as? String ?? "", confidence: dict["confidence"] as? String ?? "high")
+            }
+            return RedFlag(text: element as? String ?? "", confidence: "high")
+        }
+    }
+
+    private static func parseDecodedJson(_ text: String) throws -> (docType: DocType, summary: String, redFlags: [RedFlag], deadline: String) {
         let stripped = text
             .replacingOccurrences(of: "```json", with: "")
             .replacingOccurrences(of: "```", with: "")

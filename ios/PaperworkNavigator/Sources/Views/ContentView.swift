@@ -431,18 +431,28 @@ private struct DecodeView: View {
             if !result.redFlags.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(result.redFlags, id: \.self) { flag in
+                        let uncertain = flag.confidence == "medium" || flag.confidence == "low"
                         HStack(alignment: .top, spacing: 8) {
                             Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.red)
+                                .foregroundStyle(uncertain ? .red.opacity(0.5) : .red)
                                 .font(.caption)
                                 .padding(.top, 3)
-                            Text(flag)
+                            Text(flag.text)
                                 .font(.subheadline)
-                                .foregroundStyle(Color(red: 1.0, green: 0.72, blue: 0.72))
+                                .foregroundStyle(uncertain ? Color(red: 1.0, green: 0.72, blue: 0.72).opacity(0.65) : Color(red: 1.0, green: 0.72, blue: 0.72))
+                            if uncertain {
+                                Text("uncertain")
+                                    .font(.caption2)
+                                    .foregroundStyle(DesignTokens.muted)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(DesignTokens.surfaceDeep)
+                                    .clipShape(Capsule())
+                            }
                         }
                         .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.red.opacity(0.12))
+                        .background(Color.red.opacity(uncertain ? 0.06 : 0.12))
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                     }
                 }
