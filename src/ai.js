@@ -288,6 +288,7 @@ const draftModel = getGenerativeModel(ai, {
     model: CLOUD_DRAFT_MODEL,
     generationConfig: {
       maxOutputTokens: 800,
+      thinkingConfig: { thinkingBudget: 0 },
     },
   },
 })
@@ -305,6 +306,7 @@ const factCheckModel = getGenerativeModel(ai, {
       responseMimeType: 'application/json',
       responseSchema: factCheckSchema,
       maxOutputTokens: 400,
+      thinkingConfig: { thinkingBudget: 0 },
     },
   },
 })
@@ -407,6 +409,7 @@ const explainModel = getGenerativeModel(ai, {
     model: CLOUD_DRAFT_MODEL,
     generationConfig: {
       maxOutputTokens: 1024,
+      thinkingConfig: { thinkingBudget: 0 },
     },
   },
 })
@@ -453,6 +456,7 @@ const compareModel = getGenerativeModel(ai, {
       responseMimeType: 'application/json',
       responseSchema: compareSchema,
       maxOutputTokens: 800,
+      thinkingConfig: { thinkingBudget: 0 },
     },
   },
 })
@@ -506,6 +510,7 @@ const askModel = getGenerativeModel(ai, {
     model: CLOUD_DRAFT_MODEL,
     generationConfig: {
       maxOutputTokens: 500,
+      thinkingConfig: { thinkingBudget: 0 },
     },
   },
 })
