@@ -14,7 +14,7 @@
 ## 0:20 – 0:45 | Architecture & Privacy Boundary (25s)
 - **Visual:** App landing screen / a clean two-step diagram:
   - Step 1: On-Device First (`PREFER_ON_DEVICE` — Gemini Nano in Chrome, Apple Foundation Models on iOS)
-  - Step 2: Opt-In Cloud (`ONLY_IN_CLOUD` / `gemini-4-hydrogen`, gated by Firebase Remote Config)
+  - Step 2: Opt-In Cloud (`ONLY_IN_CLOUD` / `gemini-3.8-flash`, gated by Firebase Remote Config)
 - **Voiceover:** "Medical and immigration records are deeply personal, so the work is split across two modes in Firebase AI Logic. Step 1 runs entirely on-device — Gemini Nano in Chrome, Apple Foundation Models on iOS — nothing leaves the device. Step 2 only calls the cloud when the user explicitly opts in to draft a formal response, after on-device PII scrubbing."
 
 ---
