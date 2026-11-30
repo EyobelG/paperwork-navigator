@@ -552,7 +552,10 @@ function wireHome() {
 
     try {
       await warmUpOnDeviceModel()
-      const askResult = await askQuestion(scrubbedText, currentDecoded, question, askHistory, selectedState || null)
+      const askResult = await askQuestion(scrubbedText, currentDecoded, question, askHistory, selectedState || null, {
+        uid: state.uid,
+        draftText: el('draftOutput').textContent || null,
+      })
       askHistory.push({ question, answer: askResult.text })
       renderAskThread(askResult.telemetry)
       el('askInput').value = ''

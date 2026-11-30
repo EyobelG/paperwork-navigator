@@ -1,7 +1,8 @@
 import { getGenerativeModel, InferenceMode, InferenceSource, Schema } from 'firebase/ai'
 import { ai } from './firebase.js'
 import { retrieveContext, formatReferenceBlock } from './rag/retrieve.js'
-import { parseDeadlineDate } from './utils/calendar.js'
+import { parseDeadlineDate, downloadDeadlineIcs } from './utils/calendar.js'
+import { fetchAllHistory } from './history.js'
 
 const CLOUD_DECODE_MODEL = 'gemini-3.5-flash-lite'
 const CLOUD_DRAFT_MODEL = 'gemini-4-hydrogen'
@@ -552,7 +553,77 @@ const askModel = getGenerativeModel(ai, {
 // turns so a long thread doesn't grow the prompt unboundedly.
 const ASK_HISTORY_LIMIT = 6
 
-export async function askQuestion(rawText, decoded, question, history = [], state = null) {
+// Real tool-calling, not a one-shot text answer: the model can act on the
+// conversation instead of only describing what the user should do. Uses the
+// SDK's automatic function-calling (a `functionReference` on a declaration
+// gets called and looped by the SDK itself -- no manual call/response
+// round-trip needed here), so `askModel.generateContent()`'s final
+// `response.text()` is already the post-tool-call answer.
+function buildAskTools(context) {
+  return [
+    {
+      functionDeclarations: [
+        {
+          name: 'create_reminder',
+          description:
+            "Creates a downloadable calendar reminder (.ics file) for a deadline the user needs to act on. Use this when the user asks to be reminded, or asks when something is due and would benefit from a calendar entry.",
+          parameters: Schema.object({
+            properties: {
+              date: Schema.string(),
+              title: Schema.string(),
+            },
+          }),
+          functionReference: async ({ date, title }) => {
+            downloadDeadlineIcs({ title, deadlineText: date, summary: title })
+            return { status: 'A calendar reminder file was downloaded for the user.' }
+          },
+        },
+        {
+          name: 'get_history_entry',
+          description:
+            "Searches the user's saved document history for a prior document matching a description (e.g. \"last month's bill\"), to compare against the current one. Use this when the user asks whether this document differs from a previous one.",
+          parameters: Schema.object({
+            properties: { query: Schema.string() },
+          }),
+          functionReference: async ({ query }) => {
+            if (!context.uid) return { status: 'No saved history is available.' }
+            const all = await fetchAllHistory(context.uid)
+            const q = (query || '').toLowerCase()
+            const match = all.find(
+              (e) => (e.summary || '').toLowerCase().includes(q) || (e.docType || '').toLowerCase().includes(q),
+            )
+            if (!match) return { status: 'No matching past document was found in history.' }
+            return {
+              summary: match.summary || '',
+              redFlags: (match.redFlags || []).map(flagText),
+              deadline: match.deadline || '',
+            }
+          },
+        },
+        {
+          name: 'send_draft',
+          description:
+            "Opens an email draft or the device share sheet, pre-filled with the already-drafted response letter. Use this only when the user asks to send, email, or share the drafted letter, and only if one has actually been drafted.",
+          parameters: Schema.object({
+            properties: { method: Schema.string() },
+          }),
+          functionReference: async ({ method }) => {
+            if (!context.draftText) return { status: 'No drafted letter exists yet to send.' }
+            if (method === 'share' && navigator.share) {
+              await navigator.share({ text: context.draftText })
+              return { status: 'The share sheet was opened with the drafted letter.' }
+            }
+            const url = `mailto:?subject=${encodeURIComponent('Response letter')}&body=${encodeURIComponent(context.draftText)}`
+            window.open(url, '_blank')
+            return { status: 'An email draft was opened with the drafted letter.' }
+          },
+        },
+      ],
+    },
+  ]
+}
+
+export async function askQuestion(rawText, decoded, question, history = [], state = null, context = {}) {
   const startedAt = performance.now()
   const ragMatches = retrieveContext(
     `${question} ${decoded.summary}`,
@@ -580,9 +651,12 @@ Deadline: ${decoded.deadline || 'none found'}
 
 ${historyBlock}The recipient has a specific question about this document: "${question}"
 
-Answer it directly, in plain words, using only what is in the document and the reference facts above. If the document doesn't contain enough information to answer, say so plainly rather than guessing. Keep it under 150 words.`
+Answer it directly, in plain words, using only what is in the document and the reference facts above. If the document doesn't contain enough information to answer, say so plainly rather than guessing. Keep it under 150 words. If the question asks to be reminded of the deadline, to compare against a past document, or to send/email the drafted letter, use the matching tool instead of just describing what to do.`
 
-  const result = await withDeadline(askModel.generateContent(prompt), 'Asking timed out — check your connection and try again.')
+  const result = await withDeadline(
+    askModel.generateContent({ contents: [{ role: 'user', parts: [{ text: prompt }] }], tools: buildAskTools(context) }),
+    'Asking timed out — check your connection and try again.',
+  )
   return {
     text: result.response.text(),
     telemetry: buildTelemetry(result.response, CLOUD_DRAFT_MODEL, 'ONLY_IN_CLOUD', startedAt),
