@@ -44,7 +44,7 @@ export function renderLegalPage(container) {
       </section>
 
       <p class="page-back"><a href="#/">← Back to the decoder</a></p>
-      <p class="tag"><span style="font-family: 'Snell Roundhand', 'Brush Script MT', cursive; font-size: 1.15em;">Eyobel Gebre</span> &copy; 2026. Open source under the Apache License. Questions or issues — <a href="https://github.com/EyobelG" target="_blank" rel="noopener">github.com/EyobelG</a>.</p>
+      <p class="tag"><span style="font-family: 'Snell Roundhand', 'Brush Script MT', cursive; font-size: 1.15em;">Eyobel Gebre</span></p>
     </main>
   `
 }
