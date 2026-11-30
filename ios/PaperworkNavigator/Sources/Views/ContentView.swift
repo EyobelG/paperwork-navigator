@@ -1090,7 +1090,12 @@ private struct HistoryView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
+            VStack(spacing: 0) {
+                accountSection
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+
+                Group {
                 if filtered.isEmpty {
                     ContentUnavailableView(
                         "No Saved Documents",
@@ -1158,9 +1163,194 @@ private struct HistoryView: View {
                         }
                     }
                 }
+                }
             }
             .navigationTitle("History")
             .searchable(text: $search, prompt: "Search decoded documents")
+        }
+    }
+
+    @ViewBuilder
+    private var accountSection: some View {
+        if aiService.isAnonymous {
+            AccountSignInCard()
+        } else {
+            HStack(spacing: 10) {
+                Circle()
+                    .fill(DesignTokens.onDevice)
+                    .frame(width: 8, height: 8)
+                Text("Signed in as \(aiService.userEmail ?? "your account")")
+                    .font(AppFont.body)
+                    .foregroundStyle(DesignTokens.textSecondary)
+                Spacer()
+                SignOutButton()
+            }
+            .padding(12)
+            .background(DesignTokens.panel)
+            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.radiusM))
+        }
+    }
+}
+
+// MARK: - Account sign-in (optional; mirrors web's historyPage.js account card)
+
+private struct SignOutButton: View {
+    @EnvironmentObject private var aiService: HybridAIService
+    @State private var isWorking = false
+
+    var body: some View {
+        Button {
+            isWorking = true
+            Task {
+                defer { isWorking = false }
+                try? await aiService.signOutToAnonymous()
+            }
+        } label: {
+            if isWorking {
+                ProgressView().controlSize(.small)
+            } else {
+                Text("Sign out")
+            }
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .disabled(isWorking)
+    }
+}
+
+private struct AccountSignInCard: View {
+    @EnvironmentObject private var aiService: HybridAIService
+    @State private var mode: Mode = .signIn
+    @State private var email = ""
+    @State private var password = ""
+    @State private var isWorking = false
+    @State private var statusText = ""
+    @State private var isError = false
+    @State private var didSucceed = false
+
+    private enum Mode: String, CaseIterable {
+        case signIn = "Sign in"
+        case signUp = "Sign up"
+    }
+
+    private var isEmailValid: Bool {
+        email.contains("@") && email.contains(".") && email.count >= 5
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Sign in to sync your history across web and iOS — optional, you can keep using this anonymously.")
+                .font(AppFont.caption)
+                .foregroundStyle(DesignTokens.muted)
+
+            Picker("", selection: $mode) {
+                ForEach(Mode.allCases, id: \.self) { m in
+                    Text(m.rawValue).tag(m)
+                }
+            }
+            .pickerStyle(.segmented)
+            .onChange(of: mode) { _, _ in
+                statusText = ""
+            }
+
+            TextField("Email", text: $email)
+                .textFieldStyle(.roundedBorder)
+                .textContentType(.username)
+                .keyboardType(.emailAddress)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+
+            SecureField("Password", text: $password)
+                .textFieldStyle(.roundedBorder)
+                .textContentType(mode == .signUp ? .newPassword : .password)
+
+            Button {
+                submit()
+            } label: {
+                HStack {
+                    if isWorking {
+                        ProgressView().controlSize(.small)
+                    } else if didSucceed {
+                        Image(systemName: "checkmark")
+                    }
+                    Text(didSucceed ? "Signed in" : (isWorking ? "\(mode.rawValue)…" : mode.rawValue))
+                        .fontWeight(.semibold)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(isWorking || email.isEmpty || password.isEmpty)
+
+            Button("Forgot password?") {
+                forgotPassword()
+            }
+            .font(AppFont.caption)
+            .buttonStyle(.plain)
+            .foregroundStyle(DesignTokens.accent)
+
+            if !statusText.isEmpty {
+                Text(statusText)
+                    .font(AppFont.caption)
+                    .foregroundStyle(isError ? DesignTokens.danger : DesignTokens.onDevice)
+            }
+        }
+        .padding(12)
+        .background(DesignTokens.panel)
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.radiusM))
+    }
+
+    private func submit() {
+        guard isEmailValid else {
+            statusText = "Enter a valid email address."
+            isError = true
+            return
+        }
+        guard password.count >= 6 else {
+            statusText = "Password must be at least 6 characters."
+            isError = true
+            return
+        }
+        isWorking = true
+        statusText = ""
+        isError = false
+        Task {
+            do {
+                if mode == .signUp {
+                    try await aiService.signUp(email: email, password: password)
+                } else {
+                    try await aiService.signIn(email: email, password: password)
+                }
+                isWorking = false
+                didSucceed = true
+                statusText = "Signed in — syncing your history…"
+                isError = false
+                // aiService's auth listener updates isAnonymous/userEmail and
+                // re-subscribes history; this card is replaced by the
+                // signed-in view once that happens.
+            } catch {
+                isWorking = false
+                didSucceed = false
+                statusText = error.localizedDescription
+                isError = true
+            }
+        }
+    }
+
+    private func forgotPassword() {
+        guard isEmailValid else {
+            statusText = "Type your email above first, then tap \"Forgot password?\" again."
+            isError = true
+            return
+        }
+        Task {
+            do {
+                try await aiService.resetPassword(email: email)
+                statusText = "Password reset email sent to \(email)."
+                isError = false
+            } catch {
+                statusText = error.localizedDescription
+                isError = true
+            }
         }
     }
 }

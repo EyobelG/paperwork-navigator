@@ -34,6 +34,8 @@ final class HybridAIService: ObservableObject {
     }
 
     @Published var uid: String?
+    @Published var isAnonymous: Bool = true
+    @Published var userEmail: String?
     @Published var history: [HistoryEntry] = []
     @Published var statusMessage: String = ""
     @Published var streamingSummary: String = ""
@@ -41,6 +43,7 @@ final class HybridAIService: ObservableObject {
     @Published var pendingIncomingURL: URL?
 
     private var listener: ListenerRegistration?
+    private var authHandle: AuthStateDidChangeListenerHandle?
     private var translationCache: [String: String] = [:]
     private let cloudDecodeModelName = "gemini-3.5-flash-lite"
     private let cloudDraftModelName = "gemini-4-hydrogen"
@@ -54,19 +57,52 @@ final class HybridAIService: ObservableObject {
             statusMessage = "Add GoogleService-Info.plist to enable cloud fallback & Firestore sync. On-device RAG & Apple Foundation Models remain active."
             return
         }
-        do {
-            if let current = Auth.auth().currentUser {
-                uid = current.uid
-            } else {
-                let result = try await Auth.auth().signInAnonymously()
-                uid = result.user.uid
+        // Reactive to sign-in/out at any point (not just the initial boot),
+        // mirroring web's watchAuthState -- lets a tester sign into the same
+        // account on web and iOS and see merged history live.
+        if authHandle == nil {
+            authHandle = Auth.auth().addStateDidChangeListener { [weak self] _, user in
+                Task { @MainActor in
+                    guard let self else { return }
+                    let newUid = user?.uid
+                    let uidChanged = newUid != self.uid
+                    self.uid = newUid
+                    self.isAnonymous = user?.isAnonymous ?? true
+                    self.userEmail = user?.email
+                    if let newUid, uidChanged {
+                        self.watchHistory(uid: newUid)
+                    }
+                }
             }
-            if let uid {
-                watchHistory(uid: uid)
+        }
+        do {
+            if Auth.auth().currentUser == nil {
+                _ = try await Auth.auth().signInAnonymously()
             }
         } catch {
             statusMessage = "Anonymous sign-in failed: \(error.localizedDescription)"
         }
+    }
+
+    // MARK: - Account sign-in (optional, mirrors web's firebase.js)
+
+    func signUp(email: String, password: String) async throws {
+        _ = try await Auth.auth().createUser(withEmail: email, password: password)
+    }
+
+    func signIn(email: String, password: String) async throws {
+        _ = try await Auth.auth().signIn(withEmail: email, password: password)
+    }
+
+    // Signs out of the real account and immediately starts a fresh anonymous
+    // session, so the app is never left with no user at all.
+    func signOutToAnonymous() async throws {
+        try Auth.auth().signOut()
+        _ = try await Auth.auth().signInAnonymously()
+    }
+
+    func resetPassword(email: String) async throws {
+        try await Auth.auth().sendPasswordReset(withEmail: email)
     }
 
     // MARK: - Step 1: On-Device-First Decode (Apple Foundation Models -> Gemini Cloud Fallback)
