@@ -2322,6 +2322,96 @@ button:disabled {
   color: var(--text);
 }
 
+/* ---------- Printable one-page summary ---------- */
+@media print {
+  :root {
+    --bg: #fff;
+    --surface-deep: #fff;
+    --panel: #fff;
+    --panel-hover: #fff;
+    --border: #000;
+    --border-strong: #000;
+    --text: #000;
+    --text-soft: #000;
+    --muted: #333;
+    --accent: #000;
+    --accent-bright: #000;
+    --accent-soft: transparent;
+    --accent-border: #000;
+    --danger: #000;
+    --danger-soft: transparent;
+    --danger-border: #000;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .bg-stage,
+  .site-header,
+  .site-footer,
+  .decoder-card .samples,
+  .mode-select,
+  #stateSelectRow,
+  .decoder-card .actions,
+  #photoName,
+  #pdfProgress,
+  #reviewTextSection,
+  #offlineBanner,
+  #decodeSkeleton,
+  #docInput,
+  #telemetryBar,
+  .pii-toggle,
+  .voice-row,
+  .cloud-actions,
+  #explainFolder,
+  #draftFolder,
+  #askThread,
+  .ask-row,
+  .deadline-actions,
+  .rag-citations,
+  .status,
+  .shell header,
+  .hybrid-explainer,
+  .history,
+  .about {
+    display: none !important;
+  }
+
+  .decoder-card {
+    background: #fff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 2cm;
+  }
+
+  #result {
+    background: #fff;
+    color: #000;
+    border: none;
+    box-shadow: none;
+  }
+
+  #resultType,
+  #resultSummary,
+  #resultFlags,
+  #resultFlags li,
+  #resultDeadline,
+  .deadline-row {
+    color: #000 !important;
+    background: none !important;
+  }
+
+  .result li::before {
+    background: none !important;
+    color: #000 !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .onboarding-overlay,
   .onboarding-modal {

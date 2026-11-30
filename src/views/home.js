@@ -153,6 +153,7 @@ export function renderHome(container) {
                 </select>
                 <button id="listenSummaryBtn" class="secondary" type="button">${SPEAKER_ICON} Listen to summary</button>
                 <button id="shareSummaryBtn" class="secondary" type="button">Share summary link</button>
+                <button id="printSummaryBtn" class="secondary" type="button">Print summary</button>
               </div>
 
               <label class="pii-toggle">
@@ -667,6 +668,10 @@ function wireHome() {
   })
 
   wireListenButton('listenSummaryBtn', () => currentDecoded?.summary, { translateText, setStatus })
+
+  el('printSummaryBtn').addEventListener('click', () => {
+    window.print()
+  })
   wireListenButton('listenDraftBtn', () => el('draftOutput').textContent, { translateText, setStatus })
   wireListenButton('listenExplainBtn', () => el('explainOutput').textContent, { translateText, setStatus })
 
