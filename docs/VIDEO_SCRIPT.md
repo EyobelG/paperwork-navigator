@@ -14,8 +14,8 @@
 ## 0:25 – 0:55 | Architecture & Privacy Boundary (30s)
 - **Visual:** Clean architecture diagram or app landing screen showing the two-step flow:
   - Step 1: On-Device (`PREFER_ON_DEVICE` / Gemini Nano in Chrome)
-  - Step 2: Opt-In Cloud (`ONLY_IN_CLOUD` / `gemini-3.8-flash`, gated by Remote Config)
-- **Voiceover:** "Medical and immigration records are deeply personal. So instead of sending everything straight to the cloud, Paperwork Navigator splits the work across two modes in Firebase AI Logic. Step 1 runs locally on Gemini Nano in Chrome with `PREFER_ON_DEVICE`—nothing leaves the machine. Step 2 only runs in the cloud with `gemini-3.8-flash` when the user explicitly opts in to draft a formal response."
+  - Step 2: Opt-In Cloud (`ONLY_IN_CLOUD` / `gemini-4-hydrogen`, gated by Remote Config)
+- **Voiceover:** "Medical and immigration records are deeply personal. So instead of sending everything straight to the cloud, Paperwork Navigator splits the work across two modes in Firebase AI Logic. Step 1 runs locally on Gemini Nano in Chrome with `PREFER_ON_DEVICE`—nothing leaves the machine. Step 2 only runs in the cloud with `gemini-4-hydrogen` when the user explicitly opts in to draft a formal response."
 
 ---
 
@@ -33,9 +33,9 @@
 - **Visual:**
   - Switch to a sample **USCIS Form I-797 RFE** notice (or click **Draft Response** on the medical EOB, then show the RFE flow—keep transitions tight).
   - Show the Remote Config-gated **Draft Formal Letter** button. Click it to opt in.
-  - Show the Network tab firing the Firebase AI Logic `ONLY_IN_CLOUD` call (`gemini-3.8-flash`) protected by App Check.
+  - Show the Network tab firing the Firebase AI Logic `ONLY_IN_CLOUD` call (`gemini-4-hydrogen`) protected by App Check.
   - Scroll through the generated formal response letter (clear structure, references the flagged missing evidence / billing dispute points and deadline).
-- **Voiceover:** "Spotting the issue is only half the job—writing a formal insurance appeal or a USCIS RFE response requires deeper reasoning. When the user opts in—and when the Remote Config feature flag is enabled—Paperwork Navigator calls `gemini-3.8-flash` using `ONLY_IN_CLOUD` mode, protected by Firebase App Check. Here, it turns a confusing Form I-797 RFE into a structured, ready-to-review response letter."
+- **Voiceover:** "Spotting the issue is only half the job—writing a formal insurance appeal or a USCIS RFE response requires deeper reasoning. When the user opts in—and when the Remote Config feature flag is enabled—Paperwork Navigator calls `gemini-4-hydrogen` using `ONLY_IN_CLOUD` mode, protected by Firebase App Check. Here, it turns a confusing Form I-797 RFE into a structured, ready-to-review response letter."
 
 ---
 
@@ -43,4 +43,4 @@
 - **Visual:**
   - Open the **History** panel showing saved analyses in **Cloud Firestore** under the user's **Anonymous Auth** session.
   - End on the app's clean summary screen / title card: *Paperwork Navigator — #BuildHybridAI 2026*.
-- **Voiceover:** "Each session is backed by Firebase Anonymous Auth so users don't hit a signup wall, with their document history saved to Cloud Firestore. By pairing on-device Gemini Nano for private triage with `gemini-3.8-flash` for opt-in formal drafting, Paperwork Navigator turns Firebase AI Logic into a practical tool for navigating high-stakes paperwork. Thanks for watching."
+- **Voiceover:** "Each session is backed by Firebase Anonymous Auth so users don't hit a signup wall, with their document history saved to Cloud Firestore. By pairing on-device Gemini Nano for private triage with `gemini-4-hydrogen` for opt-in formal drafting, Paperwork Navigator turns Firebase AI Logic into a practical tool for navigating high-stakes paperwork. Thanks for watching."
