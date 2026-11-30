@@ -420,9 +420,12 @@ private struct DecodeView: View {
                 }
             }
 
-            Text(result.docType.displayName)
-                .font(AppFont.displaySmall)
-                .foregroundStyle(DesignTokens.textPrimary)
+            HStack(spacing: 8) {
+                Text(result.docType.displayName)
+                    .font(AppFont.displaySmall)
+                    .foregroundStyle(DesignTokens.textPrimary)
+                urgencyBadge(for: result.urgencyLevel)
+            }
 
             Text(translatedSummary ?? result.summary)
                 .font(AppFont.body)
@@ -578,6 +581,16 @@ private struct DecodeView: View {
                 if let shareURL = LetterExporter.shareSummaryURL(for: result) {
                     ShareLink(item: shareURL) {
                         Label("Share Link", systemImage: "link")
+                    }
+                    .buttonStyle(.bordered)
+                }
+
+                if let printURL = LetterExporter.exportPDF(
+                    text: printableSummaryText(for: result),
+                    title: "\(result.docType.rawValue)_summary"
+                ) {
+                    ShareLink(item: printURL) {
+                        Label("Print Summary", systemImage: "printer")
                     }
                     .buttonStyle(.bordered)
                 }
@@ -823,6 +836,45 @@ private struct DecodeView: View {
         .background(tint.opacity(0.12))
         .overlay(Capsule().stroke(tint.opacity(0.3), lineWidth: 1))
         .clipShape(Capsule())
+    }
+
+    private func urgencyBadge(for level: DecodedResult.UrgencyLevel) -> some View {
+        let tint: Color = switch level {
+        case .urgent: DesignTokens.danger
+        case .soon: DesignTokens.accent
+        case .routine: DesignTokens.onDevice
+        }
+        return Text(level.label)
+            .font(AppFont.caption)
+            .foregroundStyle(tint)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(tint.opacity(0.15))
+            .overlay(Capsule().stroke(tint.opacity(0.4), lineWidth: 1))
+            .clipShape(Capsule())
+    }
+
+    // Printable/exportable summary (web's "Print summary" via browser print
+    // CSS has no iOS equivalent -- this reuses LetterExporter.exportPDF,
+    // the same generic PDF path already used for drafted letters).
+    private func printableSummaryText(for result: DecodedResult) -> String {
+        var lines: [String] = [result.docType.displayName, "", "SUMMARY", result.summary]
+
+        if !result.redFlags.isEmpty {
+            lines.append("")
+            lines.append("RED FLAGS")
+            lines.append(contentsOf: result.redFlags.map { "• \($0.text)" })
+        }
+
+        if !result.deadline.isEmpty {
+            lines.append("")
+            lines.append("DEADLINE")
+            lines.append(result.deadline)
+        }
+
+        lines.append("")
+        lines.append("Not legal, medical, financial, or immigration advice — AI-generated, verify against your original document.")
+        return lines.joined(separator: "\n")
     }
 
     private func runDecode() {
