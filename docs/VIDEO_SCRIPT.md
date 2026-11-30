@@ -1,46 +1,58 @@
 # Paperwork Navigator — 3-Minute Demo Video Script & Shot List
 
 **Target Runtime:** 3:00 (180 seconds)
-**Format:** Screen recording + crisp voiceover (no background music overpowering speech; keep DevTools Network tab visible during Step 1 to prove zero cloud calls).
+**Format:** Screen recording (web in Chrome DevTools open on Network tab; iOS Simulator or device) + crisp voiceover (no background music overpowering speech).
 
 ---
 
-## 0:00 – 0:25 | The Problem (25s)
-- **Visual:** Split-screen or quick cuts of two real-looking sample documents: a dense hospital EOB with CPT codes/duplicate line items, and a USCIS Form I-797 Request for Evidence (RFE) letter. Overlay a clean callout: *"73% of Americans call healthcare-cost affordability a 'very big problem' (Pew Research, 2026)."*
-- **Voiceover:** "Every year, millions of people are handed documents they can't afford to misunderstand: surprise medical bills, insurance EOBs, and immigration notices like USCIS Form I-797 RFEs. They're dense, time-sensitive, and full of high-stakes jargon—and most people have no one to explain them. Paperwork Navigator fixes that using Firebase AI Logic hybrid inference."
+## 0:00 – 0:20 | The Problem (20s)
+- **Visual:** Quick cuts across a few real-looking sample documents: a dense hospital EOB, an eviction notice, a USCIS RFE letter. Overlay: *"73% of Americans call healthcare-cost affordability a 'very big problem' (Pew Research, 2026)."*
+- **Voiceover:** "Every year, millions of people get handed documents they can't afford to misunderstand — medical bills, eviction notices, immigration paperwork. Dense, time-sensitive, and written for lawyers, not for the person standing in their kitchen trying to figure out if a charge is real. Paperwork Navigator fixes that, on Web and iOS, using Firebase AI Logic hybrid inference."
 
 ---
 
-## 0:25 – 0:55 | Architecture & Privacy Boundary (30s)
-- **Visual:** Clean architecture diagram or app landing screen showing the two-step flow:
-  - Step 1: On-Device (`PREFER_ON_DEVICE` / Gemini Nano in Chrome)
-  - Step 2: Opt-In Cloud (`ONLY_IN_CLOUD` / `gemini-4-hydrogen`, gated by Remote Config)
-- **Voiceover:** "Medical and immigration records are deeply personal. So instead of sending everything straight to the cloud, Paperwork Navigator splits the work across two modes in Firebase AI Logic. Step 1 runs locally on Gemini Nano in Chrome with `PREFER_ON_DEVICE`—nothing leaves the machine. Step 2 only runs in the cloud with `gemini-4-hydrogen` when the user explicitly opts in to draft a formal response."
+## 0:20 – 0:45 | Architecture & Privacy Boundary (25s)
+- **Visual:** App landing screen / a clean two-step diagram:
+  - Step 1: On-Device First (`PREFER_ON_DEVICE` — Gemini Nano in Chrome, Apple Foundation Models on iOS)
+  - Step 2: Opt-In Cloud (`ONLY_IN_CLOUD` / `gemini-4-hydrogen`, gated by Firebase Remote Config)
+- **Voiceover:** "Medical and immigration records are deeply personal, so the work is split across two modes in Firebase AI Logic. Step 1 runs entirely on-device — Gemini Nano in Chrome, Apple Foundation Models on iOS — nothing leaves the device. Step 2 only calls the cloud when the user explicitly opts in to draft a formal response, after on-device PII scrubbing."
 
 ---
 
-## 0:55 – 1:45 | Live Demo — Medical Bill / EOB & On-Device Triage (50s)
+## 0:45 – 1:25 | Live Demo — Web: Decode, Confidence, Draft, Self-Critique (40s)
 - **Visual:**
-  - Open Paperwork Navigator in Chrome with DevTools **Network tab open and cleared**.
-  - Paste or load a sample medical bill / EOB containing a duplicate charge and a 30-day appeal window.
-  - Click **Analyze**. Show the classification (`Medical Bill / EOB`), plain-English summary, extracted deadline, and red-flag alert highlighting the duplicate line item.
-  - Pan briefly to the DevTools Network tab showing **zero AI API requests** made for Step 1.
-- **Voiceover:** "Let's test a medical EOB. I've got Chrome DevTools open on the Network tab. When I run the initial analysis, Gemini Nano runs locally via `PREFER_ON_DEVICE`. In seconds, it classifies the document, writes a plain-English summary, extracts the appeal deadline, and flags a duplicate billing line item. Look at the Network tab: zero document data left the device."
+  - Chrome, DevTools Network tab open and cleared. Paste a sample medical bill with a duplicate charge and a close deadline.
+  - Click **Decode instantly**. Show: document type, summary, red flags — point out the **urgency badge** ("Urgent — 2 days left") next to the heading, and a red flag tagged **"uncertain"** in muted color next to the ones stated with full confidence.
+  - Pan to the Network tab: zero AI API requests for this step.
+  - Click **Draft a response letter**. Show the drafted letter appear, then the **fact-check line beneath it** ("✓ Fact-checked against your sources" or a flagged unsupported claim) — call this out explicitly as a second, independent model pass re-checking the draft against the retrieved reference facts.
+- **Voiceover:** "Decoding a medical bill: Gemini Nano runs locally, classifies it, writes a plain-English summary, and flags red flags — each one tagged with how confident the model actually is, so an uncertain inference never reads with the same authority as a stated fact. Notice the urgency badge: a qualitative read on how time-sensitive this is, computed locally, not another AI call. Zero data left the device for this step. When I ask for a drafted letter, the cloud model steps in — and a second, independent call re-checks that exact draft against the same grounded facts, flagging anything it can't support. That's a real critique loop, not just one model talking to itself."
 
 ---
 
-## 1:45 – 2:30 | Live Demo — Opt-In Cloud Drafting & Immigration RFE (45s)
+## 1:25 – 1:55 | Live Demo — iOS: Apple Foundation Models + Voice Input (30s)
 - **Visual:**
-  - Switch to a sample **USCIS Form I-797 RFE** notice (or click **Draft Response** on the medical EOB, then show the RFE flow—keep transitions tight).
-  - Show the Remote Config-gated **Draft Formal Letter** button. Click it to opt in.
-  - Show the Network tab firing the Firebase AI Logic `ONLY_IN_CLOUD` call (`gemini-4-hydrogen`) protected by App Check.
-  - Scroll through the generated formal response letter (clear structure, references the flagged missing evidence / billing dispute points and deadline).
-- **Voiceover:** "Spotting the issue is only half the job—writing a formal insurance appeal or a USCIS RFE response requires deeper reasoning. When the user opts in—and when the Remote Config feature flag is enabled—Paperwork Navigator calls `gemini-4-hydrogen` using `ONLY_IN_CLOUD` mode, protected by Firebase App Check. Here, it turns a confusing Form I-797 RFE into a structured, ready-to-review response letter."
+  - iOS Simulator or device. Open the app, switch to an eviction notice sample.
+  - Tap the mic button on the document field, speak a short description of the problem, show the live transcript filling the text editor.
+  - Tap decode — show the same confidence-tagged red flags and urgency badge rendering natively in SwiftUI, sourced from Apple Foundation Models on-device.
+- **Voiceover:** "The same hybrid pipeline runs natively on iOS with Apple Foundation Models, falling back to Firebase AI Logic in the cloud when needed. And since a lot of the people this app is actually for are more comfortable speaking than typing, you can describe the problem by voice instead."
 
 ---
 
-## 2:30 – 3:00 | Persistence, Stack & Close (30s)
+## 1:55 – 2:20 | Cross-Platform Account Sync (25s)
 - **Visual:**
-  - Open the **History** panel showing saved analyses in **Cloud Firestore** under the user's **Anonymous Auth** session.
-  - End on the app's clean summary screen / title card: *Paperwork Navigator — #BuildHybridAI 2026*.
-- **Voiceover:** "Each session is backed by Firebase Anonymous Auth so users don't hit a signup wall, with their document history saved to Cloud Firestore. By pairing on-device Gemini Nano for private triage with `gemini-4-hydrogen` for opt-in formal drafting, Paperwork Navigator turns Firebase AI Logic into a practical tool for navigating high-stakes paperwork. Thanks for watching."
+  - On web, open the History page, sign in with a real account (not anonymous).
+  - On iOS, sign into the *same* account.
+  - Show the same decoded history entries appearing on both — the eviction notice just decoded on iOS now visible in the web history list.
+- **Voiceover:** "By default, everything stays anonymous and private to one device — zero sign-up. But sign into an optional account, on either platform, and your history syncs across both — same Firebase project, same security rule, no new backend. This is what makes a single hybrid SDK across Web and iOS actually worth building."
+
+---
+
+## 2:20 – 2:45 | Cross-Document Comparison (25s)
+- **Visual:** History page/tab, select two saved documents of the same type (e.g. two monthly medical bills), tap **Compare**. Show the discrepancy list appear — a new charge, a changed amount.
+- **Voiceover:** "And because this app remembers your history, it can compare two documents directly — this month's bill against last month's — and call out exactly what changed, grounded in both documents, not a guess."
+
+---
+
+## 2:45 – 3:00 | Close (15s)
+- **Visual:** App's clean summary screen / title card: *Paperwork Navigator — #BuildHybridAI 2026*.
+- **Voiceover:** "On-device Gemini Nano and Apple Foundation Models for private, instant triage. Cloud Gemini, opt-in, fact-checked, for the one step that's worth it. Firestore, Auth, App Check, and Remote Config tying it together — on Web and iOS alike. Thanks for watching."
