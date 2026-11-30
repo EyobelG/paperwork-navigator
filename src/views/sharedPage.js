@@ -1,4 +1,5 @@
 import { decodeShareLink } from '../utils/shareLink.js'
+import { flagText } from '../ai.js'
 import { describeDocType } from './home.js'
 
 function escapeHtml(str) {
@@ -39,7 +40,7 @@ export function renderSharedPage(container) {
         <p>${escapeHtml(payload.summary)}</p>
         ${
           payload.redFlags?.length
-            ? `<ul>${payload.redFlags.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>`
+            ? `<ul>${payload.redFlags.map((f) => `<li>${escapeHtml(flagText(f))}</li>`).join('')}</ul>`
             : ''
         }
         ${payload.deadline ? `<p class="deadline">Deadline found: ${escapeHtml(payload.deadline)}</p>` : ''}

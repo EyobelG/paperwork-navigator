@@ -852,6 +852,29 @@ button:disabled {
   place-items: center;
 }
 
+/* Low/medium-confidence red flags: de-emphasized so they don't carry the
+   same visual authority as a directly-stated fact -- muted text + a small
+   inline tag, not a loud warning badge. */
+.result li.flag-uncertain {
+  color: var(--muted);
+}
+
+.flag-uncertain-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
 .deadline-row {
   display: flex;
   align-items: center;

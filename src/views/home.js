@@ -1,5 +1,16 @@
 import aboutIllustration from '../assets/about-illustration.jpg'
-import { DECODE_MODES, askQuestion, decodeDocument, transcribeImage, draftResponse, explainDeeper, translateText, warmUpOnDeviceModel } from '../ai.js'
+import {
+  DECODE_MODES,
+  askQuestion,
+  decodeDocument,
+  transcribeImage,
+  draftResponse,
+  explainDeeper,
+  translateText,
+  warmUpOnDeviceModel,
+  flagText,
+  flagConfidence,
+} from '../ai.js'
 import { saveEntry, watchHistory } from '../history.js'
 import { isCloudDraftEnabled } from '../remoteConfig.js'
 import {
@@ -312,7 +323,10 @@ function wireHome() {
         await saveEntry(state.uid, {
           docType,
           summary: scrubPii(summary).scrubbedText,
-          redFlags: (redFlags || []).map((f) => scrubPii(f).scrubbedText),
+          redFlags: (redFlags || []).map((f) => ({
+            text: scrubPii(flagText(f)).scrubbedText,
+            confidence: flagConfidence(f),
+          })),
           deadline,
           rawText: scrubPii(rawText).scrubbedText,
           draft: null,
@@ -575,7 +589,7 @@ function wireHome() {
 
     el('resultType').textContent = describeDocType(decoded.docType)
     el('resultSummary').textContent = decoded.summary
-    el('resultFlags').innerHTML = decoded.redFlags.map((f) => `<li>${escapeHtml(f)}</li>`).join('')
+    el('resultFlags').innerHTML = renderFlagsHtml(decoded.redFlags)
     el('voiceLang').value = 'en-US'
 
     const ragEl = el('ragCitations')
@@ -709,7 +723,7 @@ function wireHome() {
 
     if (name === 'English') {
       el('resultSummary').textContent = currentDecoded.summary
-      el('resultFlags').innerHTML = currentDecoded.redFlags.map((f) => `<li>${escapeHtml(f)}</li>`).join('')
+      el('resultFlags').innerHTML = renderFlagsHtml(currentDecoded.redFlags)
       return
     }
 
@@ -721,10 +735,10 @@ function wireHome() {
       const translatedSummary = await translateText(currentDecoded.summary, name)
       const translatedFlags = []
       for (const flag of currentDecoded.redFlags) {
-        translatedFlags.push(await translateText(flag, name))
+        translatedFlags.push({ text: await translateText(flagText(flag), name), confidence: flagConfidence(flag) })
       }
       el('resultSummary').textContent = translatedSummary
-      el('resultFlags').innerHTML = translatedFlags.map((f) => `<li>${escapeHtml(f)}</li>`).join('')
+      el('resultFlags').innerHTML = renderFlagsHtml(translatedFlags)
       setStatus(`Summary translated to ${name}.`)
     } catch (err) {
       console.error(err)
@@ -738,6 +752,23 @@ function wireHome() {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
+  }
+
+  // Renders the red-flags list, de-emphasizing medium/low-confidence flags
+  // with a muted style + small "uncertain" tag instead of the same visual
+  // authority as a directly-stated fact. Tolerates both the current
+  // {text, confidence} shape and a bare string (older saved history entries).
+  function renderFlagsHtml(flags) {
+    return (flags || [])
+      .map((f) => {
+        const text = flagText(f)
+        const confidence = flagConfidence(f)
+        const uncertain = confidence === 'low' || confidence === 'medium'
+        return `<li class="${uncertain ? 'flag-uncertain' : ''}">${escapeHtml(text)}${
+          uncertain ? '<span class="flag-uncertain-tag">uncertain</span>' : ''
+        }</li>`
+      })
+      .join('')
   }
 
   let latestHistory = []

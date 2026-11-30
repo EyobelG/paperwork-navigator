@@ -13,7 +13,16 @@ const decodeSchema = Schema.object({
   properties: {
     docType: Schema.string(), // see DOC_TYPES above
     summary: Schema.string(),
-    redFlags: Schema.array({ items: Schema.string() }),
+    redFlags: Schema.array({
+      items: Schema.object({
+        properties: {
+          text: Schema.string(),
+          // "high" | "medium" | "low" -- see DECODE_JSON_INSTRUCTIONS for
+          // when to use medium/low instead of the high default.
+          confidence: Schema.string(),
+        },
+      }),
+    }),
     deadline: Schema.string(), // empty string if none found
   },
 })
@@ -50,8 +59,10 @@ function urgencyClause(decoded) {
 
 const DECODE_JSON_INSTRUCTIONS =
   'Respond with ONLY a single valid JSON object, no markdown fences, no extra text, matching this shape: ' +
-  `{"docType": ${DOC_TYPES}, "summary": string, "redFlags": string[], "deadline": string}. ` +
-  'Do not use double-quote characters inside string values (e.g. when quoting a notice or form name) — rephrase without quotes instead, since an unescaped quote breaks JSON parsing.'
+  `{"docType": ${DOC_TYPES}, "summary": string, "redFlags": {"text": string, "confidence": "high" | "medium" | "low"}[], "deadline": string}. ` +
+  'For each red flag, set "confidence" to "high" by default -- use "high" whenever the document directly states the fact (an exact charge, an exact deadline, explicit wording). ' +
+  'Only use "medium" or "low" when the document\'s wording is genuinely ambiguous, or the red flag required you to infer something beyond what is literally stated. Do not be falsely humble: most red flags drawn straight from the text should be "high".' +
+  ' Do not use double-quote characters inside string values (e.g. when quoting a notice or form name) — rephrase without quotes instead, since an unescaped quote breaks JSON parsing.'
 
 // Step 1: instant, private, on-device-first decode. Falls back to the cloud
 // model automatically if Gemini Nano isn't available on this device/browser.
@@ -114,6 +125,19 @@ async function doWarmUp() {
   }
 }
 
+// Red flags are {text, confidence} objects (confidence: "high"|"medium"|"low",
+// defaulting to "high"), but anything reading a red flag must tolerate a bare
+// string too -- documents saved before this change have redFlags as plain
+// string arrays in Firestore, and the model can in principle still return a
+// bare string despite the schema.
+export function flagText(f) {
+  return typeof f === 'string' ? f : f?.text || ''
+}
+
+export function flagConfidence(f) {
+  return typeof f === 'string' ? 'high' : f?.confidence || 'high'
+}
+
 function parseDecodedJson(text) {
   const cleaned = text.replace(/```json/gi, '').replace(/```/g, '')
   const start = cleaned.indexOf('{')
@@ -128,7 +152,9 @@ function parseDecodedJson(text) {
   return {
     docType: parsed.docType || 'unknown',
     summary: parsed.summary || '',
-    redFlags: Array.isArray(parsed.redFlags) ? parsed.redFlags : [],
+    redFlags: Array.isArray(parsed.redFlags)
+      ? parsed.redFlags.map((f) => ({ text: flagText(f), confidence: flagConfidence(f) }))
+      : [],
     deadline: parsed.deadline || '',
     rawText: typeof parsed.rawText === 'string' ? parsed.rawText : undefined,
   }
@@ -307,7 +333,7 @@ export async function draftResponse(rawText, decoded) {
     'Draft a formal, polite response letter addressing the document, acknowledging any deadline and what the recipient intends to do next.'
 
   const ragMatches = retrieveContext(
-    `${rawText} ${decoded.summary} ${decoded.redFlags.join(' ')}`,
+    `${rawText} ${decoded.summary} ${decoded.redFlags.map(flagText).join(' ')}`,
     3,
     decoded.docType !== 'unknown' ? decoded.docType : null,
   )
@@ -319,7 +345,7 @@ ${rawText}
 """
 
 Decoded summary: ${decoded.summary}
-Red flags: ${decoded.redFlags.join('; ') || 'none'}
+Red flags: ${decoded.redFlags.map(flagText).join('; ') || 'none'}
 Deadline: ${decoded.deadline || 'none found'}
 
 ${instructions}
@@ -380,7 +406,7 @@ const explainModel = getGenerativeModel(ai, {
 export async function explainDeeper(rawText, decoded) {
   const startedAt = performance.now()
   const ragMatches = retrieveContext(
-    `${rawText} ${decoded.summary} ${decoded.redFlags.join(' ')}`,
+    `${rawText} ${decoded.summary} ${decoded.redFlags.map(flagText).join(' ')}`,
     3,
     decoded.docType !== 'unknown' ? decoded.docType : null,
   )
@@ -394,7 +420,7 @@ ${rawText}
 """
 
 Decoded summary: ${decoded.summary}
-Red flags: ${decoded.redFlags.join('; ') || 'none'}
+Red flags: ${decoded.redFlags.map(flagText).join('; ') || 'none'}
 Deadline: ${decoded.deadline || 'none found'}
 
 Give the recipient a full plain-English breakdown of this document, going deeper than the summary above: explain exactly what it means for them, why each red flag matters, and a numbered list of concrete next steps they should take and in what order (including who to contact and any deadline to respect). This is not a letter to send — it is an explanation for the recipient themselves. Keep it under 400 words.`
@@ -448,7 +474,7 @@ ${rawText}
 """
 
 Decoded summary: ${decoded.summary}
-Red flags: ${decoded.redFlags.join('; ') || 'none'}
+Red flags: ${decoded.redFlags.map(flagText).join('; ') || 'none'}
 Deadline: ${decoded.deadline || 'none found'}
 
 ${historyBlock}The recipient has a specific question about this document: "${question}"
