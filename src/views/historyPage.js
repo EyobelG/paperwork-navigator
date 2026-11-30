@@ -2,7 +2,7 @@ import { fetchAllHistory, deleteEntry, deleteAllHistory, updateEntry } from '../
 import { navigate } from '../router.js'
 import { state } from '../state.js'
 import { describeDocType } from './home.js'
-import { compareDocuments } from '../ai.js'
+import { compareDocuments, flagText } from '../ai.js'
 import { scrubPii } from '../utils/pii.js'
 
 export function renderHistoryPage(container) {
@@ -149,7 +149,7 @@ async function wireHistoryPage() {
   function scrubEntryForCompare(e) {
     return {
       summary: scrubPii(e.summary || '').scrubbedText,
-      redFlags: (e.redFlags || []).map((f) => scrubPii(f).scrubbedText),
+      redFlags: (e.redFlags || []).map((f) => scrubPii(flagText(f)).scrubbedText),
       deadline: scrubPii(e.deadline || '').scrubbedText,
       rawText: scrubPii(e.rawText || '').scrubbedText,
     }

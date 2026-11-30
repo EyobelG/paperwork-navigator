@@ -460,7 +460,7 @@ const compareModel = getGenerativeModel(ai, {
 function formatCompareBlock(label, entry) {
   return `${label}:
 Summary: ${entry.summary || 'none'}
-Red flags: ${(entry.redFlags || []).join('; ') || 'none'}
+Red flags: ${(entry.redFlags || []).map(flagText).join('; ') || 'none'}
 Deadline: ${entry.deadline || 'none found'}
 Raw text:
 """
