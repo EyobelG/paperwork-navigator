@@ -546,6 +546,51 @@ textarea {
     background-color 0.18s ease;
 }
 
+.doc-input-wrap {
+  position: relative;
+}
+
+.mic-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, width 0.15s ease;
+}
+
+.mic-btn:hover:not(:disabled) {
+  color: var(--accent-bright);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.mic-btn.listening {
+  width: auto;
+  padding: 0 12px;
+  color: #14100a;
+  background: var(--accent);
+  border-color: var(--accent-bright);
+}
+
+.mic-btn:disabled,
+.mic-btn[hidden] {
+  display: none;
+}
+
 textarea::placeholder {
   font-family: var(--font-sans);
   color: rgba(143, 150, 166, 0.65);

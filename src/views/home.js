@@ -15,7 +15,7 @@ import {
   SAMPLE_FINANCIAL_AID_AWARD,
   SAMPLE_JOB_OFFER_LETTER,
 } from '../samples.js'
-import { SPEAKER_ICON, VOICE_LANGUAGES, wireListenButton } from '../voice.js'
+import { SPEAKER_ICON, MIC_ICON, VOICE_LANGUAGES, wireListenButton, wireVoiceInputButton } from '../voice.js'
 import { state } from '../state.js'
 import { downloadDeadlineIcs, parseDeadlineDate, buildGoogleCalendarUrl, buildOutlookCalendarUrl } from '../utils/calendar.js'
 import { watchOfflineStatus } from '../utils/offline.js'
@@ -75,7 +75,10 @@ export function renderHome(container) {
               <button class="chip" data-sample="joboffer">Job offer letter</button>
             </section>
 
-            <textarea id="docInput" placeholder="Paste the text of your medical bill, EOB, or immigration notice here..."></textarea>
+            <div class="doc-input-wrap">
+              <textarea id="docInput" placeholder="Paste the text of your medical bill, EOB, or immigration notice here..."></textarea>
+              <button id="voiceInputBtn" class="mic-btn" type="button" title="Speak instead of typing" aria-label="Speak instead of typing">${MIC_ICON}</button>
+            </div>
 
             <section class="mode-select">
               <span>Explain this as:</span>
@@ -669,6 +672,7 @@ function wireHome() {
   wireListenButton('listenSummaryBtn', () => currentDecoded?.summary, { translateText, setStatus })
   wireListenButton('listenDraftBtn', () => el('draftOutput').textContent, { translateText, setStatus })
   wireListenButton('listenExplainBtn', () => el('explainOutput').textContent, { translateText, setStatus })
+  wireVoiceInputButton('voiceInputBtn', 'docInput', { setStatus })
 
   el('copyDraftBtn').addEventListener('click', async () => {
     const btn = el('copyDraftBtn')
