@@ -1178,6 +1178,10 @@ private struct DecodeView: View {
 private struct HistoryView: View {
     @EnvironmentObject private var aiService: HybridAIService
     @State private var search = ""
+    @State private var isCompareMode = false
+    @State private var selectedIds: Set<String> = []
+    @State private var compareMismatch: String?
+    @State private var comparePair: (HistoryEntry, HistoryEntry)?
     let onLoadText: (String) -> Void
 
     private var filtered: [HistoryEntry] {
@@ -1206,19 +1210,30 @@ private struct HistoryView: View {
                     List {
                         ForEach(filtered) { entry in
                             Button {
-                                onLoadText(entry.rawText.isEmpty ? entry.summary : entry.rawText)
+                                if isCompareMode {
+                                    toggleSelection(entry)
+                                } else {
+                                    onLoadText(entry.rawText.isEmpty ? entry.summary : entry.rawText)
+                                }
                             } label: {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text(entry.docType.displayName)
-                                        .font(.headline)
-                                    Text(entry.summary)
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(3)
-                                    if !entry.deadline.isEmpty {
-                                        Text("Deadline: \(entry.deadline)")
-                                            .font(.caption.weight(.medium))
-                                            .foregroundStyle(.cyan)
+                                HStack(alignment: .top, spacing: 10) {
+                                    if isCompareMode {
+                                        Image(systemName: selectedIds.contains(entry.id) ? "checkmark.circle.fill" : "circle")
+                                            .foregroundStyle(selectedIds.contains(entry.id) ? DesignTokens.accent : Color.secondary)
+                                            .padding(.top, 2)
+                                    }
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        Text(entry.docType.displayName)
+                                            .font(.headline)
+                                        Text(entry.summary)
+                                            .font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(3)
+                                        if !entry.deadline.isEmpty {
+                                            Text("Deadline: \(entry.deadline)")
+                                                .font(.caption.weight(.medium))
+                                                .foregroundStyle(.cyan)
+                                        }
                                     }
                                 }
                                 .padding(.vertical, 4)
@@ -1231,6 +1246,7 @@ private struct HistoryView: View {
                                 }
                             }
 
+                            if !isCompareMode {
                             HStack(spacing: 8) {
                                 Button(entry.outcome == "worked" ? "✓ Worked" : "This worked") {
                                     Task { await aiService.updateEntryOutcome(entry, outcome: entry.outcome == "worked" ? nil : "worked") }
@@ -1260,6 +1276,7 @@ private struct HistoryView: View {
                                     .tint(DesignTokens.accent)
                                 }
                             }
+                            }
                         }
                     }
                 }
@@ -1267,7 +1284,59 @@ private struct HistoryView: View {
             }
             .navigationTitle("History")
             .searchable(text: $search, prompt: "Search decoded documents")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(isCompareMode ? "Cancel" : "Compare") {
+                        isCompareMode.toggle()
+                        if !isCompareMode { selectedIds.removeAll() }
+                    }
+                }
+                if isCompareMode {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button("Compare (\(selectedIds.count)/2)") {
+                            attemptCompare()
+                        }
+                        .disabled(selectedIds.count != 2)
+                    }
+                }
+            }
+            .alert("Can't compare", isPresented: Binding(
+                get: { compareMismatch != nil },
+                set: { if !$0 { compareMismatch = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(compareMismatch ?? "")
+            }
+            .sheet(isPresented: Binding(
+                get: { comparePair != nil },
+                set: { if !$0 { comparePair = nil } }
+            )) {
+                if let pair = comparePair {
+                    CompareResultView(entryA: pair.0, entryB: pair.1)
+                }
+            }
         }
+    }
+
+    private func toggleSelection(_ entry: HistoryEntry) {
+        if selectedIds.contains(entry.id) {
+            selectedIds.remove(entry.id)
+        } else if selectedIds.count < 2 {
+            selectedIds.insert(entry.id)
+        }
+    }
+
+    private func attemptCompare() {
+        let selected = aiService.history.filter { selectedIds.contains($0.id) }
+        guard selected.count == 2 else { return }
+        let a = selected[0]
+        let b = selected[1]
+        guard a.docType == b.docType else {
+            compareMismatch = "These two documents are different types (\(a.docType.displayName) vs. \(b.docType.displayName)). Pick two of the same type to compare."
+            return
+        }
+        comparePair = (a, b)
     }
 
     @ViewBuilder
@@ -1289,6 +1358,78 @@ private struct HistoryView: View {
             .background(DesignTokens.panel)
             .clipShape(RoundedRectangle(cornerRadius: DesignTokens.radiusM))
         }
+    }
+}
+
+// MARK: - Compare two saved documents of the same docType
+
+private struct CompareResultView: View {
+    @EnvironmentObject private var aiService: HybridAIService
+    @Environment(\.dismiss) private var dismiss
+    let entryA: HistoryEntry
+    let entryB: HistoryEntry
+
+    @State private var isLoading = true
+    @State private var discrepancies: [String] = []
+    @State private var note = ""
+    @State private var errorMessage: String?
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if isLoading {
+                    ProgressView("Comparing documents…")
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if let errorMessage {
+                    ContentUnavailableView(
+                        "Could Not Compare",
+                        systemImage: "exclamationmark.triangle",
+                        description: Text(errorMessage)
+                    )
+                } else {
+                    List {
+                        if !note.isEmpty {
+                            Section {
+                                Text(note)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        Section(discrepancies.isEmpty ? "No discrepancies found" : "Discrepancies") {
+                            ForEach(discrepancies, id: \.self) { item in
+                                HStack(alignment: .top, spacing: 8) {
+                                    Text("•")
+                                    Text(item)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Compare \(entryA.docType.displayName)")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .task {
+            await runCompare()
+        }
+    }
+
+    private func runCompare() async {
+        isLoading = true
+        errorMessage = nil
+        do {
+            let result = try await aiService.compareDocuments(entryA: entryA, entryB: entryB)
+            discrepancies = result.discrepancies
+            note = result.note
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        isLoading = false
     }
 }
 
