@@ -605,6 +605,7 @@ private struct DecodeView: View {
                     Label(speech.isSpeaking ? "Stop" : "Listen", systemImage: speech.isSpeaking ? "stop.fill" : "speaker.wave.2.fill")
                 }
                 .buttonStyle(.bordered)
+                .controlSize(.small)
                 .disabled(isTranslating)
 
                 Picker("Language", selection: $selectedLanguage) {
@@ -613,6 +614,7 @@ private struct DecodeView: View {
                     }
                 }
                 .pickerStyle(.menu)
+                .controlSize(.small)
                 .tint(DesignTokens.accent)
                 .onChange(of: selectedLanguage) { _, newLang in
                     runTranslation(result.summary, to: newLang)
@@ -627,6 +629,7 @@ private struct DecodeView: View {
                         Label("Share Link", systemImage: "link")
                     }
                     .buttonStyle(.bordered)
+                    .controlSize(.small)
                 }
 
                 if let printURL = LetterExporter.exportPDF(
@@ -637,6 +640,7 @@ private struct DecodeView: View {
                         Label("Print Summary", systemImage: "printer")
                     }
                     .buttonStyle(.bordered)
+                    .controlSize(.small)
                 }
             }
 
