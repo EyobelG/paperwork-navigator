@@ -40,6 +40,37 @@ const compareSchema = Schema.object({
   },
 })
 
+// Pure, local, no AI call: a qualitative urgency band computed from data
+// already in hand (deadline proximity + how many red flags the model was
+// actually confident about), not a fabricated numeric "score" -- a fake-
+// precise number would be the exact overconfidence this app's confidence
+// flagging exists to avoid.
+export function urgencyBand(decoded) {
+  const deadlineDate = parseDeadlineDate(decoded?.deadline)
+  const flags = decoded?.redFlags || []
+  const highConfidenceFlags = flags.filter((f) => flagConfidence(f) === 'high').length
+
+  if (deadlineDate) {
+    const daysUntil = Math.ceil((deadlineDate.getTime() - Date.now()) / (24 * 60 * 60 * 1000))
+    if (daysUntil <= 3) {
+      return {
+        level: 'urgent',
+        label: daysUntil <= 0 ? 'Urgent — deadline passed or today' : `Urgent — ${daysUntil} day${daysUntil === 1 ? '' : 's'} left`,
+      }
+    }
+    if (daysUntil <= 10) {
+      return { level: 'soon', label: `Due soon — ${daysUntil} days left` }
+    }
+  }
+  if (highConfidenceFlags >= 2) {
+    return { level: 'urgent', label: 'Urgent — multiple confirmed red flags' }
+  }
+  if (flags.length >= 1) {
+    return { level: 'soon', label: 'Worth addressing soon' }
+  }
+  return { level: 'routine', label: 'Routine' }
+}
+
 // Persona for the parts of the app that talk TO the user (ask-a-question
 // answers, the deep-explain breakdown) -- not the decode step's factual
 // extraction, and not the drafted letter, which is addressed to a third

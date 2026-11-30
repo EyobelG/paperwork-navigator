@@ -10,6 +10,7 @@ import {
   warmUpOnDeviceModel,
   flagText,
   flagConfidence,
+  urgencyBand,
 } from '../ai.js'
 import { saveEntry, watchHistory } from '../history.js'
 import { isCloudDraftEnabled } from '../remoteConfig.js'
@@ -145,7 +146,10 @@ export function renderHome(container) {
                 ⚠ Not legal, medical, financial, or immigration advice. This is AI-generated and can be wrong — verify everything against your original document and consult a qualified professional before acting.
               </p>
               <div id="telemetryBar" class="telemetry-bar hidden"></div>
-              <h2 id="resultType"></h2>
+              <div class="result-heading-row">
+                <h2 id="resultType"></h2>
+                <span id="urgencyBadge" class="urgency-badge"></span>
+              </div>
               <p id="resultSummary"></p>
               <ul id="resultFlags"></ul>
               <div id="ragCitations" class="rag-citations hidden">
@@ -592,6 +596,10 @@ function wireHome() {
     }
 
     el('resultType').textContent = describeDocType(decoded.docType)
+    const urgency = urgencyBand(decoded)
+    const urgencyEl = el('urgencyBadge')
+    urgencyEl.textContent = urgency.label
+    urgencyEl.className = `urgency-badge is-${urgency.level}`
     el('resultSummary').textContent = decoded.summary
     el('resultFlags').innerHTML = renderFlagsHtml(decoded.redFlags)
     el('voiceLang').value = 'en-US'

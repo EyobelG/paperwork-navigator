@@ -840,13 +840,75 @@ button:disabled {
   animation: drawerReveal 0.24s ease-out;
 }
 
-.result h2 {
+.result-heading-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
   margin: 0 0 10px;
+}
+
+.result h2 {
+  margin: 0;
   font-family: var(--font-serif);
   font-size: 1.7rem;
   font-weight: 500;
   letter-spacing: -0.015em;
   color: var(--text);
+}
+
+.urgency-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.urgency-badge::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.urgency-badge:empty {
+  display: none;
+}
+
+.urgency-badge.is-urgent {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+}
+
+.urgency-badge.is-urgent::before {
+  background: var(--danger);
+}
+
+.urgency-badge.is-soon {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-bright);
+}
+
+.urgency-badge.is-soon::before {
+  background: var(--accent-bright);
+}
+
+.urgency-badge.is-routine {
+  background: rgba(111, 207, 151, 0.1);
+  border: 1px solid rgba(111, 207, 151, 0.3);
+  color: #6fcf97;
+}
+
+.urgency-badge.is-routine::before {
+  background: #6fcf97;
 }
 
 #resultSummary {
