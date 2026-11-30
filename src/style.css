@@ -988,6 +988,25 @@ button:disabled {
   font-size: 0.86rem;
 }
 
+.fact-check {
+  margin: 10px 0 0;
+  padding: 9px 13px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+}
+
+.fact-check.is-clean {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-bright);
+}
+
+.fact-check.is-flagged {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+}
+
 /* ---------- Voice Controls & Audio Playback ---------- */
 
 .voice-row {

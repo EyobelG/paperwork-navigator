@@ -18,6 +18,12 @@ const decodeSchema = Schema.object({
   },
 })
 
+const factCheckSchema = Schema.object({
+  properties: {
+    unsupportedClaims: Schema.array({ items: Schema.string() }),
+  },
+})
+
 // Persona for the parts of the app that talk TO the user (ask-a-question
 // answers, the deep-explain breakdown) -- not the decode step's factual
 // extraction, and not the drafted letter, which is addressed to a third
@@ -252,6 +258,23 @@ const draftModel = getGenerativeModel(ai, {
   },
 })
 
+// Self-critique pass: a second, independent call that re-examines the
+// drafted letter already produced above against the same retrieved RAG
+// facts — not a one-shot "draft and check yourself" prompt, since a model
+// is far more likely to catch its own unsupported claims when critiquing
+// fixed output than when asked to self-police mid-generation.
+const factCheckModel = getGenerativeModel(ai, {
+  mode: InferenceMode.ONLY_IN_CLOUD,
+  inCloudParams: {
+    model: CLOUD_DRAFT_MODEL,
+    generationConfig: {
+      responseMimeType: 'application/json',
+      responseSchema: factCheckSchema,
+      maxOutputTokens: 400,
+    },
+  },
+})
+
 const DRAFT_INSTRUCTIONS = {
   medical_bill:
     'Draft a formal, polite dispute/appeal letter to the insurer or provider addressing the red flags found. Reference specific line items where possible.',
@@ -303,10 +326,41 @@ ${instructions}
 Keep it under 300 words. Leave [Your Name] and [Date] as placeholders for the user to fill in.`
 
   const result = await withDeadline(draftModel.generateContent(prompt), 'Drafting timed out — check your connection and try again.')
+  const draftText = result.response.text()
+
+  const unsupportedClaims = await factCheckDraft(draftText, referenceBlock, rawText)
+
   return {
-    text: result.response.text(),
+    text: draftText,
     telemetry: buildTelemetry(result.response, CLOUD_DRAFT_MODEL, 'ONLY_IN_CLOUD', startedAt),
     ragMatches,
+    unsupportedClaims,
+  }
+}
+
+// Returns an array of unsupported claims (empty = nothing flagged), or null
+// if the check itself failed — distinct states, since "null" must not render
+// as a false "all clear."
+async function factCheckDraft(draftText, referenceBlock, rawText) {
+  const prompt = `${referenceBlock}Original document:
+"""
+${rawText}
+"""
+
+Drafted letter to fact-check:
+"""
+${draftText}
+"""
+
+List any specific factual claims in the drafted letter (amounts, dates, deadlines, legal rights, exemptions, or citations) that are NOT directly supported by either the reference facts above or the original document. Keep each item short (under 15 words). Return an empty array if every claim is supported.`
+
+  try {
+    const result = await withDeadline(factCheckModel.generateContent(prompt), 'Fact-check timed out.')
+    const parsed = JSON.parse(result.response.text())
+    return Array.isArray(parsed.unsupportedClaims) ? parsed.unsupportedClaims : []
+  } catch (err) {
+    console.warn('Draft fact-check failed, skipping:', err)
+    return null
   }
 }
 

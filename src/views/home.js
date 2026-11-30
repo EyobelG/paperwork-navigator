@@ -185,6 +185,7 @@ export function renderHome(container) {
                   </span>
                 </div>
                 <pre id="draftOutput"></pre>
+                <p id="draftFactCheck" class="fact-check hidden"></p>
               </div>
 
               <div id="askThread" class="ask-thread"></div>
@@ -474,6 +475,18 @@ function wireHome() {
         draftTelemetryEl.textContent = `${draftResult.telemetry.model} · ${draftResult.telemetry.latencyMs}ms`
         draftTelemetryEl.classList.remove('hidden')
       }
+
+      const factCheckEl = el('draftFactCheck')
+      if (draftResult.unsupportedClaims === null) {
+        factCheckEl.classList.add('hidden')
+      } else if (draftResult.unsupportedClaims.length === 0) {
+        factCheckEl.textContent = '✓ Fact-checked against your sources — no unsupported claims found.'
+        factCheckEl.className = 'fact-check is-clean'
+      } else {
+        factCheckEl.textContent = `⚠ Not directly supported by your sources: ${draftResult.unsupportedClaims.join('; ')}`
+        factCheckEl.className = 'fact-check is-flagged'
+      }
+
       el('draftFolder').classList.remove('hidden')
       setStatus(
         count > 0
