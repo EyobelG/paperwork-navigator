@@ -126,14 +126,29 @@ function withTimeout(promise, ms) {
 // fail loudly -- otherwise the UI's decode button stays disabled forever
 // with no error, which is exactly what happens if App Check token retrieval
 // hangs (e.g. an unregistered debug token in a fresh deploy) instead of
-// failing fast. 25s gives real cloud fallback (documented as ~15s) margin.
-const GENERATE_TIMEOUT_MS = 25000
+// failing fast. 30s gives real cloud fallback (documented as ~15s) margin,
+// including for longer documents now capped at MAX_PROMPT_CHARS rather
+// than sent uncapped.
+const GENERATE_TIMEOUT_MS = 30000
 
 function withDeadline(promise, message) {
   return Promise.race([
     promise,
     new Promise((_, reject) => setTimeout(() => reject(new Error(message)), GENERATE_TIMEOUT_MS)),
   ])
+}
+
+// No prompt builder anywhere previously capped how much of a document's raw
+// text it sent -- fine for pasted text, but a multi-page PDF's extracted
+// text could be tens of thousands of characters, and that larger prompt is
+// exactly what pushes a cloud call past GENERATE_TIMEOUT_MS. 18k characters
+// is far more than any real bill/notice/letter needs for a summary, red
+// flags, and a deadline; this only clips genuinely oversized input.
+const MAX_PROMPT_CHARS = 18000
+
+function truncateForPrompt(text, maxChars = MAX_PROMPT_CHARS) {
+  if (!text || text.length <= maxChars) return text || ''
+  return `${text.slice(0, maxChars)}\n\n[...document truncated for length...]`
 }
 
 // Must be called from a user-gesture handler (e.g. a button click), before
@@ -288,7 +303,7 @@ export async function decodeDocument(rawText, mode = 'auto', state = null) {
 
 Document text:
 """
-${rawText}
+${truncateForPrompt(rawText)}
 """
 
 ${DECODE_JSON_INSTRUCTIONS}`
@@ -383,7 +398,7 @@ export async function draftResponse(rawText, decoded) {
 
   const prompt = `${referenceBlock}Original document:
 """
-${rawText}
+${truncateForPrompt(rawText)}
 """
 
 Decoded summary: ${decoded.summary}
@@ -412,7 +427,7 @@ Keep it under 300 words. Leave [Your Name] and [Date] as placeholders for the us
 async function factCheckDraft(draftText, referenceBlock, rawText) {
   const prompt = `${referenceBlock}Original document:
 """
-${rawText}
+${truncateForPrompt(rawText)}
 """
 
 Drafted letter to fact-check:
@@ -459,7 +474,7 @@ export async function explainDeeper(rawText, decoded) {
 
 ${referenceBlock}Original document:
 """
-${rawText}
+${truncateForPrompt(rawText)}
 """
 
 Decoded summary: ${decoded.summary}
@@ -500,7 +515,7 @@ Red flags: ${(entry.redFlags || []).map(flagText).join('; ') || 'none'}
 Deadline: ${entry.deadline || 'none found'}
 Raw text:
 """
-${entry.rawText || ''}
+${truncateForPrompt(entry.rawText, MAX_PROMPT_CHARS / 2)}
 """`
 }
 
@@ -642,7 +657,7 @@ export async function askQuestion(rawText, decoded, question, history = [], stat
 
 ${referenceBlock}Original document:
 """
-${rawText}
+${truncateForPrompt(rawText)}
 """
 
 Decoded summary: ${decoded.summary}
