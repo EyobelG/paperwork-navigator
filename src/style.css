@@ -918,7 +918,7 @@ button:disabled {
   color: var(--text-soft);
 }
 
-.result ul {
+#resultFlags {
   list-style: none;
   padding: 0;
   margin: 0 0 18px;
@@ -927,11 +927,11 @@ button:disabled {
   gap: 8px;
 }
 
-.result ul:empty {
+#resultFlags:empty {
   display: none;
 }
 
-.result li {
+#resultFlags li {
   position: relative;
   padding: 11px 14px 11px 38px;
   border-radius: 10px;
@@ -942,7 +942,7 @@ button:disabled {
   line-height: 1.5;
 }
 
-.result li::before {
+#resultFlags li::before {
   content: '!';
   position: absolute;
   left: 12px;
@@ -962,7 +962,7 @@ button:disabled {
 /* Low/medium-confidence red flags: de-emphasized so they don't carry the
    same visual authority as a directly-stated fact -- muted text + a small
    inline tag, not a loud warning badge. */
-.result li.flag-uncertain {
+#resultFlags li.flag-uncertain {
   color: var(--muted);
 }
 
@@ -1408,18 +1408,61 @@ button:disabled {
   transform: scale(0.97);
 }
 
-#draftOutput {
-  white-space: pre-wrap;
+.markdown-output {
   word-break: break-word;
   background: transparent;
   border: none;
   border-radius: 0;
   padding: 18px 20px;
   margin: 0;
-  font-family: var(--font-mono);
   font-size: 0.86rem;
   line-height: 1.65;
   color: #e4dfd3;
+}
+
+#draftOutput {
+  font-family: var(--font-mono);
+}
+
+.markdown-output p {
+  margin: 0 0 12px;
+}
+
+.markdown-output p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-output ul,
+.markdown-output ol {
+  margin: 0 0 12px;
+  padding-left: 1.4em;
+}
+
+.markdown-output li {
+  margin-bottom: 6px;
+}
+
+.markdown-output li:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-output strong {
+  color: var(--accent-bright);
+  font-weight: 700;
+}
+
+.ask-turn-a {
+  margin: 4px 0 0;
+}
+
+.ask-turn-a p {
+  margin: 6px 0;
+  display: inline;
+}
+
+.ask-turn-a ul,
+.ask-turn-a ol {
+  margin: 6px 0 6px 1.4em;
 }
 
 /* ---------- History Grid ---------- */
@@ -2680,7 +2723,7 @@ button:disabled {
     background: none !important;
   }
 
-  .result li::before {
+  #resultFlags li::before {
     background: none !important;
     color: #000 !important;
   }

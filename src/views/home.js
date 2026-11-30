@@ -192,7 +192,7 @@ export function renderHome(container) {
                     <button id="copyExplainBtn" class="copy-btn" type="button">Copy</button>
                   </span>
                 </div>
-                <pre id="explainOutput"></pre>
+                <div id="explainOutput" class="markdown-output"></div>
               </div>
               <div id="draftFolder" class="draft-folder hidden">
                 <div class="draft-folder-tab">
@@ -203,7 +203,7 @@ export function renderHome(container) {
                     <button id="copyDraftBtn" class="copy-btn" type="button">Copy</button>
                   </span>
                 </div>
-                <pre id="draftOutput"></pre>
+                <div id="draftOutput" class="markdown-output"></div>
                 <p id="draftFactCheck" class="fact-check hidden"></p>
               </div>
 
@@ -447,7 +447,7 @@ function wireHome() {
     try {
       await warmUpOnDeviceModel()
       const explainResult = await explainDeeper(scrubbedText, currentDecoded)
-      el('explainOutput').textContent = explainResult.text
+      el('explainOutput').innerHTML = renderMarkdownLite(explainResult.text)
       const explainTelemetryEl = el('explainTelemetry')
       if (explainResult.telemetry) {
         explainTelemetryEl.textContent = `${explainResult.telemetry.model} · ${explainResult.telemetry.latencyMs}ms`
@@ -491,7 +491,7 @@ function wireHome() {
     try {
       await warmUpOnDeviceModel()
       const draftResult = await draftResponse(scrubbedText, currentDecoded)
-      el('draftOutput').textContent = draftResult.text
+      el('draftOutput').innerHTML = renderMarkdownLite(draftResult.text)
       const draftTelemetryEl = el('draftTelemetry')
       if (draftResult.telemetry) {
         draftTelemetryEl.textContent = `${draftResult.telemetry.model} · ${draftResult.telemetry.latencyMs}ms`
@@ -574,7 +574,7 @@ function wireHome() {
         (turn, i) => `
       <div class="ask-turn">
         <p class="ask-turn-q"><strong>Q:</strong> ${escapeHtml(turn.question)}</p>
-        <p class="ask-turn-a"><strong>A:</strong> ${escapeHtml(turn.answer)}</p>
+        <div class="ask-turn-a"><strong>A:</strong> ${renderMarkdownLite(turn.answer)}</div>
         ${i === askHistory.length - 1 && latestTelemetry ? `<span class="telemetry-pill is-cloud">${escapeHtml(latestTelemetry.model)} · ${latestTelemetry.latencyMs}ms</span>` : ''}
       </div>`,
       )
@@ -772,6 +772,72 @@ function wireHome() {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
+  }
+
+  // Minimal markdown-lite renderer for model output (bold/italic, numbered
+  // and bullet lists, paragraphs) -- the explain/ask/draft responses come
+  // back with real markdown syntax that was previously shown as raw
+  // asterisks/dashes instead of rendered. Escapes first, then only ever
+  // injects tags this function itself builds, so model text can't inject
+  // arbitrary HTML. Leaves a literal "\n" text node after each block-level
+  // tag so callers reading .textContent (copy/share/mailto) still get
+  // readable line breaks between items instead of everything run together.
+  function renderMarkdownLite(text) {
+    const inline = (s) =>
+      s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em>$1</em>')
+    const lines = escapeHtml(text).split('\n')
+    const html = []
+    let listType = null
+    let paragraph = []
+
+    const flushParagraph = () => {
+      if (paragraph.length) {
+        html.push(`<p>${paragraph.join(' ')}</p>\n`)
+        paragraph = []
+      }
+    }
+    const closeList = () => {
+      if (listType) {
+        html.push(`</${listType}>\n`)
+        listType = null
+      }
+    }
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim()
+      if (!line) {
+        flushParagraph()
+        closeList()
+        continue
+      }
+      const bullet = line.match(/^[-*]\s+(.*)/)
+      const numbered = line.match(/^\d+[.)]\s+(.*)/)
+      if (bullet) {
+        flushParagraph()
+        if (listType !== 'ul') {
+          closeList()
+          html.push('<ul>\n')
+          listType = 'ul'
+        }
+        html.push(`<li>${inline(bullet[1])}</li>\n`)
+        continue
+      }
+      if (numbered) {
+        flushParagraph()
+        if (listType !== 'ol') {
+          closeList()
+          html.push('<ol>\n')
+          listType = 'ol'
+        }
+        html.push(`<li>${inline(numbered[1])}</li>\n`)
+        continue
+      }
+      closeList()
+      paragraph.push(inline(line))
+    }
+    flushParagraph()
+    closeList()
+    return html.join('')
   }
 
   // Renders the red-flags list, de-emphasizing medium/low-confidence flags

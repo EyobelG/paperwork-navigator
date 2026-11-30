@@ -40,7 +40,7 @@ export function renderSharedPage(container) {
         <p>${escapeHtml(payload.summary)}</p>
         ${
           payload.redFlags?.length
-            ? `<ul>${payload.redFlags.map((f) => `<li>${escapeHtml(flagText(f))}</li>`).join('')}</ul>`
+            ? `<ul id="resultFlags">${payload.redFlags.map((f) => `<li>${escapeHtml(flagText(f))}</li>`).join('')}</ul>`
             : ''
         }
         ${payload.deadline ? `<p class="deadline">Deadline found: ${escapeHtml(payload.deadline)}</p>` : ''}
