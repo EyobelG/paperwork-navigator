@@ -24,6 +24,13 @@ const factCheckSchema = Schema.object({
   },
 })
 
+const compareSchema = Schema.object({
+  properties: {
+    discrepancies: Schema.array({ items: Schema.string() }),
+    note: Schema.string(),
+  },
+})
+
 // Persona for the parts of the app that talk TO the user (ask-a-question
 // answers, the deep-explain breakdown) -- not the decode step's factual
 // extraction, and not the drafted letter, which is addressed to a third
@@ -106,6 +113,7 @@ async function doWarmUp() {
         transcribeModel.initializeDeviceModel(),
         draftModel.initializeDeviceModel(),
         translateModel.initializeDeviceModel(),
+        compareModel.initializeDeviceModel(),
       ]),
       4000,
     )
@@ -404,6 +412,63 @@ Give the recipient a full plain-English breakdown of this document, going deeper
     text: result.response.text(),
     telemetry: buildTelemetry(result.response, CLOUD_DRAFT_MODEL, 'ONLY_IN_CLOUD', startedAt),
     ragMatches,
+  }
+}
+
+// Step 2d: user-initiated, cloud-only — compare two saved history entries of
+// the same docType (e.g. this month's medical EOB vs. last month's) and list
+// concrete discrepancies between them. Needs real cross-document reasoning,
+// so this is ONLY_IN_CLOUD like explainModel/draftModel, never on-device.
+const compareModel = getGenerativeModel(ai, {
+  mode: InferenceMode.ONLY_IN_CLOUD,
+  inCloudParams: {
+    model: CLOUD_DRAFT_MODEL,
+    generationConfig: {
+      responseMimeType: 'application/json',
+      responseSchema: compareSchema,
+      maxOutputTokens: 800,
+    },
+  },
+})
+
+function formatCompareBlock(label, entry) {
+  return `${label}:
+Summary: ${entry.summary || 'none'}
+Red flags: ${(entry.redFlags || []).join('; ') || 'none'}
+Deadline: ${entry.deadline || 'none found'}
+Raw text:
+"""
+${entry.rawText || ''}
+"""`
+}
+
+// entryA/entryB: { summary, redFlags, deadline, rawText } for two saved
+// history entries of the SAME docType — callers are responsible for that
+// restriction and for scrubbing PII before calling this, same as
+// draftResponse/explainDeeper.
+export async function compareDocuments(entryA, entryB) {
+  const startedAt = performance.now()
+  const prompt = `${RESPONDER_PERSONA}
+
+You are comparing two documents of the same type, belonging to the same person (e.g. this month's bill vs. last month's), to find concrete discrepancies between them. Only report things that are actually different between the two documents — new or missing charges/line items, amounts that changed, a deadline that moved, or any inconsistency between what the two documents state. Do not give generic advice, and do not repeat things that are the same in both.
+
+${formatCompareBlock('Document A', entryA)}
+
+${formatCompareBlock('Document B', entryB)}
+
+List each concrete discrepancy as a short separate string (e.g. "The $120 lab fee on Document B does not appear on Document A" or "The deadline moved from March 1 to March 15"). If there are no real discrepancies, return an empty array. Respond with ONLY a single valid JSON object matching {"discrepancies": string[], "note": string} — no markdown fences, no extra text. "note" is one short sentence of overall context (e.g. "Document B appears to be a follow-up bill for the same visit with one new charge.").`
+
+  const result = await withDeadline(compareModel.generateContent(prompt), 'Comparing timed out — check your connection and try again.')
+  let parsed
+  try {
+    parsed = JSON.parse(result.response.text())
+  } catch (err) {
+    throw new Error('Model returned malformed JSON while comparing — try again.')
+  }
+  return {
+    discrepancies: Array.isArray(parsed.discrepancies) ? parsed.discrepancies : [],
+    note: parsed.note || '',
+    telemetry: buildTelemetry(result.response, CLOUD_DRAFT_MODEL, 'ONLY_IN_CLOUD', startedAt),
   }
 }
 
