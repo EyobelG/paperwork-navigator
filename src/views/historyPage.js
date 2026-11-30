@@ -4,6 +4,36 @@ import { state } from '../state.js'
 import { describeDocType } from './home.js'
 import { compareDocuments, flagText } from '../ai.js'
 import { scrubPii } from '../utils/pii.js'
+import { signInWithEmail, signUpWithEmail, signOutToAnonymous, resetPassword } from '../firebase.js'
+
+function renderAccountSection() {
+  if (!state.isAnonymous) {
+    return `
+      <section class="account-card">
+        <div class="account-signed-in">
+          <span class="account-status-dot" aria-hidden="true"></span>
+          <p>Signed in as <strong>${state.email}</strong> — your history syncs across any device you sign into with this account.</p>
+        </div>
+        <button id="signOutBtn" class="secondary" type="button">Sign out</button>
+      </section>`
+  }
+
+  return `
+    <section class="account-card">
+      <p class="tag">Sign in to sync your history across web and iOS — optional, you can keep using this anonymously.</p>
+      <div class="account-tabs" role="tablist">
+        <button type="button" class="account-tab is-active" data-tab="signin" role="tab">Sign in</button>
+        <button type="button" class="account-tab" data-tab="signup" role="tab">Sign up</button>
+      </div>
+      <form id="accountForm" class="account-form" novalidate>
+        <input id="accountEmail" type="email" placeholder="Email" autocomplete="email" required />
+        <input id="accountPassword" type="password" placeholder="Password" autocomplete="current-password" required minlength="6" />
+        <button id="accountSubmitBtn" type="submit" class="primary">Sign in</button>
+      </form>
+      <button id="forgotPasswordBtn" type="button" class="link-btn">Forgot password?</button>
+      <p class="account-status" id="accountStatus"></p>
+    </section>`
+}
 
 export function renderHistoryPage(container) {
   container.innerHTML = `
@@ -11,8 +41,10 @@ export function renderHistoryPage(container) {
       <header class="page-header">
         <span class="eyebrow">Your documents</span>
         <h1>History</h1>
-        <p class="tag">Everything you've decoded, stored under your private anonymous session. Nothing here is shared with anyone else.</p>
+        <p class="tag">Everything you've decoded. ${state.isAnonymous ? 'Stored under your private anonymous session — nothing here is shared with anyone else.' : 'Synced to your account.'}</p>
       </header>
+
+      ${renderAccountSection()}
 
       <div class="history-toolbar">
         <input id="historySearch" type="search" placeholder="Search by type or summary…" class="history-search" />
@@ -60,6 +92,108 @@ async function wireHistoryPage() {
   function setStatus(msg) {
     statusEl.textContent = msg
   }
+
+  wireAccountSection()
+
+  function wireAccountSection() {
+    if (!state.isAnonymous) {
+      el('signOutBtn').addEventListener('click', async () => {
+        el('signOutBtn').disabled = true
+        try {
+          await signOutToAnonymous()
+          // main.js's auth listener updates state + fires pn:auth-changed,
+          // which re-renders this whole page back to the anonymous view.
+        } catch (err) {
+          console.error(err)
+          el('signOutBtn').disabled = false
+        }
+      })
+      return
+    }
+
+    let mode = 'signin'
+    const accountStatusEl = el('accountStatus')
+    const submitBtn = el('accountSubmitBtn')
+    const tabs = document.querySelectorAll('.account-tab')
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        mode = tab.dataset.tab
+        tabs.forEach((t) => t.classList.toggle('is-active', t === tab))
+        submitBtn.textContent = mode === 'signup' ? 'Sign up' : 'Sign in'
+        el('accountPassword').autocomplete = mode === 'signup' ? 'new-password' : 'current-password'
+        accountStatusEl.textContent = ''
+        accountStatusEl.className = 'account-status'
+      })
+    })
+
+    el('accountForm').addEventListener('submit', async (event) => {
+      event.preventDefault()
+      const email = el('accountEmail').value.trim()
+      const password = el('accountPassword').value
+      if (!email || password.length < 6) {
+        accountStatusEl.textContent = 'Enter a valid email and a password of at least 6 characters.'
+        accountStatusEl.className = 'account-status is-error'
+        return
+      }
+
+      submitBtn.disabled = true
+      submitBtn.classList.add('is-loading')
+      accountStatusEl.textContent = ''
+      accountStatusEl.className = 'account-status'
+
+      try {
+        if (mode === 'signup') {
+          await signUpWithEmail(email, password)
+        } else {
+          await signInWithEmail(email, password)
+        }
+        submitBtn.classList.remove('is-loading')
+        submitBtn.classList.add('is-success')
+        accountStatusEl.textContent = 'Signed in — syncing your history…'
+        accountStatusEl.className = 'account-status is-success'
+        // main.js's auth listener updates state + fires pn:auth-changed,
+        // which re-renders this whole page into the signed-in view.
+      } catch (err) {
+        console.error(err)
+        submitBtn.classList.remove('is-loading')
+        submitBtn.disabled = false
+        accountStatusEl.textContent = describeAuthError(err)
+        accountStatusEl.className = 'account-status is-error'
+      }
+    })
+
+    el('forgotPasswordBtn').addEventListener('click', async () => {
+      const email = el('accountEmail').value.trim()
+      if (!email) {
+        accountStatusEl.textContent = 'Type your email above first, then tap "Forgot password?" again.'
+        accountStatusEl.className = 'account-status is-error'
+        return
+      }
+      try {
+        await resetPassword(email)
+        accountStatusEl.textContent = `Password reset email sent to ${email}.`
+        accountStatusEl.className = 'account-status is-success'
+      } catch (err) {
+        console.error(err)
+        accountStatusEl.textContent = describeAuthError(err)
+        accountStatusEl.className = 'account-status is-error'
+      }
+    })
+  }
+
+  function describeAuthError(err) {
+    const code = err?.code || ''
+    if (code.includes('email-already-in-use')) return 'An account with that email already exists — try Sign in instead.'
+    if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found'))
+      return 'Incorrect email or password.'
+    if (code.includes('weak-password')) return 'Password must be at least 6 characters.'
+    if (code.includes('invalid-email')) return 'That email address looks invalid.'
+    if (code.includes('too-many-requests')) return 'Too many attempts — wait a moment and try again.'
+    return err.message || 'Something went wrong.'
+  }
+
+  window.addEventListener('pn:auth-changed', () => renderHistoryPage(document.getElementById('app')), { once: true })
 
   function updateCompareBar() {
     el('compareCount').textContent =

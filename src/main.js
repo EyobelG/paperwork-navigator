@@ -1,5 +1,5 @@
 import './style.css'
-import { ensureSignedIn } from './firebase.js'
+import { ensureSignedIn, watchAuthState } from './firebase.js'
 import { registerRoute, startRouter } from './router.js'
 import { state } from './state.js'
 import { renderHome } from './views/home.js'
@@ -17,12 +17,26 @@ registerRoute('/shared', renderSharedPage)
 
 const app = document.querySelector('#app')
 
-ensureSignedIn()
-  .then((user) => {
-    state.uid = user.uid
+let started = false
+
+ensureSignedIn().catch((err) => {
+  app.innerHTML = `<main class="shell"><p class="status">Sign-in failed: ${err.message}</p></main>`
+})
+
+// Fires on the initial anonymous sign-in and again on every later sign-in/
+// sign-out (e.g. a tester signing into a real account to sync history
+// across devices) -- keeps `state` current without requiring a reload.
+watchAuthState((user) => {
+  if (!user) return
+  state.uid = user.uid
+  state.isAnonymous = user.isAnonymous
+  state.email = user.email || null
+
+  if (!started) {
+    started = true
     startRouter(app)
     maybeShowOnboarding()
-  })
-  .catch((err) => {
-    app.innerHTML = `<main class="shell"><p class="status">Sign-in failed: ${err.message}</p></main>`
-  })
+  } else {
+    window.dispatchEvent(new CustomEvent('pn:auth-changed'))
+  }
+})

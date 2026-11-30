@@ -1,6 +1,14 @@
 import { initializeApp } from 'firebase/app'
 import { getAI, GoogleAIBackend } from 'firebase/ai'
-import { getAuth, signInAnonymously } from 'firebase/auth'
+import {
+  getAuth,
+  signInAnonymously,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
+  sendPasswordResetEmail,
+} from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 import { getRemoteConfig } from 'firebase/remote-config'
 
@@ -36,4 +44,33 @@ export async function ensureSignedIn() {
     await signInAnonymously(auth)
   }
   return auth.currentUser
+}
+
+// Notifies on every sign-in/out, not just the initial boot -- lets the app
+// react live when a user signs into a real account to sync history across
+// devices, without requiring a page reload.
+export function watchAuthState(callback) {
+  return onAuthStateChanged(auth, callback)
+}
+
+export async function signUpWithEmail(email, password) {
+  const credential = await createUserWithEmailAndPassword(auth, email, password)
+  return credential.user
+}
+
+export async function signInWithEmail(email, password) {
+  const credential = await signInWithEmailAndPassword(auth, email, password)
+  return credential.user
+}
+
+// Signs out of the real account and immediately starts a fresh anonymous
+// session, so the app is never left with no user at all.
+export async function signOutToAnonymous() {
+  await signOut(auth)
+  const credential = await signInAnonymously(auth)
+  return credential.user
+}
+
+export function resetPassword(email) {
+  return sendPasswordResetEmail(auth, email)
 }
