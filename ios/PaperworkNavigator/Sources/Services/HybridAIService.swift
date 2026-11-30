@@ -434,7 +434,7 @@ final class HybridAIService: ObservableObject {
         let ai = FirebaseAI.firebaseAI(backend: .googleAI())
         let draftModel = ai.generativeModel(
             modelName: cloudDraftModelName,
-            generationConfig: GenerationConfig(maxOutputTokens: 800, thinkingConfig: ThinkingConfig(thinkingBudget: 0))
+            generationConfig: GenerationConfig(maxOutputTokens: 800)
         )
         let response = try await draftModel.generateContent(prompt)
         let draftOutput = response.text ?? ""
@@ -489,7 +489,7 @@ final class HybridAIService: ObservableObject {
         let ai = FirebaseAI.firebaseAI(backend: .googleAI())
         let explainModel = ai.generativeModel(
             modelName: cloudDraftModelName,
-            generationConfig: GenerationConfig(maxOutputTokens: 1024, thinkingConfig: ThinkingConfig(thinkingBudget: 0))
+            generationConfig: GenerationConfig(maxOutputTokens: 1024)
         )
         let response = try await explainModel.generateContent(prompt)
         let explainOutput = response.text ?? ""
@@ -556,7 +556,7 @@ final class HybridAIService: ObservableObject {
         let ai = FirebaseAI.firebaseAI(backend: .googleAI())
         let askModel = ai.generativeModel(
             modelName: cloudDraftModelName,
-            generationConfig: GenerationConfig(maxOutputTokens: 500, thinkingConfig: ThinkingConfig(thinkingBudget: 0))
+            generationConfig: GenerationConfig(maxOutputTokens: 500)
         )
         let response = try await askModel.generateContent(prompt)
         let answerOutput = response.text ?? ""
@@ -637,8 +637,7 @@ final class HybridAIService: ObservableObject {
             generationConfig: GenerationConfig(
                 maxOutputTokens: 800,
                 responseMIMEType: "application/json",
-                responseSchema: Self.compareSchema,
-                thinkingConfig: ThinkingConfig(thinkingBudget: 0)
+                responseSchema: Self.compareSchema
             )
         )
         let response = try await compareModel.generateContent(prompt)
