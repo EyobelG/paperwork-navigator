@@ -320,7 +320,7 @@ enum SampleDocuments {
             BRIGHTPATH CONSULTING LLC — OFFER OF EMPLOYMENT
             Date: November 20, 2026 | Position: Associate Analyst
             We are pleased to offer you the position of Associate Analyst at an annual salary of $58,000, classified as exempt under the Fair Labor Standards Act. This offer is contingent on a background check and is at-will, meaning either party may end the employment relationship at any time, with or without cause.
-            Please sign and return this letter by November 27, 2026. Your start date will be December 8, 2026.
+            Please sign and return this letter by December 2, 2026. Your start date will be December 8, 2026.
             """
         )
     ]

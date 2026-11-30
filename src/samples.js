@@ -1,3 +1,12 @@
+// Keeps sample deadlines realistic relative to whenever the app is actually
+// loaded/demoed, instead of a hardcoded date that quietly goes stale (and,
+// worse, drifts into the past) the day after it's written.
+function daysFromNowSlash(days) {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${d.getFullYear()}`
+}
+
 export const SAMPLE_BILL = `MERCY GENERAL HOSPITAL - PATIENT STATEMENT
 Date of service: 10/14/2026
 CPT 99284 Emergency visit, level 4 ................ $1,840.00
@@ -164,5 +173,5 @@ This offer is contingent on a background check and is at-will, meaning
 either party may end the employment relationship at any time, with or
 without cause.
 
-Please sign and return this letter by 11/27/2026 to confirm your
-acceptance. Your start date will be 12/08/2026.`
+Please sign and return this letter by ${daysFromNowSlash(2)} to confirm your
+acceptance. Your start date will be ${daysFromNowSlash(8)}.`
