@@ -88,6 +88,19 @@ function formatUtcTimestamp(date) {
   return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
 }
 
+// Used by buildGoogleCalendarUrl/buildOutlookCalendarUrl below -- previously
+// called but never defined anywhere in this file, throwing a live
+// ReferenceError every time a decode found a deadline (these build the
+// Google/Outlook links eagerly during render, not on click). UTC getters to
+// match the existing Outlook toIsoDate helper's own convention.
+function addDaysUtc(date, days) {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days));
+}
+
+function formatYmd(date) {
+  return `${date.getUTCFullYear()}${String(date.getUTCMonth() + 1).padStart(2, '0')}${String(date.getUTCDate()).padStart(2, '0')}`;
+}
+
 function escapeIcsText(value) {
   return String(value ?? '')
     .replace(/\\/g, '\\\\')

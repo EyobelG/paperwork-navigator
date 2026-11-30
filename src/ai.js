@@ -708,14 +708,33 @@ ${historyBlock}The recipient has a specific question about this document: "${que
 
 Answer it directly, in plain words, using only what is in the document and the reference facts above. If the document doesn't contain enough information to answer, say so plainly rather than guessing. Keep it under 150 words. If the question asks to be reminded of the deadline, to compare against a past document, or to send/email the drafted letter, use the matching tool instead of just describing what to do.`
 
-  const result = await withDeadline(
-    askModel.generateContent({ contents: [{ role: 'user', parts: [{ text: prompt }] }], tools: buildAskTools(context) }),
-    'Asking timed out — check your connection and try again.',
-  )
+  const contents = [{ role: 'user', parts: [{ text: prompt }] }]
+  const result = await withDeadline(askWithToolFallback(contents, context), 'Asking timed out — check your connection and try again.')
   return {
     text: result.response.text(),
     telemetry: buildTelemetry(result.response, CLOUD_DRAFT_MODEL, 'ONLY_IN_CLOUD', startedAt),
     ragMatches,
+  }
+}
+
+// Tool-calling adds real failure modes a plain text call doesn't have (the
+// automatic function-calling loop waiting on one of our own functionReference
+// callbacks, e.g. a Firestore read in get_history_entry, that's slow or
+// stalls). Same race-then-forced-fallback pattern as decodeWithForcedFallback:
+// if the tools-enabled call hasn't resolved within ASK_RACE_MS, also try a
+// plain no-tools call in parallel and take whichever actually succeeds, so a
+// stuck tool call degrades to a normal answer instead of failing outright.
+const ASK_RACE_MS = 10000
+
+async function askWithToolFallback(contents, context) {
+  const withTools = askModel.generateContent({ contents, tools: buildAskTools(context) })
+  const delayedPlain = new Promise((resolve) => setTimeout(resolve, ASK_RACE_MS)).then(() =>
+    askModel.generateContent({ contents }),
+  )
+  try {
+    return await Promise.any([withTools, delayedPlain])
+  } catch (err) {
+    throw err?.errors?.[0] || err
   }
 }
 
