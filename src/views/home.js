@@ -104,6 +104,10 @@ export function renderHome(container) {
               </label>
             </div>
             <p id="photoName" class="muted hidden"></p>
+            <div id="pdfProgress" class="pdf-progress hidden">
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="pdfProgressText">Extracting…</span>
+            </div>
 
             <div id="reviewTextSection" class="review-text-section hidden">
               <p class="muted">Review the text we read from your document before decoding it — fix anything that looks wrong:</p>
@@ -361,13 +365,21 @@ function wireHome() {
     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
     if (isPdf) {
       setStatus('Extracting text from PDF locally in your browser…')
+      const progressEl = el('pdfProgress')
+      const progressTextEl = el('pdfProgressText')
+      progressTextEl.textContent = 'Extracting… 0%'
+      progressEl.classList.remove('hidden')
       try {
-        const text = await extractTextFromPdf(file)
+        const text = await extractTextFromPdf(file, ({ page, total }) => {
+          progressTextEl.textContent = `Extracting… ${Math.round((page / total) * 100)}% (page ${page} of ${total})`
+        })
         showReviewStep(text)
         setStatus('Review the extracted text below, then confirm to decode.')
       } catch (err) {
         console.error(err)
         setStatus(err.message || 'Could not read PDF.')
+      } finally {
+        progressEl.classList.add('hidden')
       }
       return
     }

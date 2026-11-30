@@ -21,11 +21,14 @@ function formatPageText(items) {
 }
 
 /**
- * Extracts plain text from a PDF File or ArrayBuffer.
- * @param {File | Blob} file
+ * Extracts selectable text from a PDF File or Blob.
+ * Throws if the PDF contains no selectable text (e.g. scanned image-only PDF).
+ *
+ * @param {File|Blob} file
+ * @param {(progress: { page: number, total: number }) => void} [onProgress]
  * @returns {Promise<string>}
  */
-export async function extractTextFromPdf(file) {
+export async function extractTextFromPdf(file, onProgress) {
   const data = await file.arrayBuffer();
   const loadingTask = getDocument({ data });
   let pdf = null;
@@ -40,6 +43,7 @@ export async function extractTextFromPdf(file) {
       if (pageText) {
         pages.push(pageText);
       }
+      onProgress?.({ page: pageNum, total: pdf.numPages });
     }
 
     const fullText = pages.join('\n\n').trim();

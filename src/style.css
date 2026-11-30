@@ -611,6 +611,33 @@ button:disabled {
   color: var(--accent-bright);
 }
 
+/* ---------- PDF Extraction Progress ---------- */
+
+.pdf-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  font-size: 0.85rem;
+  color: var(--muted, #888);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border, rgba(0, 0, 0, 0.15));
+  border-top-color: var(--accent-bright, #555);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* ---------- Decode Loading Skeleton ---------- */
 
 .skeleton {

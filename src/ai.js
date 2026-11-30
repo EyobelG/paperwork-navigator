@@ -197,9 +197,7 @@ export const DECODE_MODES = {
     label: 'Student finance',
     framing:
       ' Read this specifically as a student or family handling financial aid or loan paperwork: lead with what is owed or offered, enrollment/payment deadlines, and anything that looks like a change in aid status.',
-    // No dedicated corpus/docType exists yet for student finance (see AGENTS.md) — leave
-    // retrieval unfiltered rather than silently pulling unrelated facts into the prompt.
-    docTypeHint: null,
+    docTypeHint: 'financial_aid_award',
   },
   health: {
     label: 'Medical / health',

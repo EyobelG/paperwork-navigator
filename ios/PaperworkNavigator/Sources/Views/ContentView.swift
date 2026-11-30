@@ -921,7 +921,9 @@ private struct DecodeView: View {
     private func handlePdfImport(_ result: Result<[URL], Error>) {
         guard case .success(let urls) = result, let url = urls.first else { return }
         statusText = "Extracting PDF text locally via PDFKit…"
+        isDecoding = true
         Task {
+            defer { isDecoding = false }
             do {
                 let text = try await PdfExtractor.extractText(from: url)
                 documentText = text
@@ -995,6 +997,8 @@ private struct DecodeView: View {
             defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
             do {
                 if url.pathExtension.lowercased() == "pdf" {
+                    isDecoding = true
+                    defer { isDecoding = false }
                     let text = try await PdfExtractor.extractText(from: url)
                     documentText = text
                     isReviewingText = true

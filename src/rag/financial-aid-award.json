@@ -10,5 +10,17 @@
     "text": "Before a school credits federal student aid to a student's account, it must give notice of the amount expected under each Title IV program and, for Direct Loans, how much is subsidized, unsubsidized, or a PLUS loan; for loans specifically, the school must get the student's written confirmation of the types and amounts wanted before crediting the account.",
     "source": "34 CFR § 668.165(a)(1), (a)(6)(i)",
     "url": "https://www.law.cornell.edu/cfr/text/34/668.165"
+  },
+  {
+    "id": "cfr-finaid-003",
+    "text": "To receive federal Title IV student aid (Pell Grants, federal student loans, work-study), a student must be a U.S. citizen or national, a permanent resident, or otherwise in the U.S. for other than a temporary purpose with the intent to become a citizen or permanent resident. International students on an F-1 or J-1 nonimmigrant visa are in the U.S. for a temporary, specific purpose and generally do not meet this test, so a financial aid award letter for an international student will not include federal grants or federal loans; funding instead comes from the school itself, private scholarships, or private loans.",
+    "source": "34 CFR § 668.33(a)(1), (a)(2)",
+    "url": "https://www.law.cornell.edu/cfr/text/34/668.33"
+  },
+  {
+    "id": "ice-finaid-001",
+    "text": "An F-1 international student may work on-campus up to 20 hours per week while school is in session (full-time during official school breaks). Any off-campus work requires specific authorization — either Curricular Practical Training (CPT), which must be integral to the student's major and authorized by the school's International Student Advisor on a new Form I-20 before starting, or Optional Practical Training (OPT), which allows up to 12 months of work per education level (with an additional 24-month STEM extension for qualifying degrees, requiring an E-Verify employer and Form I-983). Working off-campus without this authorization is a status violation.",
+    "source": "8 CFR § 214.2(f)(9)-(12)",
+    "url": "https://www.ice.gov/sevis/employment"
   }
 ]
